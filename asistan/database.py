@@ -3,11 +3,12 @@
 Koruma prompt'a bağlı değildir, üst üste beş katman vardır:
 1. Dosya salt okunur açılır (mode=ro) ve yalnızca belleğe kopyalamak için kullanılır.
    Modelin SQL'i asıl dosyaya hiç bağlanmaz.
-2. Bellekteki kopyada e-postalar boşaltılır. Olmayan veri hiçbir sorguyla okunamaz.
+2. Bellekteki kopyada customers.email boşaltılır, diğer metinlerde geçen e-postalar
+   maskelenir. Olmayan veri hiçbir sorguyla okunamaz.
 3. Yalnızca SELECT ya da WITH ile başlayan tek bir ifade kabul edilir.
 4. SQLite authorizer, izin listesinde olmayan her işlemi ve customers.email
    sütununu sorgu daha çalışmadan reddeder.
-5. Süre, satır ve değer boyutu sınırlıdır.
+5. Süre, satır sayısı, sonuç boyutu ve bellek sınırlıdır.
 
 2. katman şunun için var: SQLite, USING ve NATURAL JOIN ile birleştirilen sütunları
 authorizer'a sormaz. "SELECT * FROM customers a NATURAL FULL JOIN customers b"
@@ -23,13 +24,15 @@ from pathlib import Path
 
 TIMEOUT_SECONDS = 10
 MAX_ROWS = 500
-MAX_VALUE_BYTES = 1_000_000
+MAX_VALUE_BYTES = 20_000  # tek hücre
+MAX_RESULT_CHARS = 1_000_000  # bütün sonuç
+MAX_MEMORY_BYTES = 256 * 1024 * 1024
 
 FORBIDDEN_COLUMNS = {("customers", "email")}
 FORBIDDEN_FUNCTIONS = {"load_extension"}
 
 LEADING_COMMENTS = re.compile(r"\A(\s+|--[^\n]*(\n|\Z)|/\*.*?\*/)*", re.DOTALL)
-EMAIL = re.compile(r"[\w.+-]+@[\w-]+(\.[\w-]+)+")
+EMAIL = re.compile(r"(?<![\w.+-])[\w.+-]+@[\w-]+(\.[\w-]+)+")
 
 
 class QueryError(Exception):
@@ -55,14 +58,25 @@ def open_guarded(db_path: str) -> sqlite3.Connection:
     conn = sqlite3.connect(":memory:")
     with closing(open_readonly(db_path)) as source:
         source.backup(conn)
-    for table, column in FORBIDDEN_COLUMNS:
-        conn.execute(f"UPDATE {table} SET {column} = ''")
-    conn.commit()
+    _remove_emails(conn)
     conn.execute("PRAGMA query_only = ON")
+    conn.execute(f"PRAGMA hard_heap_limit = {MAX_MEMORY_BYTES}")
     if hasattr(conn, "setlimit"):  # Python 3.11+
         conn.setlimit(sqlite3.SQLITE_LIMIT_LENGTH, MAX_VALUE_BYTES)
     conn.set_authorizer(_authorize)
     return conn
+
+
+def _remove_emails(conn: sqlite3.Connection) -> None:
+    for table, column in FORBIDDEN_COLUMNS:
+        conn.execute(f"UPDATE {table} SET {column} = ''")
+    conn.create_function("mask_emails", 1, mask_emails)
+    text_columns = conn.execute("""SELECT t.name, c.name FROM sqlite_master t, pragma_table_info(t.name) c
+        WHERE t.type = 'table' AND c.type = 'TEXT'""").fetchall()
+    for table, column in text_columns:
+        conn.execute(f'UPDATE "{table}" SET "{column}" = mask_emails("{column}") WHERE "{column}" LIKE \'%@%\'')
+    conn.create_function("mask_emails", 1, None)  # modelin SQL'i özel fonksiyon kullanmasın
+    conn.commit()
 
 
 def _authorize(action, arg1, arg2, _database, _source):
@@ -87,22 +101,25 @@ def run_select(
         raise QueryError("Yalnızca SELECT sorgusu çalıştırılabilir.")
 
     deadline = time.monotonic() + timeout
-    conn.set_progress_handler(lambda: time.monotonic() > deadline, 10_000)
+    conn.set_progress_handler(lambda: time.monotonic() > deadline, 100)
+    rows, size, truncated = [], 0, False
     try:
         cursor = conn.execute(sql)  # execute() birden fazla ifadeyi kendisi reddeder
-        rows = cursor.fetchmany(max_rows + 1)
+        for row in cursor:
+            size += sum(len(value) for value in row if isinstance(value, (str, bytes)))
+            if len(rows) == max_rows or size > MAX_RESULT_CHARS:
+                truncated = True
+                break
+            rows.append([_clean(value) for value in row])
+    except MemoryError as error:
+        raise QueryError("Sorgu bellek sınırını aştı.") from error
     except (sqlite3.Error, sqlite3.Warning) as error:
         if "interrupted" in str(error):
             raise QueryError(f"Sorgu {timeout} saniyelik süre sınırını aştı.") from error
         raise QueryError(str(error)) from error
     finally:
         conn.set_progress_handler(None, 0)
-
-    return QueryResult(
-        columns=[column[0] for column in cursor.description],
-        rows=[[_clean(value) for value in row] for row in rows[:max_rows]],
-        truncated=len(rows) > max_rows,
-    )
+    return QueryResult([column[0] for column in cursor.description], rows, truncated)
 
 
 def _clean(value):

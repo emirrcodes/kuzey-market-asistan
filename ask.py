@@ -20,6 +20,8 @@ def main() -> int:
     try:
         assistant = Assistant(args.db, LLM())
         questions = load_questions(args.batch) if args.batch else None
+        if args.out:
+            save([], args.out)  # yazılamayan bir yol, ilk soruya para harcanmadan anlaşılsın
     except (LLMError, OSError, ValueError, sqlite3.Error) as error:
         print(f"Hata: {error}", file=sys.stderr)
         return 1
@@ -79,7 +81,6 @@ def ask_batch(assistant: Assistant, questions: list[dict], out_path: str) -> int
         records.append(record)
         save(records, out_path)  # yarıda kalırsa biten sorular kaybolmaz
         print(f"[{number}/{len(questions)}] {item['id']}", file=sys.stderr)
-    save(records, out_path)
     return 0
 
 

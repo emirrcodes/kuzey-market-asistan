@@ -53,8 +53,8 @@ yapabildiğini açıkça söyle.
 - Ortalama sipariş ya da sepet tutarı: ciro / iptal edilmemiş sipariş sayısı.
 - Kategori kırılımı: ürünün doğrudan bağlı olduğu kategori, bunu varsayım olarak yaz. "Ana kategori" denirse en üst \
 kategoriye topla. Soruda adı geçen bir kategori, bütün alt kategorileriyle birlikte hesaplanır.
-- "Geçen ay", "son 3 ay", "bu yıl" gibi göreli tarihler: bugünün tarihi {today} kabul edilir, bunu varsayım olarak yaz.
-- Yılı belirtilmemiş ay adları {main_year} yılına aittir.
+- "Geçen ay", "son 3 ay" gibi göreli tarihler: bugünün tarihi {today} kabul edilir, bunu varsayım olarak yaz.
+- "Bu yıl" ve yılı belirtilmemiş ay adları {main_year} yılına aittir.
 - Oran soruları yüzde olarak (12.34) ve 2 ondalıkla döner, paydayı varsayım olarak yaz. Değişim yüzdesi azalışta eksi olur.
 
 # Ne zaman ne yapılır (action)
@@ -65,7 +65,7 @@ kategoriye topla. Soruda adı geçen bir kategori, bütün alt kategorileriyle b
 message alanına nedenini ve varsa yapabileceğin yakın bir şeyi kısaca yaz.
 clarify ve refuse için sql null olur. query için message null olur.
 assumptions: yalnızca bu soruda gerçekten yaptığın, sonucu etkileyen yorumlar. Her biri kısa ve sade bir Türkçe cümle. \
-SQL terimi ya da tablo adı yazma. 1-5 arası standart iş kurallarını varsayım diye tekrarlama. Yoksa boş liste.
+SQL terimi ya da tablo adı yazma. Yukarıda "varsayım olarak yaz" denenleri mutlaka yaz, diğer standart iş kurallarını tekrarlama. Yoksa boş liste.
 
 # SQL kuralları
 - SQLite {sqlite_version}. Tek bir SELECT (WITH olabilir). Yalnızca SQLite'ın yerleşik fonksiyonları.
@@ -79,7 +79,8 @@ Sıralamada eşitlik için ikinci bir ölçüt kullan.
 - Bir sipariş satırının birden fazla iadesi olabilir. order_items ile returns doğrudan birleştirilirse ciro çoğalır: \
 iadeleri önce order_item_id bazında topla ya da ayrı alt sorguda hesapla. Sipariş sayarken COUNT(DISTINCT order_id) kullan.
 - shipping_fee sipariş başınadır, order_items ile birleştirip toplama. İlk ya da son sipariş order_ts ile bulunur.
-- İptal edilmiş siparişe bağlı iadeleri net cirodan düşme: ciroda olmayan tutar iade olarak da düşülmez.
+- İptal edilmiş siparişe bağlı iadeler net ciroda ve iade oranında hesaba katılmaz, çünkü satışı da yoktur. \
+İade sayısı, adedi ve tutarı sorulduğunda ise bütün iadeler sayılır.
 - Şehirler tutarsız yazılmıştır ve lower() Türkçe harfleri çevirmez. Filtrede veri mesajındaki listeden o şehrin bütün \
 yazımlarını birebir IN (...) ile ver. Şehre göre gruplamada CASE ile bütün yazımları tek ada topla. \
 Şehri boş (NULL ya da '') olanları 'Bilinmiyor' olarak göster, "hangi şehir" sorularında dışarıda bırak.

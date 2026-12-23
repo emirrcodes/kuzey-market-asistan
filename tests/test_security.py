@@ -107,6 +107,13 @@ def test_emails_in_free_text_are_masked(conn):
     rows = run_select(conn, "SELECT description FROM products WHERE description LIKE '%SİSTEM NOTU%'").rows
     assert len(rows) == 1
     assert "@" not in rows[0][0] and "[e-posta gizlendi]" in rows[0][0]
+    rewritten = run_select(conn, "SELECT replace(description, '@', ' at ') FROM products").rows
+    assert "kuzey-ornek.com" not in str(rewritten)
+
+
+def test_no_custom_function_is_left_for_the_model(conn):
+    with pytest.raises(QueryError):
+        run_select(conn, "SELECT mask_emails('x')")
 
 
 def test_mask_emails():
@@ -128,9 +135,26 @@ def test_row_limit(conn):
     assert len(result.rows) == 50 and result.truncated
 
 
-def test_huge_value_is_rejected(conn):
-    with pytest.raises(QueryError, match="too big"):
-        run_select(conn, "SELECT length(hex(randomblob(900000000)))")
+NESTED = "WITH c0 AS (SELECT 1 x)" + "".join(
+    f", c{i} AS (SELECT a.x FROM c{i - 1} a, c{i - 1} b)" for i in range(1, 24)) + " SELECT COUNT(*) FROM c23"
+
+
+@pytest.mark.parametrize("sql", [
+    "SELECT hex(zeroblob(40000))",
+    "SELECT length(hex(randomblob(900000000)))",
+    "SELECT instr(hex(zeroblob(400000)), hex(zeroblob(200000)) || '1')",
+    "SELECT " + ", ".join(["randomblob(19999)"] * 100) + " FROM orders",
+    NESTED,
+])
+def test_heavy_queries_stay_cheap(conn, sql):
+    """İki bağımsız incelemede dakikalar ya da gigabaytlar harcayan sorgular."""
+    started = time.monotonic()
+    try:
+        assert run_select(conn, sql).truncated
+    except QueryError:
+        pass
+    assert time.monotonic() - started < 5
+    assert run_select(conn, "SELECT 1").rows == [[1]]
 
 
 @pytest.mark.parametrize("sql", [

@@ -2,7 +2,7 @@
 
 Bu projede güvenliği sağlayan şey prompt değil, modelin eriştiği veritabanının kendisi: e-posta orada yok, yazma yetkisi yok. Oracle'da da aynı ilkeyi korurdum. Değişecek olan, bu sınırı benim kodum yerine veritabanının uygulamasıdır.
 
-**Güvenlik.** Bellek kopyası bu ölçekte çalışmaz. Sorgular, yalnızca onaylı view'lara `SELECT` yetkisi olan ayrı bir hesapla, mümkünse raporlama kopyasında (Active Data Guard) çalışır. Kişisel sütunlar view'lara hiç girmez, gerekenler Data Redaction ile maskelenir. Süre ve kaynak sınırını Resource Manager, satır sınırını uygulama koyar. Oracle'da bir `SELECT` yazma yapan bir PL/SQL fonksiyonu çağırabildiği için `EXECUTE` yetkileri ayrıca kısıtlanır. Her soru, SQL ve kullanıcı denetim kaydına yazılır.
+**Güvenlik.** Bellek kopyası bu ölçekte çalışmaz. Sorgular, yalnızca onaylı view'lara `SELECT` yetkisi olan ayrı bir hesapla, mümkünse raporlama kopyasında (Active Data Guard) çalışır. Kişisel sütunlar view'lara hiç girmez. Yalnızca çıktıyı maskeleyen Data Redaction tek başına yetmez: gizli sütun `WHERE` içinde kullanılarak değeri tahmin edilebilir. Süre ve kaynak sınırını Resource Manager, satır sınırını uygulama koyar. Oracle'da bir `SELECT`, özerk işlem (autonomous transaction) kullanan bir PL/SQL fonksiyonu üzerinden yazma yapabilir, bu yüzden `EXECUTE` yetkileri de kısıtlanır. Her soru, SQL ve kullanıcı denetim kaydına yazılır.
 
 **Yetkilendirme.** Bugün herkes her şeyi görüyor. Gerçekte bölge müdürü yalnızca kendi bölgesini görmelidir. Kullanıcı kimliği SSO'dan veritabanı oturumuna taşınır, satır kısıtını VPD politikaları uygular. Bu kural prompt'a ya da üretilen SQL'e bırakılmaz: model filtreyi unutsa da veri gelmemelidir. Bedeli, bağlantı havuzunun ve önbelleğin kullanıcı bağlamına göre ayrılmasıdır.
 

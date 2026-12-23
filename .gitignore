@@ -1,0 +1,8 @@
+.venv/
+__pycache__/
+.pytest_cache/
+.env*
+!.env.example
+*.db
+results*.json
+.DS_Store

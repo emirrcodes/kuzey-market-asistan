@@ -13,7 +13,7 @@ from make_db import build
 
 from asistan.catalog import group_spellings, read_catalog
 from asistan.llm import LLMError
-from asistan.pipeline import MAX_ATTEMPTS, Assistant, format_number
+from asistan.pipeline import MAX_ATTEMPTS, Assistant, Result, format_number, remember
 
 
 class FakeLLM:
@@ -181,3 +181,18 @@ def test_format_number():
     assert format_number(7658155.47) == "7.658.155,47"
     assert format_number(-3.5) == "-3,50"
     assert format_number(2025) == 2025
+
+
+def test_remember_keeps_the_whole_conversation_with_sql():
+    history = remember([], "Mart cirosu?", Result("10 TL", "query", "SELECT 10", [[10]]))
+    history = remember(history, "En iyi müşteri?", Result("Neye göre?", "clarify"))
+    assert [message["role"] for message in history] == ["user", "assistant", "user", "assistant"]
+    assert "SELECT 10" in history[1]["content"] and history[3]["content"] == "Neye göre?"
+
+
+def test_history_is_sent_as_separate_messages(db_path):
+    history = [{"role": "user", "content": "Kuponları kıyasla"}, {"role": "assistant", "content": "Neye göre?"}]
+    llm = FakeLLM(query("SELECT COUNT(*) FROM orders"), {"answer": "1569"})
+    Assistant(db_path, llm).ask("Sipariş sayısına göre", history)
+    assert llm.calls[0][2:] == [*history, {"role": "user", "content": "Soru: Sipariş sayısına göre"}]
+    assert json.loads(llm.calls[1][1]["content"])["onceki_konusma"] == history

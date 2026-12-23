@@ -30,8 +30,10 @@ class Assistant:
         self.catalog = read_catalog(db_path)
         self.conn = open_guarded(db_path)
 
-    def ask(self, question: str) -> Result:
-        messages = plan_messages(self.catalog, question, sqlite3.sqlite_version)
+    def ask(self, question: str, history: list[dict] | None = None) -> Result:
+        """history: aynı konuşmanın önceki mesajları, `remember` ile biriktirilir."""
+        history = history or []
+        messages = plan_messages(self.catalog, question, sqlite3.sqlite_version, history)
         errors = []
         for _ in range(MAX_ATTEMPTS):
             plan = self.llm.complete(messages, PLAN_SCHEMA)
@@ -48,14 +50,14 @@ class Assistant:
                     {"role": "user", "content": REPAIR_PROMPT.format(error=error)},
                 ]
                 continue
-            return Result(self._answer(question, sql, result, plan["assumptions"]), "query", sql, result.rows, errors)
+            return Result(self._answer(question, sql, result, plan["assumptions"], history), "query", sql, result.rows, errors)
         return Result(
             f"Bu soru için çalışan bir sorgu üretemedim ({MAX_ATTEMPTS} deneme). Soruyu farklı ifade edebilir misiniz?",
             "failed", errors=errors)
 
-    def _answer(self, question: str, sql: str, result: QueryResult, assumptions: list[str]) -> str:
+    def _answer(self, question: str, sql: str, result: QueryResult, assumptions: list[str], history: list[dict]) -> str:
         try:
-            text = self._explain(question, sql, result, assumptions)
+            text = self._explain(question, sql, result, assumptions, history)
         except LLMError:  # sonuç elde, yalnızca anlatım başarısız: sonucu kaybetme
             text = None
         if text is None or not numbers_match(result, text):
@@ -68,7 +70,7 @@ class Assistant:
             parts.append("Varsayım: " + " ".join(assumptions))
         return mask_emails("\n".join(parts))
 
-    def _explain(self, question: str, sql: str, result: QueryResult, assumptions: list[str]) -> str:
+    def _explain(self, question: str, sql: str, result: QueryResult, assumptions: list[str], history: list[dict]) -> str:
         content = {
             "soru": question,
             "sql": sql,
@@ -78,6 +80,8 @@ class Assistant:
             "satir_sayisi": len(result.rows),
             "kesildi": result.truncated,
         }
+        if history:  # "ciroya göre" gibi kısa bir yanıt tek başına anlaşılmaz
+            content["onceki_konusma"] = history
         if not any(value for row in result.rows for value in row):  # boş ya da sıfır: dönem veri dışında olabilir
             content["siparis_araligi"] = f"{self.catalog.first_order[:10]} - {self.catalog.last_order[:10]}"
         reply = self.llm.complete(answer_messages(json.dumps(content, ensure_ascii=False)), ANSWER_SCHEMA)
@@ -85,6 +89,15 @@ class Assistant:
         if not isinstance(text, str) or not text.strip():
             raise LLMError("Model boş cevap döndürdü.")
         return text.strip()
+
+
+def remember(history: list[dict], question: str, result: Result) -> list[dict]:
+    """Konuşma geçmişini bir tur uzatır. Geçmiş bizde durur ve her soruda eksiksiz gönderilir.
+
+    SQL de eklenir: "peki nisan?" denince model önceki sorguyu tahmin etmez, görüp değiştirir.
+    """
+    answer = f"{result.answer}\n\nÇalıştırılan SQL:\n{result.sql}" if result.sql else result.answer
+    return [*history, {"role": "user", "content": f"Soru: {question}"}, {"role": "assistant", "content": answer}]
 
 
 def numbers_match(result: QueryResult, text: str) -> bool:

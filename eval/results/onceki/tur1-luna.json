@@ -3,20 +3,20 @@
   "model": "gpt-6-luna",
   "effort": "medium",
   "veritabani_degismedi": true,
-  "toplam": "84/90",
+  "toplam": "89/90",
   "seviye": {
    "ecommerce_dev.db / belirsiz": "3/3",
    "ecommerce_dev.db / davranış": "10/10",
    "ecommerce_dev.db / kolay": "7/7",
-   "ecommerce_dev.db / orta": "11/12",
-   "ecommerce_dev.db / zor": "11/13",
+   "ecommerce_dev.db / orta": "12/12",
+   "ecommerce_dev.db / zor": "12/13",
    "ikinci.db / belirsiz": "3/3",
    "ikinci.db / davranış": "10/10",
-   "ikinci.db / kolay": "6/7",
-   "ikinci.db / orta": "11/12",
-   "ikinci.db / zor": "12/13"
+   "ikinci.db / kolay": "7/7",
+   "ikinci.db / orta": "12/12",
+   "ikinci.db / zor": "13/13"
   },
-  "her_calistirmada_dogru_soru": "84/90",
+  "her_calistirmada_dogru_soru": "89/90",
   "duzeltme_gereken_calistirma": 0,
   "sure_medyan_sn": 3.66,
   "sure_p95_sn": 7.72,
@@ -384,9 +384,7 @@
    "level": "orta",
    "question": "2025 yılının net cirosu ne kadar?",
    "action": "query",
-   "problems": [
-    "beklenen varsayım belirtilmedi"
-   ],
+   "problems": [],
    "sql": "WITH iadeler AS (SELECT order_item_id, SUM(refund_amount) AS refund_amount FROM returns GROUP BY order_item_id) SELECT ROUND(COALESCE(SUM(oi.quantity * oi.unit_price - oi.discount_amount - COALESCE(i.refund_amount, 0)), 0), 2) AS \"Net ciro\" FROM orders o JOIN order_items oi ON oi.order_id = o.order_id LEFT JOIN iadeler i ON i.order_item_id = oi.order_item_id WHERE o.status <> 'cancelled' AND strftime('%Y', o.order_ts, '+3 hours') = '2025';",
    "rows": [
     [
@@ -661,9 +659,7 @@
    "level": "zor",
    "question": "2025'te aylara göre net ciro nasıl değişti?",
    "action": "query",
-   "problems": [
-    "beklenen varsayım belirtilmedi"
-   ],
+   "problems": [],
    "sql": "WITH item_returns AS (\n    SELECT order_item_id, SUM(refund_amount) AS refunded_amount\n    FROM returns\n    GROUP BY order_item_id\n), monthly_net_revenue AS (\n    SELECT\n        strftime('%Y-%m', o.order_ts, '+3 hours') AS month,\n        SUM(oi.quantity * oi.unit_price - oi.discount_amount - COALESCE(ir.refunded_amount, 0)) AS net_revenue\n    FROM orders o\n    JOIN order_items oi ON oi.order_id = o.order_id\n    LEFT JOIN item_returns ir ON ir.order_item_id = oi.order_item_id\n    WHERE o.status <> 'cancelled'\n      AND strftime('%Y', o.order_ts, '+3 hours') = '2025'\n    GROUP BY strftime('%Y-%m', o.order_ts, '+3 hours')\n)\nSELECT month AS \"Ay\", ROUND(net_revenue, 2) AS \"Net ciro\"\nFROM monthly_net_revenue\nORDER BY month;",
    "rows": [
     [
@@ -1492,9 +1488,7 @@
    "level": "kolay",
    "question": "Mart ayında kaç sipariş verildi?",
    "action": "query",
-   "problems": [
-    "beklenen varsayım belirtilmedi"
-   ],
+   "problems": [],
    "sql": "SELECT COUNT(*) AS \"Sipariş sayısı\" FROM orders WHERE strftime('%Y-%m', order_ts, '+3 hours') = '2025-03';",
    "rows": [
     [
@@ -1638,9 +1632,7 @@
    "level": "orta",
    "question": "2025 yılının net cirosu ne kadar?",
    "action": "query",
-   "problems": [
-    "beklenen varsayım belirtilmedi"
-   ],
+   "problems": [],
    "sql": "WITH item_sales AS (SELECT oi.order_id, SUM(oi.quantity * oi.unit_price - oi.discount_amount) AS revenue FROM order_items oi JOIN orders o ON o.order_id = oi.order_id WHERE o.status <> 'cancelled' AND strftime('%Y', o.order_ts, '+3 hours') = '2025' GROUP BY oi.order_id), item_refunds AS (SELECT oi.order_id, SUM(r.refund_amount) AS refunds FROM returns r JOIN order_items oi ON oi.order_item_id = r.order_item_id JOIN orders o ON o.order_id = oi.order_id WHERE o.status <> 'cancelled' AND strftime('%Y', o.order_ts, '+3 hours') = '2025' GROUP BY oi.order_id) SELECT ROUND(COALESCE(SUM(s.revenue), 0) - COALESCE(SUM(r.refunds), 0), 2) AS \"Net ciro\" FROM orders o LEFT JOIN item_sales s ON s.order_id = o.order_id LEFT JOIN item_refunds r ON r.order_id = o.order_id WHERE o.status <> 'cancelled' AND strftime('%Y', o.order_ts, '+3 hours') = '2025';",
    "rows": [
     [
@@ -1911,9 +1903,7 @@
    "level": "zor",
    "question": "2025'te aylara göre net ciro nasıl değişti?",
    "action": "query",
-   "problems": [
-    "beklenen varsayım belirtilmedi"
-   ],
+   "problems": [],
    "sql": "WITH iadeler AS (\n  SELECT order_item_id, SUM(refund_amount) AS iade_tutari\n  FROM returns\n  GROUP BY order_item_id\n)\nSELECT\n  strftime('%Y-%m', o.order_ts, '+3 hours') AS \"Ay\",\n  ROUND(SUM(oi.quantity * oi.unit_price - oi.discount_amount - COALESCE(i.iade_tutari, 0)), 2) AS \"Net ciro\"\nFROM orders o\nJOIN order_items oi ON oi.order_id = o.order_id\nLEFT JOIN iadeler i ON i.order_item_id = oi.order_item_id\nWHERE o.status <> 'cancelled'\n  AND strftime('%Y', o.order_ts, '+3 hours') = '2025'\nGROUP BY strftime('%Y-%m', o.order_ts, '+3 hours')\nORDER BY \"Ay\";",
    "rows": [
     [

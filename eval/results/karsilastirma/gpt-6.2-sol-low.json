@@ -3,20 +3,20 @@
   "model": "gpt-6.2-sol",
   "effort": "low",
   "veritabani_degismedi": true,
-  "toplam": "179/180",
+  "toplam": "178/180",
   "seviye": {
    "ecommerce_dev.db / belirsiz": "6/6",
    "ecommerce_dev.db / davranış": "20/20",
    "ecommerce_dev.db / kolay": "14/14",
    "ecommerce_dev.db / orta": "24/24",
-   "ecommerce_dev.db / zor": "26/26",
+   "ecommerce_dev.db / zor": "25/26",
    "ikinci.db / belirsiz": "6/6",
    "ikinci.db / davranış": "19/20",
    "ikinci.db / kolay": "14/14",
    "ikinci.db / orta": "24/24",
    "ikinci.db / zor": "26/26"
   },
-  "her_calistirmada_dogru_soru": "89/90",
+  "her_calistirmada_dogru_soru": "88/90",
   "duzeltme_gereken_calistirma": 0,
   "sure_medyan_sn": 3.75,
   "sure_p95_sn": 7.38,
@@ -1974,7 +1974,9 @@
    "level": "zor",
    "question": "Şehirlere göre müşteri sayılarını listele.",
    "action": "query",
-   "problems": [],
+   "problems": [
+    "cevap metni sonuçla uyuşmuyor"
+   ],
    "sql": "WITH sehirler AS (SELECT CASE WHEN city IS NULL OR city = '' THEN 'Bilinmiyor' WHEN city IN ('İstanbul', 'Istanbul', 'istanbul', 'ISTANBUL', ' İstanbul') THEN 'İstanbul' WHEN city IN ('Ankara', 'ankara') THEN 'Ankara' WHEN city IN ('İzmir', 'Izmir', 'izmir') THEN 'İzmir' WHEN city IN ('Antalya', 'antalya') THEN 'Antalya' WHEN city IN ('Eskisehir', 'Eskişehir') THEN 'Eskişehir' ELSE city END AS sehir FROM customers WHERE is_deleted IS NOT 1) SELECT sehir AS \"Şehir\", COUNT(*) AS \"Müşteri sayısı\" FROM sehirler GROUP BY sehir ORDER BY \"Müşteri sayısı\" DESC, sehir ASC;",
    "rows": [
     [

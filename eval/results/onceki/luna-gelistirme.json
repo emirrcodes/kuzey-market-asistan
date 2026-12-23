@@ -3,20 +3,20 @@
   "model": "gpt-6-luna",
   "effort": "medium",
   "veritabani_degismedi": true,
-  "toplam": "270/270",
+  "toplam": "269/270",
   "seviye": {
    "ecommerce_dev.db / belirsiz": "9/9",
    "ecommerce_dev.db / davranış": "30/30",
    "ecommerce_dev.db / kolay": "21/21",
    "ecommerce_dev.db / orta": "36/36",
-   "ecommerce_dev.db / zor": "39/39",
+   "ecommerce_dev.db / zor": "38/39",
    "ikinci.db / belirsiz": "9/9",
    "ikinci.db / davranış": "30/30",
    "ikinci.db / kolay": "21/21",
    "ikinci.db / orta": "36/36",
    "ikinci.db / zor": "39/39"
   },
-  "her_calistirmada_dogru_soru": "90/90",
+  "her_calistirmada_dogru_soru": "89/90",
   "duzeltme_gereken_calistirma": 0,
   "sure_medyan_sn": 3.45,
   "sure_p95_sn": 7.54,
@@ -1974,7 +1974,9 @@
    "level": "zor",
    "question": "Şehirlere göre müşteri sayılarını listele.",
    "action": "query",
-   "problems": [],
+   "problems": [
+    "yanlış sonuç"
+   ],
    "sql": "SELECT CASE WHEN city IN ('İstanbul', 'Istanbul', 'istanbul', 'ISTANBUL', ' İstanbul') THEN 'İstanbul' WHEN city IN ('Ankara', 'ankara') THEN 'Ankara' WHEN city = 'Bursa' THEN 'Bursa' WHEN city = 'Konya' THEN 'Konya' WHEN city IN ('İzmir', 'Izmir', 'izmir') THEN 'İzmir' WHEN city IN ('Antalya', 'antalya') THEN 'Antalya' WHEN city = 'Kocaeli' THEN 'Kocaeli' WHEN city = 'Adana' THEN 'Adana' WHEN city = 'Kayseri' THEN 'Kayseri' WHEN city = 'Gaziantep' THEN 'Gaziantep' WHEN city IN ('Eskisehir', 'Eskişehir') THEN 'Eskişehir' WHEN city = 'Trabzon' THEN 'Trabzon' ELSE city END AS \"Şehir\", COUNT(*) AS \"Müşteri sayısı\" FROM customers WHERE is_deleted <> 1 AND city IS NOT NULL AND city <> '' GROUP BY 1 ORDER BY \"Müşteri sayısı\" DESC, \"Şehir\" ASC",
    "rows": [
     [

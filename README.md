@@ -116,7 +116,7 @@ python eval/make_db.py eval/ikinci.db       # farklı verili ikinci veritabanı
 python eval/run_eval.py --db ecommerce_dev.db eval/ikinci.db --runs 3 --out eval/results/deneme.json
 ```
 
-Seçilen modelle saklı sorularda 90/90, canlı Worker üzerinden uçtan uca denemede 120/120 doğru sonuç alındı. Bu sayıların sınırları ve hata analizi: [docs/DEGERLENDIRME.md](docs/DEGERLENDIRME.md). Tasarım notu: [docs/TASARIM_NOTU.md](docs/TASARIM_NOTU.md).
+Geliştirmede kullanılmayan 15 soruluk saklı sette 90/90 (iki veritabanı, üç tekrar), canlı Worker üzerinden uçtan uca denemede 150/150 doğru sonuç alındı. Bu sayıların sınırları ve hata analizi: [docs/DEGERLENDIRME.md](docs/DEGERLENDIRME.md). Tasarım notu: [docs/TASARIM_NOTU.md](docs/TASARIM_NOTU.md).
 
 ## Bilinen eksikler
 

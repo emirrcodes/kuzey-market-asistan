@@ -100,6 +100,7 @@ Case'teki iş kurallarına ek olarak şu varsayımlar yapılır ve cevabın sonu
 
 ## Seçimlerin gerekçesi
 
+- **OpenAI ve `gpt-6.1-terra`:** Yapılandırılmış yanıtı ve değiştirilebilir adresi (`LLM_BASE_URL`) destekleyen hazır bir servis, kurulum gerektirmez. Dört model ayarı aynı 90 soruda ikişer kez ölçüldü. Terra 180/180 ile en doğrusu oldu, soru başına yaklaşık 0,002 dolar. Ayrıntı [raporda](docs/DEGERLENDIRME.md#model-seçimi).
 - **Python ve `sqlite3`:** SQLite authorizer'ına ve süre sınırına ek paket olmadan erişim verir.
 - **Çatı kütüphane yok:** Akış iki LLM çağrısı ve bir döngüdür. LangChain gibi bir katman güvenlik sınırını izlemeyi zorlaştırırdı.
 - **Yapılandırılmış yanıt:** Model serbest metin yerine JSON şemasına uyar. Eylem, SQL ve varsayımlar ayrı alanlarda gelir.
@@ -115,7 +116,7 @@ python eval/make_db.py eval/ikinci.db       # farklı verili ikinci veritabanı
 python eval/run_eval.py --db ecommerce_dev.db eval/ikinci.db --runs 3 --out eval/results/deneme.json
 ```
 
-Sonuçlar: [docs/DEGERLENDIRME.md](docs/DEGERLENDIRME.md). Tasarım notu: [docs/TASARIM_NOTU.md](docs/TASARIM_NOTU.md).
+Seçilen modelle saklı sorularda 90/90, canlı Worker üzerinden uçtan uca denemede 120/120 doğru sonuç alındı. Bu sayıların sınırları ve hata analizi: [docs/DEGERLENDIRME.md](docs/DEGERLENDIRME.md). Tasarım notu: [docs/TASARIM_NOTU.md](docs/TASARIM_NOTU.md).
 
 ## Bilinen eksikler
 

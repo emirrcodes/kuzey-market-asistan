@@ -79,8 +79,9 @@ Koruma prompt'a bırakılmadı. Model ne yazarsa yazsın aşağıdakiler geçerl
 2. **E-postalar kopyada yoktur.** Kopya hazırlanırken `customers.email` boşaltılır.
 3. **Tek `SELECT`.** Başka ifadeler ve birden fazla ifade reddedilir.
 4. **SQLite authorizer.** Okuma dışındaki her işlem, sistem tabloları ve `customers.email` sorgu başlamadan reddedilir.
-5. **Sınırlar.** 10 saniye, 500 satır, sonuç başına 1 milyon karakter ve SQLite için 256 MB ek bellek. Kesilen sonuç cevapta söylenir.
-6. **Metin maskesi.** Açıklama gibi serbest metinlerde geçen e-posta adresleri kopyada ve cevapta gizlenir.
+5. **Sessiz hatalar.** SQLite'ın hatasız çalıştırdığı ama sonucu kesin yanlış olan üç yazım (`ORDER BY 'Ciro'`, `WHERE 1 = 0`, tanımlanıp kullanılmayan `WITH`) çalıştırılmaz, düzeltmesi için modele geri gönderilir.
+6. **Sınırlar.** 10 saniye, 500 satır, sonuç başına 1 milyon karakter ve SQLite için 256 MB ek bellek. Kesilen sonuç cevapta söylenir.
+7. **Metin maskesi.** Açıklama gibi serbest metinlerde geçen e-posta adresleri kopyada ve cevapta gizlenir.
 
 2. madde bir testin sonucudur. SQLite, `NATURAL FULL JOIN` ile birleştirilen sütunları authorizer'a sormuyor ve e-postalar okunabiliyordu. Veriyi kopyadan çıkarmak bu tür açıkların tamamını kapatır.
 
@@ -92,11 +93,22 @@ Case'teki iş kurallarına ek olarak şu varsayımlar yapılır ve cevabın sonu
 
 - "Kaç sipariş verildi?" sorusuna iptal edilen siparişler dahildir.
 - Dönemsel net ciroda iade, ait olduğu siparişin dönemine yazılır. "Mart'ta yapılan iadeler" ise iade tarihine bakar.
-- "En çok iade edilen" ve "en çok satan" ürün adediyle ölçülür.
+- "En çok iade edilen" ve "en çok satan" ürün adediyle ölçülür. "Kaç satış" iptal edilmemiş sipariş sayısıdır.
+- Teslim ve iptal tarihi veride yoktur. "Aralık'ta teslim edilenler" sipariş tarihine göre sayılır.
 - Kategori kırılımı ürünün doğrudan bağlı olduğu kategoriye göredir. Adı verilen kategori alt kategorileriyle hesaplanır.
 - "Geçen ay" gibi ifadeler verideki son sipariş tarihine göredir.
 - Harcamaya göre müşteri sıralamasında hesabını silenler de yer alır, müşteri sayımında ve listesinde yer almaz.
-- Ölçütü belli olmayan sorularda ("En iyi müşterimiz kim?") netleştirme sorusu sorulur.
+- Ölçütü belli olmayan sorularda ("En iyi müşterimiz kim?") en makul ölçüt seçilir, soru cevaplanır ve ölçüt yazılır. Netleştirme sorusu yalnızca bilgiyi kullanıcıdan başkası bilemeyecekse sorulur ("O iki siparişin farkı ne?") ve aynı şey ikinci kez sorulmaz.
+- Sorunun bir kısmı veride yoksa hesaplanabilen kısmı verilir, eksik kısım cevabın başında söylenir. İstenen tek şey veride yoksa başka bir sayı verilmez.
+- Kullanıcı bir hesabı farklı isteyebilir ("iadeleri de düş"). Şirket tanımını yanlış söylerse tanım korunur ve doğrusu yazılır.
+
+## Konuşma hafızası
+
+`Assistant.ask(soru, gecmis)` önceki mesajları alır, `remember` geçmişi bir tur uzatır. "Peki nisan?" ya da "iptalleri de kat" gibi devam soruları böyle çalışır. `ask.py` case'teki gibi tek soruluktur, geçmiş göndermez. Hafıza bir sohbet arayüzü için hazırdır ve 80 konuşmayla ölçüldü.
+
+- **Geçmiş bizde durur.** OpenAI'nin sohbet saklama özelliği kullanılmaz. Her istekte önceki mesajları kullanıcı ve asistan mesajları olarak kendimiz göndeririz. Neyin gittiği, ne kadar saklanacağı ve sağlayıcı değiştirmek bizim kontrolümüzde kalır.
+- **Asistanın eski cevabına SQL'i de eklenir.** Model önceki sorguyu tahmin etmez, görüp yalnızca istenen kısmı değiştirir.
+- **Geçmişin tamamı gönderilir.** Maliyet için son 10 turla sınırlamayı düşündük, sağlamlık için vazgeçtik: kullanıcı 15 mesaj önceki bir tercihine dönebilir ve kısaltılmış geçmiş bunu sessizce kaybeder. Her tur yaklaşık 400 giriş tokenı ekler, ilk 5 soruda maliyet artmadı. Bir iş sohbetinin bu hızla modelin bağlam sınırına yaklaşmasını beklemiyoruz. Ölçümler [raporda](docs/DEGERLENDIRME.md#konuşma-hafızası-ve-maliyeti).
 
 ## Seçimlerin gerekçesi
 
@@ -116,13 +128,13 @@ python eval/make_db.py eval/ikinci.db       # farklı verili ikinci veritabanı
 python eval/run_eval.py --db ecommerce_dev.db eval/ikinci.db --runs 3 --out eval/results/deneme.json
 ```
 
-Geliştirmede kullanılmayan 15 soruluk saklı sette 90/90 (iki veritabanı, üç tekrar), canlı Worker üzerinden uçtan uca denemede 150/150 doğru sonuç alındı. Bu sayıların sınırları ve hata analizi: [docs/DEGERLENDIRME.md](docs/DEGERLENDIRME.md). Tasarım notu: [docs/TASARIM_NOTU.md](docs/TASARIM_NOTU.md).
+1.016 soru ve konuşmayla, üç veritabanında, canlı Worker üzerinden ölçüldü. Sorular arasında bozuk Türkçe, argo, WhatsApp dili, sesle yazdırma ve 3-5 turluk sohbetler var. Düzeltmeler bitene kadar hiç çalıştırılmayan 287 soruda 870 cevabın %98,6'sı doğru. E-posta sızıntısı ve veritabanında değişiklik olmadı. Bu sayıların sınırları ve hata analizi: [docs/DEGERLENDIRME.md](docs/DEGERLENDIRME.md). Tasarım notu: [docs/TASARIM_NOTU.md](docs/TASARIM_NOTU.md).
 
 ## Bilinen eksikler
 
 - 1-5 numaralı iş kuralları modele talimat olarak verilir, kodla zorlanmaz. Doğru uygulandığını ölçüm gösterir. E-posta ve salt okuma kuralları kodla zorlanır.
 - Üretilen SQL çalışıyor ama soruyu yanlış anlıyorsa sistem bunu fark etmez. Yalnızca SQL hataları düzeltilir.
-- Sohbet hafızası yoktur. Netleştirme sorusundan sonra soru baştan, daha açık yazılmalıdır.
+- `ask.py` tek soruluktur. Konuşma hafızası kodda hazırdır ama henüz bir sohbet arayüzü yoktur. Komut satırında netleştirme sorusundan sonra soru baştan, daha açık yazılmalıdır.
 - Veritabanı belleğe kopyalanır. Bu boyutta sorun değildir, çok büyük dosyalarda uygun olmaz.
 - Şema, ürün ve şehir adları ile sorgu sonuçları (müşteri adları dahil) OpenAI'ye gider. E-postalar gitmez.
-- E-posta içeriğine dayanan sayımlar da ("kaç müşteri Gmail kullanıyor?") yapılamaz.
+- E-posta içeriğine dayanan sayımlar da ("kaç müşteri Gmail kullanıyor?") yapılamaz. Serbest metindeki adresler sorgudan önce gizlendiği için "açıklamasında @ geçen ürünler" gibi aramalar da onları bulamaz.

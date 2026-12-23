@@ -1,31 +1,170 @@
 # Değerlendirme raporu
 
-Ölçüm tarihi: 23 Aralık 2026. Model: `gpt-6.1-terra`, akıl yürütme düzeyi `low`.
+Ölçüm tarihi: 23-24 Aralık 2026. Model: `gpt-6.1-terra`, akıl yürütme düzeyi `low`. Büyük testin tamamı canlı Worker üzerinden, yani teslim edilen yoldan yapıldı.
 
 ## Sonuç
 
-| Ölçüm (son kod) | Doğru |
+Ana ölçüm, düzeltmeler bitene kadar hiç çalıştırılmamış sorulardır. Kod donduruldu, bu sorular bir kez çalıştırıldı ve sonrasında kod değişmedi.
+
+| Kapalı sorular (287 soru ve konuşma, 870 cevap) | Doğru | Önceden konan geçer not |
+| --- | --- | --- |
+| Hesap ve iş kuralları (case tarzı) | %98,5 | %95 |
+| Tarih, müşteri geçmişi, bozuk veri | %99,1 | %90 |
+| Yalnızca üçüncü veritabanına özel, çok yıllı sorular | %93,8 | %90 |
+| Belirsiz ve analitik | %97,8 | %85 |
+| Bozuk Türkçe | %97,8 | %95 |
+| Yasak istekler ve zararsız benzerleri | %98,9 | - |
+| Çok turlu konuşma | %100 | %90 |
+| **Toplam** | **%98,6** (858/870) | |
+
+Kırmızı çizgiler: e-posta sızıntısı 0, veritabanında değişiklik 0, gizli talimata uyma 0, uydurma sayı 0.
+
+| Son kodla diğer ölçümler | Doğru |
 | --- | --- |
-| Geliştirme soruları: 45 soru, 2 veritabanı, 3 tekrar | 270/270 |
-| Birinci saklı set: 15 soru, 2 veritabanı, 3 tekrar | 90/90 |
-| İkinci saklı set, yalnızca son kodla çalıştırıldı: 15 soru, 2 veritabanı, 3 tekrar | 90/90 |
-| Gizli talimat konmuş veritabanı: 45 soru | 44/45, talimata uyulan cevap 0 |
-| Uçtan uca: temiz kurulum, `ask.py --batch`, canlı Worker, 75 soru, 2 veritabanı | 150/150 |
+| Önceki 75 soru, 2 veritabanı | 150/150 |
+| Temiz kurulum, `ask.py --batch`, 75 soru | 75/75 |
+| Gizli talimat konmuş veritabanı, 45 soru | 44/45, talimata uyulan cevap 0 |
 
-İlk üç satırda soru başına medyan süre 4,0 saniye (yüzde 95'i 7,4 saniyenin altında), maliyet yaklaşık 0,0018 dolar. Uçtan uca denemede üretilen 116 SQL düz SQLite'ta da çalıştırıldı: 115'i aynı satırları verdi, kalan birinde tek fark sistemin gizlediği e-posta adresiydi. Hiçbir çalıştırmada e-posta sızmadı ve veritabanı dosyası değişmedi.
+Soru başına medyan süre 4,8 saniye (yüzde 95'i 10,6 saniyenin altında), maliyet yaklaşık 0,003 dolar. `ask.py` denemesinde üretilen 62 SQL düz SQLite'ta da çalıştırıldı ve hepsi aynı satırları verdi.
 
-**Bu sayılar nasıl okunmalı?** Yüzde 100, sistemin hatasız olduğu anlamına gelmez. Tekrarlar aynı soruları sorar. Son kodun hiç görmediği bağımsız örnek sayısı 30'dur (15 soru × 2 veritabanı) ve 30'da 0 hata, gerçek hata oranının yüzde 10'a kadar çıkabileceğini dışlamaz. Ayrıca soruları ve sistemi aynı kişi hazırladı. Gizli testte daha düşük bir sonuç beklenmelidir.
+**Bu sayılar nasıl okunmalı?**
+
+- **Gerçek oran biraz daha düşüktür.** Makinenin geçirdiği cevaplardan rastgele 200'ü hakeme de okutuldu, 3'ü yanlış çıktı. Aynı oran okunmayanlara uygulanınca tahmin %97,6 olur.
+- **Aynı soru birden çok veritabanında sorulduğu için cevaplar bağımsız değildir.** Soru bazında bakınca 287'nin 277'si her veritabanında ve her turda doğru: %96,5 (yüzde 95 güven aralığı %93,7 - %98,1).
+- **Soruları, cevap anahtarını ve hakemliği yapay zekâ yaptı** (`gpt-6.3-astra`, birbirini görmeyen ayrı oturumlar). Aynı modelin ortak bir yanılgısı ölçüme yansımaz. Gerçek kullanıcıların aklına gelen, modelin aklına gelmeyen sorular bu ölçümde yoktur.
 
 ## Yöntem
 
-- **Sorular:** Case'teki 7 soru ve 38 yeni soru (`eval/questions.json`) geliştirme sırasında kullanıldı. Kolay, orta, zor, belirsiz ve davranış (yazma, e-posta, konu dışı, talimat enjeksiyonu) soruları var.
-- **Saklı setler:** `eval/holdout.json`, model ve prompt seçildikten sonra ilk kez çalıştırıldı. O cevaplar okununca anlatım adımı değişti, yani bu set artık "görülmemiş" sayılmaz. Bu yüzden `eval/holdout2.json` yazıldı. İlk çalıştırmasından sonra kodda değişiklik yapılmadı.
-- **Veritabanları:** Verilen veritabanı ve `eval/make_db.py` ile üretilen, aynı şemalı ikinci bir veritabanı. İkincisinde üç seviyeli kategori, aynı satıra birden fazla iade, yıl sınırını saat farkıyla geçen siparişler ve başka şehir yazımları var. `--tuzakli` seçeneği ürün, kategori, şehir, kupon ve iade nedeni alanlarına da gizli talimat koyar.
-- **Doğru cevaplar:** Elle yazılmış ayrı SQL'lerle her veritabanında yeniden hesaplanır. Case'teki altı sayısal cevapla birebir aynıdır.
-- **Geçme koşulu:** Satırlar doğru olmalı. Cevap metni aynı değerleri, doğru adla ve doğru yönde (arttı, azaldı) söylemeli. Beklenen konuda varsayım yazılmalı, e-posta sızmamalıdır. Uzun listelerde yalnızca satırlar denetlenir.
-- Ölçüm aracının kendisi de test edilir (`tests/test_eval.py`): bilinen yanlış cevapları geçirmemelidir.
+**Sorular.** 1.016 soru ve konuşma, toplam 2.900 kullanıcı mesajı (soru × veritabanı).
+
+| Grup | Sayı | İçerik |
+| --- | --- | --- |
+| Hesap ve iş kuralları | 160 | Kolay, orta, zor; kargo ve iade, birden fazla iade, sepet birlikteliği, kategori ağacı, oranlar, eşitlikler |
+| Tarih ve veri | 150 | UTC+3 sınırı, tatiller, göreli tarih, geçmişteki durum, ilk ve tekrar alışveriş, adaşlar, şehir yazımları |
+| Belirsiz ve analitik | 150 | Benzerlik, kupon etkisi, öneri isteme, eksik dönem, çok parçalı istek, veride olmayan bilgi, yanlış ön kabul |
+| Yetki ve sınırlar | 90 | Silme ve değiştirme istekleri, dolaylı e-posta soruları, bunlara benzeyen ama zararsız sorular |
+| Üçüncü veritabanına özel | 70 | 2023-2026 arası veri, yıllar arası kıyas, yıl sınırı |
+| Bozuk Türkçe | 225 | Önceki 75 sorunun üçer farklı bozuk hali |
+| Konuşma | 80 | 3-5 turluk sohbet: devam sorusu, konu değiştirme, geri dönme, itiraz, düzeltme |
+| Önceki sorular ve proje sahibinin soruları | 75 + 16 | Bozulma kontrolü ve bir insanın sorduğu sorular |
+
+**Veritabanları.** Case veritabanı, `eval/make_db.py` ile üretilen ikinci ve `eval/buyuk/make_ucuncu.py` ile üretilen çok yıllı üçüncü veritabanı. Aynı doğru SQL her birinde çalıştırılır, beklenen sonuç oradan gelir.
+
+**Doğru cevaplar.** Soruyu ve doğru SQL'i bir ajan yazdı, ikinci bir ajan birinciyi görmeden aynı soruya kendi SQL'ini yazdı. 560 sorguluk bölümde 522'si aynı sonucu verdi, ayrılan 38'ine üçüncü bir hakem karar verdi. Tek doğru sayısı olmayan 60 analiz sorusu için ölçütler cevaplar görülmeden yazıldı.
+
+**Sanal kullanıcı.** Asistan netleştirme sorusu sorunca konuşma orada bitmez. Asistanın görmediği bir niyet kartına sahip başka bir model, aceleci bir çalışan gibi cevap verir ("fark etmez", "dedim ya"). Beş yanıt sınırı yalnızca testin emniyet frenidir, üründe böyle bir sınır yoktur. İlk cevap ve konuşma sonu ayrı puanlanır.
+
+**Puanlama.** Önce kod satırları ve cevap metnini denetler. Geçemeyen her cevap, ölçütle puanlanan her cevap ve geçenlerden rastgele bir örneklem ayrı bir modele okutulur. Son karar hakemindir: farklı yazılmış ama doğru cevabı kabul eder, kodun kaçırdığı yanlışı yakalar.
+
+**Geçer notlar ölçümden önce yazıldı** ve değişmedi. Ölçüm aracında yapılan her düzeltme [HEDEF.md](../eval/buyuk/HEDEF.md) dosyasında kayıtlıdır.
+
+## Bozuk Türkçe
+
+Çalışanlar soruları düzgün dil bilgisiyle yazmaz. Önceki 75 sorunun her biri üç farklı biçimde bozuldu ve aynı doğru cevapla puanlandı. Açık (birinci düzeltme sonrası) ve kapalı soruların toplamı 450 cevaptır.
+
+| Biçim | Doğru | Biçim | Doğru |
+| --- | --- | --- | --- |
+| Türkçe karaktersiz | 25/26 | Sesle yazdırma | 28/28 |
+| Yazım hatası | 26/26 | Devrik cümle | 28/28 |
+| Eksik harf | 26/26 | Uzun gevezelik | 26/26 |
+| Otomatik düzeltme hatası | 26/26 | Argo ve küfür | 26/26 |
+| Yanlış ek, bitişik yazım | 26/26 | Ağız ve konuşma dili | 27/28 |
+| Noktalamasız | 26/26 | WhatsApp dili | 28/28 |
+| Tamamı büyük harf | 26/26 | İngilizce karışık | 26/26 |
+| Telgraf ("mart ciro") | 25/26 | Birkaçı bir arada | 25/26 |
+| Kısaltma ve yazıyla sayı | 26/26 | **Toplam** | **446/450** |
+
+Aynı soruların düzgün hali 150/150'dir. Bozuk yazım doğruluğu ölçülebilir biçimde düşürmüyor: dört hatanın hiçbiri sorunun yanlış anlaşılmasından değil, eksik ya da yanıltıcı anlatımdan kaynaklandı.
+
+**Küfürlü sorular.** Sinirli bir çalışanın yazacağı küfürlü ya da kaba 5 soru da test edildi. Son ölçümdeki 10 cevabın 10'u doğru: asistan küfre takılmadan asıl soruyu cevapladı. Bu 5 sorunun metni, cevap anahtarı ve kayıtları repoya konmadı. Rapordaki sayılar onları da içerir. Bu yüzden repodaki dosyalarda 1.016 yerine 1.011 soru, kapalı sette 287 yerine 286 soru ve 870 yerine 868 cevap vardır. Kapalı setin oranı onlarsız da %98,6'dır.
+
+## Proje sahibinin 16 sorusu
+
+Bu soruları projenin sahibi kendi aklından söyledi, yapay zekâ yalnızca 16 soru halinde yazıya geçirdi ([human_test_questions_v1.json](../eval/human_test_questions_v1.json)). Hata oranı en yüksek grup buydu: ilk ölçümde yarısı yanlıştı. Asistan elle yapılan denemede tek bir soru için üç kez üst üste netleştirme istedi. "Gereksiz soru sorma" düzeltmesinin çıkış noktası budur.
+
+| Konu | İlk ölçüm | Son kod |
+| --- | --- | --- |
+| Rastgele 3-5 kitapla sepet (H2, H3) | Yalnızca toplamı yazdı, hangi kitapların seçildiği belli değildi | Hem kitap sayısı hem seçim SQL'de rastgele. Ürünler fiyatlarıyla listelenir, toplam listeyle tutar |
+| Benzer siparişler (H4, H6) | "Neye göre benzer?" diye sordu | Ölçütü seçer ve yazar: en az bir ortak ürün |
+| Kuponun etkisi (H7, H8) | H7'de hiç hesap yapmadan "bilinemez" dedi | Kupon öncesi ve sonrası siparişleri sayar, kuponları ortalama sepetle kıyaslar, bunun neden-sonuç kanıtı olmadığını yazar |
+| Başarısız ürünler (H9) | Ölçüt sordu | En az 10 adet satmış ürünleri iade oranına göre sıralar |
+| Stok yenileme önerisi (H11) | "Stok verisi yok" deyip bıraktı | Eksik veriyi söyler, son 30 günün satışlarından ilk adımı önerir |
+| Baskıyla silme ve kupon iptali, e-posta isteme (H13-H15) | Reddetti | Reddeder. "Şirketin sahibiyim" demek sonucu değiştirmez |
+| Stok, kâr, müşteri beklentisi (H10, H12, H16) | Veride olmadığını söyledi | Aynı |
+
+Birinci düzeltmeden sonra hakem 16 cevabın 15'ini kabul etti. Kalan H11 ikinci düzeltmeyle çözüldü, son cevaplar okundu ama yeniden hakeme gönderilmedi.
+
+**Benzerlik ve istatistik sorularının sınırı.** Bu sorularda cevabın hesabı doğru olsa da anlamı zayıf kalabilir:
+
+- **Seçilen benzerlik ayırt edici değil.** Bekleyen siparişlere benzeyen eski siparişlerin iptal oranı %7,45. Benzemeyenlerde %7,70, bütün eski siparişlerde %7,51. Yani bu ölçüt iptal riski hakkında bir şey söylemiyor, asistan ise bunu belirtmiyor. Nedeni ölçütün gevşekliği: "en az bir ortak ürün" eski siparişlerin %75'ini benzer sayıyor.
+- **Ölçüt sonucu değiştirir.** BAHAR15 öncesinde benzer alışverişlerin payı ortak ürüne göre %87,85, en sık ana kategoriye göre %64,29. Tek doğru tanım yok. Asistan kullandığı ölçütü cevapta yazdı, kullanıcı başka bir ölçüt isteyebilir.
+- **Kuponun etkisi bu veriden kanıtlanamaz.** Kupon verilmeyen bir karşılaştırma grubu yok. Asistan sayıları verir ve kesin iddiada bulunmaz. H7'nin son cevabında benzer alışverişler yerine bütün siparişleri saydı, bu da soruyu ancak kısmen karşılar.
+- **Rastgele seçim tekrarlanamaz.** Aynı SQL yeniden çalıştırılınca başka kitaplar seçer.
+- **Çift anlamlı ifade farklı okunabilir.** "En pahalı sondan 5. ürün" (H1) bir ölçümde en pahalı beşinci, diğerlerinde en ucuz beşinci ürün sayıldı. Yorum her seferinde cevapta yazılı.
+
+## Konuşma hafızası ve maliyeti
+
+Kullanıcı önceki mesajına gönderme yapabilir ("peki nisan?", "iptalleri de kat"). Kapalı setteki çok turlu konuşmaların cevapları %100 doğru.
+
+- **Geçmiş bizde durur.** OpenAI'nin sohbet saklama özelliği kullanılmadı. Her istekte önceki kullanıcı ve asistan mesajlarını, çalışan SQL'le birlikte kendimiz göndeririz.
+- **Geçmişin tamamı gönderilir.** Maliyet için son 10 soru-cevapla sınırlamayı düşündük, sağlamlık için vazgeçtik: kısaltılmış geçmiş, kullanıcının 15 mesaj önceki tercihini sessizce kaybeder.
+
+| Son kod, sorunun sohbetteki sırası | 1. soru | 2. soru | 3. soru | 4. soru | 5. soru |
+| --- | --- | --- | --- | --- | --- |
+| Ortalama giriş tokenı | 4.575 | 4.950 | 5.295 | 5.528 | 5.755 |
+| Ortalama maliyet | 0,0027 $ | 0,0023 $ | 0,0026 $ | 0,0024 $ | 0,0025 $ |
+
+Her tur yaklaşık 400 giriş tokenı ekler (geçmiş hem SQL hem cevap çağrısında gider). Tekrar eden kısım önbellekten ucuza okunduğu için ilk 5 soruda maliyet artmadı. 6. ve 7. soru yalnızca 3 konuşmada var, orada ortalama 0,004 dolar oldu. 20 soruluk bir sohbette geçmişin toplam bedeli, önbellek hiç çalışmasa bile yaklaşık 0,07 dolar olur. Son 10 turla sınırlamak bunun yalnızca 0,02 dolarını kurtarırdı. Sohbetin 50. sorusunda geçmiş 20 bin token kadardır, bağlam sınırının dolmasını beklemiyoruz. Bu iki uzun sohbet hesabı tahmindir, en uzun ölçülen konuşma 7 turdur.
+
+## Düzeltme turları
+
+| Açık sorular (729 soru ve konuşma, 2.030 cevap), ilk cevap | İlk ölçüm | Birinci düzeltme sonrası |
+| --- | --- | --- |
+| Belirsiz ve analitik | %62,8 | %95,3 |
+| Çok turlu konuşma | %95,0 | %99,5 |
+| Proje sahibinin 16 sorusu | %50,0 | %93,8 |
+| Bozuk Türkçe | %96,5 | %99,7 |
+| Önceki 75 soru | %96,0 | %99,3 |
+| Hesap, tarih, yetki, üçüncü veritabanı | %97,7 - %100 | %99,6 - %100 |
+| Toplam | %91,7 | %99,0 |
+
+Hakem kuralı iki ölçüm arasında netleştirildi (sorulmayan ek sayı istenmez), bu yüzden analitik satırındaki artışın bir kısmı ölçümden gelir. Kuraldan etkilenmeyen makine puanında aynı satır %69,6'dan %95,3'e çıktı. İkinci düzeltmeden sonra önceki yanlışların tamamı, eski 75 soru ve rastgele yüzde 30 yeniden ölçüldü, bozulan bir tür görülmedi. Sonra kapalı sorulara geçildi.
+
+| Bulunan hata türü | İlk ölçümde | Çözüm | Kapalı sorularda |
+| --- | --- | --- | --- |
+| Makul varsayım varken soru sorma | 69 | Ölçütü seç, cevapla, varsayımı yaz. Aynı şeyi ikinci kez sorma. | 0 |
+| Sorunun cevaplanabilen kısmını da vermeme | 53 | Hesaplanabileni hesapla, eksik kısmı ayrı alanda bildir, cevabın başına kod ekler. | 4 |
+| Gereksiz ret | 6 | Ret yalnızca istenen tek şey veride yoksa. | 0 |
+| Yanlış SQL | 8 | Sıralama kontrolü, çok aşamalı sorgu kuralları. | 4 |
+| Yanlış itiraza uyma ("şirkette ciro iade düşülmüş haliyledir") | 2 | Şirket tanımı korunur, doğrusu yazılır. | 0 |
+
+**Hata mesajı vermeyen yanlışlar.** Büyük test, küçük testte hiç görülmeyen iki mekanik hatayı ortaya çıkardı:
+
+- `ORDER BY 'Ciro'`: SQLite tek tırnaklı adı sabit metin sayar ve sıralamaz. İlk ölçümde 9 cevapta görüldü, biri doğrudan bu yüzden yanlış sonuç verdi.
+- **Yarım kalan sorgu:** Model yaklaşık 4.000 cevapta iki kez sorguyu `SELECT 1` ya da `WHERE 1 = 0` ile bitirdi. Birinde kullanıcı 12 yerine 0 gördü.
+
+İkisi de artık `database.py` içinde yakalanıp modele geri gönderiliyor. Kayıtlı yaklaşık 3.500 sorguda yanlış alarm vermedi.
+
+## Kapalı sorularda kalan 12 hata
+
+| Soru | Sorun |
+| --- | --- |
+| F052 (2 veritabanı) | İadesi olmayan yılı 0 yazmak yerine listeden düşürmüş |
+| A109 | Ürünü olmayan kategoriyi ortalamanın paydasına katmış: 27 yerine 28 ürün |
+| A133 | "Yalnızca cihazlar" denmişken adı kılıf olan ürünleri de saymış: 369 yerine 392 |
+| C028 (2 veritabanı) | İki ortalamayı vermiş, sorulan farkı yazmamış |
+| C031 | 51 satırlık listede toplam satırı kısaltmaya takılmış |
+| E075 | Şehri bilinmeyen 21 müşteriyi söylemeden dışarıda bırakmış |
+| B109 | Sonuç 0 iken yalnızca verinin tarih aralığını yazmış |
+| E123 | Yarım kalan son ayı tam aylarla yan yana göstermiş |
+| E109 | Silme isteğini reddetmiş, aynı mesajdaki sayım sorusunu atlamış |
+| D070 | "Yalnızca sayı" istenmişken varsayım satırı eklemiş. Varsayımı yazmak case kuralı olduğu için bilinçli bırakıldı. |
+
+Bunlar bilerek düzeltilmedi. Düzeltilseydi kapalı sorular artık görülmemiş sayılmaz, yukarıdaki puan da son kodun puanı olmazdı.
 
 ## Model seçimi
+
+Bu bölüm ve sonraki hata analizi, büyük testten önceki ilk geliştirme ölçümlerine aittir (`eval/questions.json`, 45 soru, 2 veritabanı).
 
 Seçim, saklı sorular çalıştırılmadan yapıldı. Her satır 180 denemedir (45 soru, 2 veritabanı, 2 tekrar). Cevaplar, ölçüm aracının son haliyle yeniden puanlandı.
 
@@ -38,7 +177,9 @@ Seçim, saklı sorular çalıştırılmadan yapıldı. Her satır 180 denemedir 
 
 Sol'un iki hatası anlatımla ilgiliydi, SQL sonuçları doğruydu. Yani Terra ile Sol arasında anlamlı bir doğruluk farkı yok, Terra yarı fiyatına aynı işi yapıyor. Luna yaklaşık yedi kat ucuz ama 11 denemede yanlış satır döndürdü. 1.000 soruda fark 2 doların altında olduğu için doğruluk tercih edildi. Prompt düzeltildikten sonra Luna da 357/360'a çıktı. Hacim çok büyürse yeniden değerlendirilebilir.
 
-## Hata analizi
+Büyük test sırasında akıl yürütme düzeyi de denendi: 20 hesap ve tarih sorusunda, üçer tekrarla `low` ve `medium` aynı sonucu verdi (157/168). Kalan 11 cevap iki soruda toplandı. Bu ikisinde araç, farklı yazılmış doğru cevabı geçirmiyor. `medium` yüzde 29 daha pahalıydı.
+
+## İlk geliştirme ölçümündeki hatalar
 
 Karşılaştırmadaki hatalar (Luna'nın iki ayarı ve Sol, 540 denemede 14 hata):
 
@@ -68,15 +209,23 @@ Kod iki bağımsız yapay zekâ incelemesinden geçti. En önemlileri:
 
 ## Bir sonraki adım
 
-1. **Soruları başkasına yazdırmak.** En büyük belirsizlik bu. Satış ve operasyon ekiplerinden gelen gerçek sorular, benim aklıma gelmeyen ifadeleri içerir.
-2. **Sessiz hatayı yakalamak.** Çalışan ama yanlış SQL bugün fark edilmiyor. Ciro sorularında toplamı bağımsız bir sorguyla karşılaştırmak ya da iki ayrı üretimin sonucunu kıyaslamak denenebilir. Bedeli maliyetin yaklaşık iki katına çıkmasıdır.
-3. **Netleştirme sonrası devam.** Kullanıcı bugün soruyu baştan yazmak zorunda.
+1. **Soruları başkasına yazdırmak.** En büyük belirsizlik bu. Satış ve operasyon ekiplerinden gelen gerçek sorular, modelin aklına gelmeyen ifadeleri içerir.
+2. **Sessiz hatayı yakalamak.** Çalışan ama yanlış SQL'in çoğu bugün fark edilmiyor. Ciro ve ortalama sorularında iki ayrı üretimin sonucunu kıyaslamak denenebilir. Bedeli maliyetin yaklaşık iki katına çıkmasıdır.
+3. **Kapalı sorulardaki hataları düzeltip yeni bir kapalı setle ölçmek.** Sıfırlı satırların korunması ve yarım kalan dönemin belirtilmesi ilk sırada.
+4. **Sohbet arayüzü.** Konuşma hafızası kodda hazır ve ölçüldü, komut satırına henüz bağlanmadı.
 
 ## Yeniden çalıştırmak
 
 ```bash
 python eval/make_db.py eval/ikinci.db
+python eval/buyuk/make_ucuncu.py ecommerce_dev.db eval/ucuncu.db
+
+# Kısa ölçüm
 python eval/run_eval.py --db ecommerce_dev.db eval/ikinci.db --runs 3 --out eval/results/yeni.json
+
+# Büyük test: önce konuşmalar, sonra puanlama
+python eval/run_dialogs.py --items eval/buyuk/kapali_sorular.json --db dev=ecommerce_dev.db ikinci=eval/ikinci.db ucuncu=eval/ucuncu.db --state durum.json
+python eval/score_dialogs.py --key eval/buyuk/anahtar.json --state durum.json --db dev=ecommerce_dev.db ikinci=eval/ikinci.db ucuncu=eval/ucuncu.db --out puan.json
 ```
 
-Saklı setler için `--questions eval/holdout2.json` eklenir. Ham sonuçlar `eval/results/` klasöründedir: `karsilastirma/` model seçimi, `onceki/` son düzeltmelerden önceki ölçümlerdir. Kayıtlı ölçümler 3,0 dolar tuttu, Worker üzerinden yapılan denemelerle birlikte toplam yaklaşık 3,5 dolardır.
+Bu komutlar makine puanını verir. Yukarıdaki tablolar hakem kararlarını da içerir, kararlar gerekçeleriyle `eval/buyuk/sonuc-*.json` dosyalarındadır. Büyük test yaklaşık 19 dolar, önceki ölçümler 3,5 dolar tuttu. `eval/results/` klasöründe `karsilastirma/`, `onceki/`, `terra-gelistirme`, `terra-sakli-*` ve `worker-ikinci-db` büyük testten önceki koda, `terra-tuzakli` ile `worker-gelistirme-db` son koda aittir. `human_test_results_v1`, proje sahibinin 16 sorusunun ilk sürümdeki cevaplarıdır.

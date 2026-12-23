@@ -58,6 +58,7 @@ CREATE TEMP VIEW satis AS
     JOIN products p ON p.product_id = i.product_id JOIN kok k ON k.category_id = p.category_id;
 """
 MONTHS = "Ocak Şubat Mart Nisan Mayıs Haziran Temmuz Ağustos Eylül Ekim Kasım Aralık".split()
+STATUS_WORDS = {"cancelled": "iptal", "delivered": "teslim", "shipped": "kargo", "pending": "bekle"}
 TR_LETTERS = str.maketrans("İIıŞşĞğÜüÖöÇç", "iiissgguuoocc")
 
 
@@ -77,11 +78,27 @@ class Gold:
         return [list(row) for row in self.conn.execute(sql)]
 
 
+def month_number(value) -> int | None:
+    """Ay '2025-05', '05', 5 ya da 'Mayıs' diye yazılabilir, hepsi aynı aydır."""
+    text = plain(str(value))
+    if match := re.fullmatch(r"(?:\d{4}-)?(0?[1-9]|1[0-2])", text):
+        return int(match[1])
+    names = [plain(month) for month in MONTHS]
+    name = re.sub(r"[\s\d]", "", text)
+    return names.index(name) + 1 if name in names else None
+
+
 def same_value(expected, actual) -> bool:
     if isinstance(expected, (int, float)) and isinstance(actual, (int, float)):
         return abs(expected - actual) < 0.006  # ikisi de 2 ondalığa yuvarlanmıştır
+    if quarter := re.fullmatch(r"(?:\d{4}[- ]?)?[QÇ]?([1-4])(?:\. çeyrek)?", str(actual)):  # 2025-Q1, Ç1, 1. çeyrek
+        if str(expected) == quarter[1]:
+            return True
     if expected is None or actual is None:
         return expected is actual
+    if (isinstance(expected, str) or isinstance(actual, str)) and month_number(expected) is not None:
+        years = [str(value)[:4] for value in (expected, actual) if re.fullmatch(r"\d{4}-\d{2}", str(value))]
+        return month_number(expected) == month_number(actual) and len(set(years)) <= 1
     return plain(str(expected)) == plain(str(actual))
 
 
@@ -121,10 +138,16 @@ def states(value, text: str, signed: bool) -> bool:
             return True
         if signed and re.search(UP if value < 0 else DOWN, text):  # yönü ters söylemiş
             return False
+        if value in range(1, 13) and plain(MONTHS[int(value) - 1]) in text:  # ay numarası adıyla yazılmış
+            return True
         return any(abs(abs(value) - number) < 0.006 for number in written)
     if re.fullmatch(r"\d{4}-\d{2}", str(value)):
         return plain(MONTHS[int(value[5:]) - 1]) in text
-    return plain(str(value)) in text
+    if date := re.match(r"(\d{4})-(\d{2})-(\d{2})", str(value)):  # 10 Ağustos 2025 ya da 10.08.2025
+        year, month, day = date.groups()
+        named = rf"\b0?{int(day)} {plain(MONTHS[int(month) - 1])}"
+        return bool(re.search(rf"{named}|\b{day}\.{month}\.{year}|{year}-{month}-{day}", text))
+    return plain(str(value)) in text or STATUS_WORDS.get(value, "\0") in text
 
 
 def answer_states(expected: list[list], answer: str, signed: bool = False) -> bool:

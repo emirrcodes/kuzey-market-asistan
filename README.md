@@ -38,7 +38,7 @@ python ask.py --db ecommerce_dev.db --batch questions.json --out results.json
 | `LLM_MODEL` | `gpt-6.1-terra` | Model |
 | `LLM_REASONING_EFFORT` | `low` | Akıl yürütme düzeyi |
 
-Varsayılan adres, OpenAI'ye istek ileten küçük bir Cloudflare Worker'dır. Gerçek anahtar yalnızca orada durur, repoda ve sizde bulunmaz. Erişim kodu 1 Mart 2027'ye kadar geçerlidir, toplam harcaması ve dakikalık istek sayısı (120) sınırlıdır. Worker soru içeriğini kaydetmez. Kendi anahtarınızla doğrudan OpenAI'ye bağlanmak için:
+Varsayılan adres, OpenAI'ye istek ileten küçük bir Cloudflare Worker'dır. Gerçek anahtar yalnızca orada durur, repoda ve sizde bulunmaz. Erişim kodu 1 Mart 2027'ye kadar geçerlidir, toplam harcaması ve dakikalık istek sayısı (300) sınırlıdır. Worker soru içeriğini kaydetmez. Kendi anahtarınızla doğrudan OpenAI'ye bağlanmak için:
 
 ```bash
 export LLM_API_KEY="kendi OpenAI anahtarınız"

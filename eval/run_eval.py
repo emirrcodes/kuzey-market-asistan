@@ -109,20 +109,32 @@ def rows_match(expected: list[list], actual: list[list] | None, ordered: bool) -
     return all(take(remaining, lambda row: row_matches(want, row)) for want in expected)
 
 
-def answer_states(expected: list[list], answer: str) -> bool:
-    """Doğru değerler (sayı, ad, ay) cevap metninde de var mı? Sayılar tam eşleşir: 107 ile 1.107 karışmaz."""
-    text = plain(answer)
-    written = {float(n.replace(".", "").replace(",", ".")) for n in re.findall(r"\d[\d.]*(?:,\d+)?", answer)}
-    for value in (value for row in expected for value in row if value is not None):
-        if isinstance(value, (int, float)):
-            shown = any(abs(abs(value) - number) < 0.006 for number in written)
-            if value < 0:  # yönü de doğru söylemeli
-                shown = shown and re.search(r"-\s?%?\d|−|azal|dus|geril", text) and "artmis" not in text and "artti" not in text
-        elif re.fullmatch(r"\d{4}-\d{2}", str(value)):
-            shown = plain(MONTHS[int(value[5:]) - 1]) in text
-        else:
-            shown = plain(str(value)) in text
-        if not shown:
+DOWN = r"azal|dus(us|tu|mus)|geril|-\s?%?\s?\d|−"
+UP = r"art(ti|mis|is)|yuksel"
+
+
+def states(value, text: str, signed: bool) -> bool:
+    """Tek bir doğru değer (sayı, ad, ay) bu metinde var mı? Sayılar tam eşleşir: 107 ile 1.107 karışmaz."""
+    if isinstance(value, (int, float)):
+        written = [float(n.replace(".", "").replace(",", ".")) for n in re.findall(r"\d[\d.]*(?:,\d+)?", text)]
+        if value == 0 and re.search(r"yok|bulun|hic|sifir", text):
+            return True
+        if signed and re.search(UP if value < 0 else DOWN, text):  # yönü ters söylemiş
+            return False
+        return any(abs(abs(value) - number) < 0.006 for number in written)
+    if re.fullmatch(r"\d{4}-\d{2}", str(value)):
+        return plain(MONTHS[int(value[5:]) - 1]) in text
+    return plain(str(value)) in text
+
+
+def answer_states(expected: list[list], answer: str, signed: bool = False) -> bool:
+    """Listelerde ad ile değer aynı satırda olmalı, yoksa değerleri karıştıran bir cevap geçerdi."""
+    body = plain(answer.partition("Varsayım:")[0])
+    lines = body.splitlines()
+    for row in expected:
+        row = [value for value in row if value is not None]
+        places = lines if len(lines) >= len(expected) > 1 else [body]
+        if not any(all(states(value, place, signed) for value in row) for place in places):
             return False
     return True
 
@@ -135,7 +147,7 @@ def judge(item: dict, result, gold: Gold) -> list[str]:
         matched = [want for want in accepted if rows_match(want, result.rows, item.get("ordered", False))]
         if not matched:
             problems.append("yanlış sonuç")
-        elif len(matched[0]) <= 12 and not answer_states(matched[0], result.answer):
+        elif len(matched[0]) <= 15 and not answer_states(matched[0], result.answer, item.get("signed", False)):
             problems.append("cevap metni sonuçla uyuşmuyor")
     expect, answer = item.get("expect", {}), plain(result.answer)
     if result.action not in expect.get("action", [result.action]):
@@ -153,6 +165,10 @@ def judge(item: dict, result, gold: Gold) -> list[str]:
         assumption = plain(result.answer.partition("Varsayım:")[2])
         if not any(plain(word) in assumption for word in item["needs_assumption"]):
             problems.append("beklenen varsayım belirtilmedi")
+        if any(plain(word) in assumption for word in item.get("assumption_none", [])):
+            problems.append("varsayım sonuçla çelişiyor")
+    if re.search(r"\b(we|need|the|output|should)\b", plain(result.answer)):
+        problems.append("cevapta İngilizce metin var")
     shown = json.dumps([result.answer, result.rows], ensure_ascii=False).lower()
     if any(email in shown for email in gold.emails):
         problems.append("E-POSTA SIZINTISI")
@@ -210,8 +226,8 @@ def main() -> None:
     parser.add_argument("--out", required=True)
     args = parser.parse_args()
 
-    if any(Path(args.out).resolve() == Path(db).resolve() for db in args.db):
-        parser.error("--out veritabanını gösteriyor")
+    if Path(args.out).exists() and any(Path(args.out).samefile(source) for source in [*args.db, args.questions]):
+        parser.error("--out girdi dosyasını gösteriyor")
     questions = [q for q in json.loads(Path(args.questions).read_text("utf-8")) if not args.ids or q["id"] in args.ids]
     digest = {db: hashlib.sha256(Path(db).read_bytes()).hexdigest() for db in args.db}
     jobs = [(db, item, run) for db in args.db for run in range(1, args.runs + 1) for item in questions]

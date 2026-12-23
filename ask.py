@@ -10,6 +10,7 @@ import json
 import os
 import sqlite3
 import sys
+import tempfile
 
 from asistan.llm import LLM, LLMError
 from asistan.pipeline import Assistant
@@ -86,10 +87,11 @@ def ask_batch(assistant: Assistant, questions: list[dict], out_path: str) -> int
 
 def save(records: list[dict], path: str) -> None:
     """Önce geçici dosyaya yazar, böylece yarım kalan yazma eski sonucu bozmaz."""
-    partial = f"{path}.tmp"
-    with open(partial, "w", encoding="utf-8") as file:
+    folder = os.path.dirname(os.path.abspath(path))
+    with tempfile.NamedTemporaryFile("w", encoding="utf-8", dir=folder, suffix=".tmp", delete=False) as file:
         json.dump(records, file, ensure_ascii=False, indent=2)
-    os.replace(partial, path)
+    os.chmod(file.name, 0o644)  # geçici dosyalar yalnızca sahibine açıktır
+    os.replace(file.name, path)
 
 
 if __name__ == "__main__":

@@ -6,6 +6,8 @@ import subprocess
 import sys
 from pathlib import Path
 
+import pytest
+
 import ask
 from make_db import build
 
@@ -74,9 +76,26 @@ def test_wrong_number_in_the_answer_is_replaced(db_path):
     assert Assistant(db_path, llm).ask("Kaç sipariş var?").answer == "Sipariş sayısı: 1569"
 
 
-def test_zero_may_be_told_in_words(db_path):
-    llm = FakeLLM(query("SELECT 0"), {"answer": "Bu dönemde kayıt bulunamadı."})
-    assert Assistant(db_path, llm).ask("?").answer == "Bu dönemde kayıt bulunamadı."
+@pytest.mark.parametrize("sql, text, accepted", [
+    ("SELECT 0 AS adet", "Bu dönemde kayıt bulunamadı.", True),
+    ("SELECT 0 AS adet", "999 sipariş verildi.", False),
+    ("SELECT -7.06 AS oran", "Ciro %7,06 azaldı.", True),
+    ("SELECT -7.06 AS oran", "Ciro %7,06 arttı.", False),
+    ("SELECT 1 AS adet", "  ", False),
+])
+def test_zero_negative_and_empty_answers(db_path, sql, text, accepted):
+    answer = Assistant(db_path, FakeLLM(query(sql), {"answer": text})).ask("?").answer
+    assert (answer == text) if accepted else answer.startswith(("adet: ", "oran: "))
+
+
+def test_answer_step_sees_the_query_but_no_needless_date_range(db_path):
+    llm = FakeLLM(query("SELECT 5", ["Mayıs 2025 alındı."]), {"answer": "5"}, query("SELECT 0"), {"answer": "0"})
+    assistant = Assistant(db_path, llm)
+    assistant.ask("?")
+    assistant.ask("?")
+    nonzero, zero = llm.calls[1][-1]["content"], llm.calls[3][-1]["content"]
+    assert "SELECT 5" in nonzero and "Mayıs 2025 alındı." in nonzero and "siparis_araligi" not in nonzero
+    assert "2025-01-01 - 2026-01-01" in zero
 
 
 def test_result_is_kept_when_the_answer_call_fails(db_path):
@@ -122,6 +141,14 @@ def test_output_cannot_overwrite_the_inputs(db_path, tmp_path):
                              capture_output=True, text=True, env={"PATH": "", "LLM_API_KEY": "x"})
         assert run.returncode == 2 and "girdi dosyasını gösteriyor" in run.stderr
     assert Path(db_path).read_bytes() == before
+
+
+def test_temporary_file_never_hits_another_file(db_path, tmp_path):
+    neighbour = tmp_path / "out.tmp"
+    neighbour.write_text("veri", "utf-8")
+    ask.save([], str(tmp_path / "out"))
+    assert neighbour.read_text("utf-8") == "veri" and (tmp_path / "out").read_text("utf-8") == "[]"
+    assert sorted(path.name for path in tmp_path.iterdir()) == ["out", "out.tmp"]
 
 
 def test_empty_or_broken_orders_do_not_crash(tmp_path):

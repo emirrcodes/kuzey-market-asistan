@@ -48,14 +48,14 @@ class Assistant:
                     {"role": "user", "content": REPAIR_PROMPT.format(error=error)},
                 ]
                 continue
-            return Result(self._answer(question, result, plan["assumptions"]), "query", sql, result.rows, errors)
+            return Result(self._answer(question, sql, result, plan["assumptions"]), "query", sql, result.rows, errors)
         return Result(
             f"Bu soru için çalışan bir sorgu üretemedim ({MAX_ATTEMPTS} deneme). Soruyu farklı ifade edebilir misiniz?",
             "failed", errors=errors)
 
-    def _answer(self, question: str, result: QueryResult, assumptions: list[str]) -> str:
+    def _answer(self, question: str, sql: str, result: QueryResult, assumptions: list[str]) -> str:
         try:
-            text = self._explain(question, result)
+            text = self._explain(question, sql, result, assumptions)
         except LLMError:  # sonuç elde, yalnızca anlatım başarısız: sonucu kaybetme
             text = None
         if text is None or not numbers_match(result, text):
@@ -68,16 +68,23 @@ class Assistant:
             parts.append("Varsayım: " + " ".join(assumptions))
         return mask_emails("\n".join(parts))
 
-    def _explain(self, question: str, result: QueryResult) -> str:
+    def _explain(self, question: str, sql: str, result: QueryResult, assumptions: list[str]) -> str:
         content = {
             "soru": question,
+            "sql": sql,
+            "varsayimlar": assumptions,
             "sutunlar": result.columns,
             "satirlar": [[format_number(value) for value in row] for row in result.rows[:MAX_ROWS_IN_PROMPT]],
             "satir_sayisi": len(result.rows),
             "kesildi": result.truncated,
         }
-        messages = answer_messages(self.catalog, json.dumps(content, ensure_ascii=False))
-        return self.llm.complete(messages, ANSWER_SCHEMA)["answer"].strip()
+        if not any(value for row in result.rows for value in row):  # boş ya da sıfır: dönem veri dışında olabilir
+            content["siparis_araligi"] = f"{self.catalog.first_order[:10]} - {self.catalog.last_order[:10]}"
+        reply = self.llm.complete(answer_messages(json.dumps(content, ensure_ascii=False)), ANSWER_SCHEMA)
+        text = reply.get("answer")
+        if not isinstance(text, str) or not text.strip():
+            raise LLMError("Model boş cevap döndürdü.")
+        return text.strip()
 
 
 def numbers_match(result: QueryResult, text: str) -> bool:
@@ -85,9 +92,12 @@ def numbers_match(result: QueryResult, text: str) -> bool:
     if len(result.rows) > MAX_CHECKED_ROWS:
         return True
     written = {float(number.replace(".", "").replace(",", ".")) for number in re.findall(r"\d[\d.]*(?:,\d+)?", text)}
-    # Sıfır aranmaz: "kayıt bulunamadı" da doğru bir anlatımdır.
-    needed = {abs(value) for row in result.rows for value in row if isinstance(value, (int, float)) and value}
-    return all(any(abs(value - number) < 0.005 for number in written) for value in needed)
+    values = [value for row in result.rows for value in row if isinstance(value, (int, float))]
+    if 0 in values and re.search(r"yok|bulun|hiç|sıfır", text.lower()):
+        written.add(0.0)  # "kayıt bulunamadı" da doğru bir anlatımdır
+    if min(values, default=0) < 0 and not re.search(r"[-−]\s?%?\d|azal|düş|geril", text.lower()):
+        return False
+    return all(any(abs(abs(value) - number) < 0.005 for number in written) for value in values)
 
 
 def plain_answer(result: QueryResult) -> str:

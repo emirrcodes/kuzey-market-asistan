@@ -26,7 +26,7 @@ TIMEOUT_SECONDS = 10
 MAX_ROWS = 500
 MAX_VALUE_BYTES = 20_000  # tek hücre
 MAX_RESULT_CHARS = 1_000_000  # bütün sonuç
-MAX_MEMORY_BYTES = 256 * 1024 * 1024
+EXTRA_MEMORY_BYTES = 256 * 1024 * 1024  # SQLite'ın veritabanı kopyasına ek olarak kullanabileceği
 
 FORBIDDEN_COLUMNS = {("customers", "email")}
 FORBIDDEN_FUNCTIONS = {"load_extension"}
@@ -60,7 +60,8 @@ def open_guarded(db_path: str) -> sqlite3.Connection:
         source.backup(conn)
     _remove_emails(conn)
     conn.execute("PRAGMA query_only = ON")
-    conn.execute(f"PRAGMA hard_heap_limit = {MAX_MEMORY_BYTES}")
+    # Bu sınır bağlantıya değil, süreçteki bütün SQLite bağlantılarına uygulanır.
+    conn.execute(f"PRAGMA hard_heap_limit = {Path(db_path).stat().st_size + EXTRA_MEMORY_BYTES}")
     if hasattr(conn, "setlimit"):  # Python 3.11+
         conn.setlimit(sqlite3.SQLITE_LIMIT_LENGTH, MAX_VALUE_BYTES)
     conn.set_authorizer(_authorize)
@@ -106,7 +107,7 @@ def run_select(
     try:
         cursor = conn.execute(sql)  # execute() birden fazla ifadeyi kendisi reddeder
         for row in cursor:
-            size += sum(len(value) for value in row if isinstance(value, (str, bytes)))
+            size += sum(len(str(value)) for value in row)
             if len(rows) == max_rows or size > MAX_RESULT_CHARS:
                 truncated = True
                 break

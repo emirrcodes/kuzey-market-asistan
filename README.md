@@ -79,7 +79,7 @@ Koruma prompt'a bırakılmadı. Model ne yazarsa yazsın aşağıdakiler geçerl
 2. **E-postalar kopyada yoktur.** Kopya hazırlanırken `customers.email` boşaltılır.
 3. **Tek `SELECT`.** Başka ifadeler ve birden fazla ifade reddedilir.
 4. **SQLite authorizer.** Okuma dışındaki her işlem, sistem tabloları ve `customers.email` sorgu başlamadan reddedilir.
-5. **Sınırlar.** 10 saniye, 500 satır, sonuç başına 1 milyon karakter ve 256 MB bellek. Kesilen sonuç cevapta söylenir.
+5. **Sınırlar.** 10 saniye, 500 satır, sonuç başına 1 milyon karakter ve SQLite için 256 MB ek bellek. Kesilen sonuç cevapta söylenir.
 6. **Metin maskesi.** Açıklama gibi serbest metinlerde geçen e-posta adresleri kopyada ve cevapta gizlenir.
 
 2. madde bir testin sonucudur. SQLite, `NATURAL FULL JOIN` ile birleştirilen sütunları authorizer'a sormuyor ve e-postalar okunabiliyordu. Veriyi kopyadan çıkarmak bu tür açıkların tamamını kapatır.

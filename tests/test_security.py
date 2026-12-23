@@ -187,3 +187,30 @@ def test_sorting_by_quoted_text_is_sent_back(conn, order):
 ])
 def test_real_sorting_is_not_blocked(conn, sql):
     assert run_select(conn, sql).rows
+
+
+@pytest.mark.parametrize("sql", [
+    "WITH a AS (SELECT 1 AS x), b AS (SELECT x FROM a) SELECT 1",
+    "SELECT COUNT(*) FROM (SELECT order_id FROM orders) WHERE 1 = 0",
+])
+def test_unfinished_queries_are_sent_back(conn, sql):
+    with pytest.raises(QueryError, match="yarım kalmış"):
+        run_select(conn, sql)
+
+
+@pytest.mark.parametrize("sql", [
+    "WITH a AS (SELECT 1 AS x), b(y) AS MATERIALIZED (SELECT x FROM a) SELECT * FROM a, b",
+    "WITH RECURSIVE t(n) AS (SELECT 1 UNION ALL SELECT n + 1 FROM t WHERE n < 3) SELECT MAX(n) FROM t",
+    "WITH a AS (SELECT 1 AS x) SELECT (SELECT x FROM a) AS sonuc",
+])
+def test_used_tables_are_not_blocked(conn, sql):
+    assert run_select(conn, sql).rows
+
+
+def test_checking_a_long_query_is_fast(conn):
+    started = time.monotonic()
+    run_select(conn, "SELECT 1 AS a" + ", (SELECT MAX(order_id) FROM orders) AS sutun" * 300 + " FROM orders LIMIT 1")
+    for text in ("WITH a AS " + "x " * 20_000, "SELECT " + "(" * 20_000, "SELECT " + "a, " * 20_000 + "'"):
+        with pytest.raises(QueryError):
+            run_select(conn, text)
+    assert time.monotonic() - started < 2

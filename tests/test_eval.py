@@ -78,3 +78,12 @@ def test_answers_may_translate_statuses_and_dates():
     assert answer_states([["Can Kurt", "2025-08-10"]], "Can Kurt: 10 Ağustos 2025")
     assert not answer_states([["Can Kurt", "2025-08-10"]], "Can Kurt: 11 Ağustos 2025")
     assert same_value(1, "2025-Q1") and not same_value(2, "2025-Q1")
+
+
+def test_shared_values_and_quarters():
+    names = [["Buse Doğan", 4], ["Elif Arslan", 4]]
+    assert answer_states(names, "Her biri 4 hesapta:\n- Buse Doğan\n- Elif Arslan")
+    assert not answer_states(names, "Her biri 5 hesapta:\n- Buse Doğan\n- Elif Arslan")
+    assert answer_states([[2, 9.01]], "İptal oranı %9,01 ile ikinci çeyrekte en yüksekti.")
+    assert answer_states([[5, -21.38], [6, 1.68]], "- Mayıs: %-21,38\n- Haziran: %1,68", signed=True)
+    assert not answer_states([[5, -21.38], [6, 1.68]], "- Mayıs: %21,38 arttı\n- Haziran: %1,68", signed=True)

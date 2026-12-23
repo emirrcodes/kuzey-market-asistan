@@ -58,6 +58,7 @@ CREATE TEMP VIEW satis AS
     JOIN products p ON p.product_id = i.product_id JOIN kok k ON k.category_id = p.category_id;
 """
 MONTHS = "Ocak Şubat Mart Nisan Mayıs Haziran Temmuz Ağustos Eylül Ekim Kasım Aralık".split()
+QUARTERS = ["birinci", "ikinci", "ucuncu", "dorduncu"]
 STATUS_WORDS = {"cancelled": "iptal", "delivered": "teslim", "shipped": "kargo", "pending": "bekle"}
 TR_LETTERS = str.maketrans("İIıŞşĞğÜüÖöÇç", "iiissgguuoocc")
 
@@ -136,9 +137,11 @@ def states(value, text: str, signed: bool) -> bool:
         written = [float(n.replace(".", "").replace(",", ".")) for n in re.findall(r"\d[\d.]*(?:,\d+)?", text)]
         if value == 0 and re.search(r"yok|bulun|hic|sifir", text):
             return True
-        if signed and re.search(UP if value < 0 else DOWN, text):  # yönü ters söylemiş
+        if signed and isinstance(value, float) and re.search(UP if value < 0 else DOWN, text):  # yönü ters söylemiş
             return False
         if value in range(1, 13) and plain(MONTHS[int(value) - 1]) in text:  # ay numarası adıyla yazılmış
+            return True
+        if value in range(1, 5) and f"{QUARTERS[int(value) - 1]} ceyre" in text:
             return True
         return any(abs(abs(value) - number) < 0.006 for number in written)
     if re.fullmatch(r"\d{4}-\d{2}", str(value)):
@@ -154,8 +157,11 @@ def answer_states(expected: list[list], answer: str, signed: bool = False) -> bo
     """Listelerde ad ile değer aynı satırda olmalı, yoksa değerleri karıştıran bir cevap geçerdi."""
     body = plain(answer.partition("Varsayım:")[0])
     lines = body.splitlines()
-    for row in expected:
-        row = [value for value in row if value is not None]
+    shared = [column for column, values in enumerate(zip(*expected)) if len(expected) > 1 and len(set(values)) == 1]
+    if not all(states(expected[0][column], body, signed) for column in shared if expected[0][column] is not None):
+        return False
+    for row in expected:  # her satırda aynı olan değer girişte bir kez söylenebilir: "her biri 4 hesapta"
+        row = [value for column, value in enumerate(row) if value is not None and column not in shared]
         places = lines if len(lines) >= len(expected) > 1 else [body]
         if not any(all(states(value, place, signed) for value in row) for place in places):
             return False

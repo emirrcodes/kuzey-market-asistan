@@ -18,6 +18,7 @@ sorgusu yalnızca 4. katman olsaydı bütün e-postaları döndürürdü.
 import re
 import sqlite3
 import time
+from collections import Counter
 from contextlib import closing
 from dataclasses import dataclass
 from pathlib import Path
@@ -101,8 +102,8 @@ def run_select(
     if not re.match(r"(select|with)\b", body, re.IGNORECASE):
         raise QueryError("Yalnızca SELECT sorgusu çalıştırılabilir.")
 
-    if sorts_by_text(sql):
-        raise QueryError("ORDER BY ya da GROUP BY içindeki tek tırnaklı ad sabit metindir, sıralama yapmaz. Çift tırnak kullan.")
+    if problem := silent_mistake(sql):
+        raise QueryError(problem)
 
     deadline = time.monotonic() + timeout
     conn.set_progress_handler(lambda: time.monotonic() > deadline, 100)
@@ -126,10 +127,19 @@ def run_select(
     return QueryResult([column[0] for column in cursor.description], rows, truncated)
 
 
-def sorts_by_text(sql: str) -> bool:
-    """ORDER BY 'Ciro' hata vermez ama hiç sıralamaz: sessiz yanlış sonuç yerine düzeltme istenir."""
+def silent_mistake(sql: str) -> str | None:
+    """SQLite'ın hatasız çalıştırdığı ama sonucu kesin yanlış olan yazımlar. Düzeltme için modele geri gönderilir."""
     skeleton = re.sub(r"""("[^"]*")|'(?:[^']|'')*'""", lambda match: '""' if match[1] else "''", sql)
-    return bool(re.search(r"\b(?:ORDER|GROUP)\s+BY\s+''(?!\s*\|)|''\s+(?:ASC|DESC)\b", skeleton, re.IGNORECASE))
+    if re.search(r"\b(?:ORDER|GROUP)\s+BY\s+''(?!\s*\|)|''\s+(?:ASC|DESC)\b", skeleton, re.IGNORECASE):
+        return "ORDER BY ya da GROUP BY içindeki tek tırnaklı ad sabit metindir, sıralama yapmaz. Çift tırnak kullan."
+    if re.search(r"\bWHERE\s+(?:1\s*=\s*0|0|FALSE)\s*(?:;|\)|$)", skeleton, re.IGNORECASE):
+        return "Sorgu yarım kalmış: WHERE koşulu hiçbir satırı seçmiyor."
+    defined = re.findall(r"\b(\w+)\s*(?:\([^()]*\)\s*)?AS\s*(?:MATERIALIZED\s*)?\(\s*(?:SELECT|WITH)\b", skeleton, re.IGNORECASE)
+    words = Counter(re.findall(r"\w+", skeleton.lower()))
+    unused = [name for name in defined if words[name.lower()] == 1]  # yalnızca tanımlandığı yerde geçiyor
+    if unused:
+        return f"Sorgu yarım kalmış: WITH ile tanımlanan {', '.join(unused)} hiç kullanılmıyor."
+    return None
 
 
 def _clean(value):

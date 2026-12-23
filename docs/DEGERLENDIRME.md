@@ -42,7 +42,7 @@ Geliştirme boyunca görülen hatalar ve yapılanlar:
 
 | Tür | Örnek | Neden | Çözüm |
 | --- | --- | --- | --- |
-| Yanlış ciro (Luna, 4 deneme) | "2025 cirosunu ana kategorilere göre dağıt" | İptal koşulu `LEFT JOIN`'in `ON` kısmına yazılmış, iptal edilen siparişler de toplanmış. Sonuç yüzde 7 fazla ve makul göründüğü için fark edilmesi zor. | Prompt kuralı. Sonraki 720 denemede görülmedi. |
+| Yanlış ciro (Luna, 4 deneme) | "2025 cirosunu ana kategorilere göre dağıt" | İptal koşulu `LEFT JOIN`'in `ON` kısmına yazılmış, iptal edilen siparişler de toplanmış. Sonuç yaklaşık yüzde 8 fazla ve makul göründüğü için fark edilmesi zor. | Prompt kuralı. Sonraki 720 denemede görülmedi. |
 | Eksik kapsam (Luna, 1) | "Elektronik'te kaç adet satıldı?" cevabı 0 | Alt kategoriler atlanmış | Kural netleştirildi |
 | Diğer yanlış SQL (Luna, 4) | Şehir yazımları birleşmemiş, silinmiş müşteri sayılmış, yalnızca kök kategoriler alınmış | İş kuralı atlanmış | Daha güçlü model |
 | Kötü anlatım (Luna ve Sol, 2) | "Kayıt yok" yerine "Ciro: 0,00" | Sayı denetimi doğru cevabı reddetmiş | Sıfır artık aranmıyor |

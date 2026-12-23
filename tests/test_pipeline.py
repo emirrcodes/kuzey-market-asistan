@@ -1,11 +1,14 @@
 """Akış: model yerine sırayla hazır yanıt veren sahte bir istemci kullanılır, API çağrılmaz."""
 
 import json
+import sqlite3
 import subprocess
 import sys
 from pathlib import Path
 
 import ask
+from make_db import build
+
 from asistan.catalog import group_spellings, read_catalog
 from asistan.llm import LLMError
 from asistan.pipeline import MAX_ATTEMPTS, Assistant, format_number
@@ -66,13 +69,34 @@ def test_truncation_is_stated(db_path):
     assert len(result.rows) == 500 and "yalnızca ilk 500 satır" in result.answer
 
 
+def test_wrong_number_in_the_answer_is_replaced(db_path):
+    llm = FakeLLM(query('SELECT COUNT(*) AS "Sipariş sayısı" FROM orders'), {"answer": "999 sipariş verildi."})
+    assert Assistant(db_path, llm).ask("Kaç sipariş var?").answer == "Sipariş sayısı: 1569"
+
+
+def test_result_is_kept_when_the_answer_call_fails(db_path):
+    llm = FakeLLM(query('SELECT COUNT(*) AS "Sipariş sayısı" FROM orders', ["İptaller dahildir."]), LLMError("kesildi"))
+    result = Assistant(db_path, llm).ask("Kaç sipariş var?")
+    assert result.rows == [[1569]]
+    assert result.answer == "Sipariş sayısı: 1569\nVarsayım: İptaller dahildir."
+
+
+def test_database_values_never_enter_the_system_message(db_path):
+    llm = FakeLLM({"action": "clarify", "sql": None, "assumptions": [], "message": "?"})
+    Assistant(db_path, llm).ask("Merhaba")
+    system, values, question = llm.calls[0]
+    assert "Uyku Tulumu" in values["content"] and values["role"] == "user"
+    assert "Uyku Tulumu" not in system["content"] and "Diyarbak" not in system["content"]
+    assert question["content"] == "Soru: Merhaba"
+
+
 def test_batch_continues_after_an_error(db_path, tmp_path):
     out = tmp_path / "results.json"
-    llm = FakeLLM(LLMError("bağlantı yok"), query("SELECT 1"), {"answer": "bir"})
+    llm = FakeLLM(LLMError("bağlantı yok"), query("SELECT 1"), {"answer": "Sonuç 1."})
     ask.ask_batch(Assistant(db_path, llm), [{"id": 1, "question": "a"}, {"id": 2, "question": "b"}], str(out))
     first, second = json.loads(out.read_text("utf-8"))
     assert first["sql"] is None and "bağlantı yok" in first["answer"]
-    assert second == {"id": 2, "question": "b", "sql": "SELECT 1", "rows": [[1]], "answer": "bir"}
+    assert second == {"id": 2, "question": "b", "sql": "SELECT 1", "rows": [[1]], "answer": "Sonuç 1."}
 
 
 def test_missing_key_gives_a_clear_error(db_path):
@@ -80,6 +104,33 @@ def test_missing_key_gives_a_clear_error(db_path):
     run = subprocess.run([sys.executable, str(script), "--db", db_path, "--question", "?"],
                          capture_output=True, text=True, env={"PATH": ""})
     assert run.returncode == 1 and "LLM_API_KEY" in run.stderr
+
+
+def test_output_cannot_overwrite_the_inputs(db_path, tmp_path):
+    questions = tmp_path / "questions.json"
+    questions.write_text('[{"id": 1, "question": "a"}]', "utf-8")
+    link = tmp_path / "link.json"
+    link.symlink_to(db_path)
+    before = Path(db_path).read_bytes()
+    for out in (db_path, str(link), str(questions)):
+        run = subprocess.run([sys.executable, ask.__file__, "--db", db_path, "--batch", str(questions), "--out", out],
+                             capture_output=True, text=True, env={"PATH": "", "LLM_API_KEY": "x"})
+        assert run.returncode == 2 and "girdi dosyasını gösteriyor" in run.stderr
+    assert Path(db_path).read_bytes() == before
+
+
+def test_empty_or_broken_orders_do_not_crash(tmp_path):
+    path = tmp_path / "bos.db"
+    build(path)
+    with sqlite3.connect(path) as conn:
+        conn.execute("UPDATE orders SET order_ts = 'bozuk' WHERE order_id = 1")
+        conn.execute("UPDATE products SET name = ? WHERE product_id = 1", ("uzun " * 60,))
+    assert read_catalog(str(path)).main_year == "2025"
+    assert "uzun uzun" not in read_catalog(str(path)).values
+    with sqlite3.connect(path) as conn:
+        conn.execute("DELETE FROM orders")
+    llm = FakeLLM(query("SELECT COUNT(*) FROM orders"), {"answer": "0 sipariş var."})
+    assert Assistant(str(path), llm).ask("Kaç sipariş var?").rows == [[0]]
 
 
 def test_city_spellings_are_grouped():

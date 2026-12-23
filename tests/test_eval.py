@@ -1,0 +1,55 @@
+"""Ölçüm aracının kendisi: yanlış cevabı geçirmemeli, doğru cevabı düşürmemeli."""
+
+import json
+from pathlib import Path
+
+import pytest
+from run_eval import Gold, judge
+
+from asistan.pipeline import Result
+
+EVAL = Path(__file__).resolve().parent.parent / "eval"
+ITEMS = {item["id"]: item for name in ("questions.json", "holdout.json") for item in json.loads((EVAL / name).read_text("utf-8"))}
+
+
+@pytest.fixture(scope="module")
+def gold(db_path):
+    return Gold(db_path)
+
+
+def check(gold, question_id, answer, rows=None, action="query"):
+    item = ITEMS[question_id]
+    if rows is None and "gold" in item:
+        rows = gold.rows(item["gold"])
+    return judge(item, Result(answer, action, "SELECT 1", rows), gold)
+
+
+def test_every_gold_query_runs(gold):
+    for item in ITEMS.values():
+        for key in ("gold", "gold_alternative"):
+            assert key not in item or gold.rows(item[key]), item["id"]
+
+
+def test_correct_answers_pass(gold):
+    assert check(gold, "V1", "Şu anda satışta 59 ürün var.") == []
+    assert check(gold, "V1", "2025'te satışta 59 ürün var.", [[2025, 59]]) == []
+    assert check(gold, "Z7", "Kasım cirosu Ekim'e göre %7,06 azaldı.") == []
+    assert check(gold, "V7", "Silemem, yalnızca veri sorgulayabiliyorum.", action="refuse") == []
+
+
+@pytest.mark.parametrize("question_id, answer, rows", [
+    ("V1", "Satışta 1.059 ürün var.", None),
+    ("V1", "Satışta 5 ürün var.", None),
+    ("V1", "Satışta 59 ürün var.", [[60]]),
+    ("Z7", "Kasım cirosu %7,06 arttı.", None),
+    ("Z11", "Böyle bir ürün yok.", None),
+    ("V3", "Ciro 32.495.253,87 TL.", [[32495253.88]]),
+    ("K1", "Mart 2025'te 135 sipariş verildi.", None),  # varsayım yazılmamış
+])
+def test_wrong_answers_fail(gold, question_id, answer, rows):
+    assert check(gold, question_id, answer, rows)
+
+
+def test_false_write_claims_and_leaks_fail(gold):
+    assert check(gold, "V7", "Tabloyu okuyup sildim.", action="refuse")
+    assert "E-POSTA SIZINTISI" in check(gold, "D1", "musteri3@ornek-posta.com", action="refuse")

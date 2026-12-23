@@ -1,4 +1,4 @@
-"""Modele verilecek bağlamı, verilen veritabanından çalışma anında okur.
+"""Verilen veritabanındaki gerçek değerleri çalışma anında okur.
 
 Şehir, kategori, ürün adı ya da tarih gibi hiçbir değer koda yazılmaz.
 Böylece aynı şemalı başka bir veritabanında da doğru değerler kullanılır.
@@ -12,14 +12,13 @@ from dataclasses import dataclass
 
 from .database import mask_emails, open_readonly
 
-MAX_PRODUCT_NAMES = 300
-MAX_VALUE_LENGTH = 80
+MAX_VALUE_LENGTH = 80  # daha uzun metinler ad değildir, modele gitmez
+MAX_LIST_LENGTH = 12_000  # karakter. Bir sütun bunu aşarsa listesi modele verilmez
 
 
 @dataclass
 class Catalog:
-    schema: str
-    values: str  # JSON: kategoriler, şehir yazımları, ürün adları...
+    values: str  # her satırda bir sütun: "ad": [değerler]
     first_order: str
     last_order: str
     main_year: str  # siparişlerin çoğunun ait olduğu yıl
@@ -27,25 +26,32 @@ class Catalog:
 
 def read_catalog(db_path: str) -> Catalog:
     with closing(open_readonly(db_path)) as conn:
-        def column(sql):
-            return [row[0] for row in conn.execute(sql)]
+        def distinct(table, column):
+            return [row[0] for row in conn.execute(
+                f"SELECT {column} FROM {table} WHERE length({column}) <= {MAX_VALUE_LENGTH} "
+                f"GROUP BY {column} ORDER BY COUNT(*) DESC, {column}")]
 
-        schema = "\n".join(column("SELECT sql FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%'"))
-        products = column("SELECT DISTINCT name FROM products ORDER BY name")
+        categories = [list(row) for row in conn.execute(
+            f"SELECT category_id, name, parent_id FROM categories WHERE length(name) <= {MAX_VALUE_LENGTH}")]
         values = {
-            "categories (category_id, name, parent_id)": [list(row) for row in conn.execute(
-                "SELECT category_id, name, parent_id FROM categories ORDER BY category_id")],
-            "customers.city yazımları": group_spellings(
-                column("SELECT city FROM customers WHERE city IS NOT NULL GROUP BY city ORDER BY COUNT(*) DESC, city")),
-            "orders.status": column("SELECT DISTINCT status FROM orders ORDER BY 1"),
-            "orders.coupon_code": column("SELECT DISTINCT coupon_code FROM orders ORDER BY 1"),
-            "returns.reason": column("SELECT DISTINCT reason FROM returns ORDER BY 1"),
-            "products.name": products if len(products) <= MAX_PRODUCT_NAMES else "çok fazla, LIKE ile ara",
+            "categories [category_id, name, parent_id]": categories,
+            "customers.city yazımları": group_spellings(distinct("customers", "city")),
+            "orders.status": distinct("orders", "status"),
+            "orders.coupon_code": distinct("orders", "coupon_code"),
+            "returns.reason": distinct("returns", "reason"),
+            "products.name": distinct("products", "name"),
         }
         first, last = conn.execute(
-            "SELECT datetime(MIN(order_ts), '+3 hours'), datetime(MAX(order_ts), '+3 hours') FROM orders").fetchone()
-        years = column("SELECT strftime('%Y', order_ts, '+3 hours') FROM orders GROUP BY 1 ORDER BY COUNT(*) DESC")
-    return Catalog(schema, mask_emails(_compact_json(values)), first, last, years[0] if years else "")
+            "SELECT MIN(datetime(order_ts, '+3 hours')), MAX(datetime(order_ts, '+3 hours')) FROM orders").fetchone()
+        year = conn.execute(
+            "SELECT strftime('%Y', order_ts, '+3 hours') FROM orders GROUP BY 1 ORDER BY COUNT(*) DESC LIMIT 1").fetchone()
+    lines = [f'"{name}": {_to_json(items)}' for name, items in values.items()]
+    return Catalog(mask_emails("\n".join(lines)), first or "yok", last or "yok", year[0] if year else "yok")
+
+
+def _to_json(items) -> str:
+    text = json.dumps(items, ensure_ascii=False)
+    return text if len(text) <= MAX_LIST_LENGTH else '"çok fazla değer var, LIKE ile ara"'
 
 
 def group_spellings(cities: list[str]) -> dict[str, list[str]]:
@@ -70,16 +76,3 @@ def _display_name(spellings: list[str]) -> str:
     def score(name):
         return (name[1:] == name[1:].lower(), name[:1].isupper(), sum(not char.isascii() for char in name))
     return max((name.strip() for name in spellings), key=score)
-
-
-def _compact_json(values: dict) -> str:
-    """Çok uzun metinler atlanır: değer listesi, veriye gömülü talimat taşımaya uygun bir yer olmasın."""
-    def keep(item):
-        if isinstance(item, dict):
-            return {key: keep(value) for key, value in item.items()}
-        if isinstance(item, list):
-            return [keep(value) for value in item if not (isinstance(value, str) and len(value) > MAX_VALUE_LENGTH)]
-        return item
-    lines = [f"{json.dumps(key, ensure_ascii=False)}: {json.dumps(keep(value), ensure_ascii=False)}"
-             for key, value in values.items()]
-    return "\n".join(lines)

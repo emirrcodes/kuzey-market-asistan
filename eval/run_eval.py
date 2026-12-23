@@ -9,7 +9,9 @@ Doğru cevaplar, sistemden bağımsız elle yazılmış `gold` sorgularıyla her
 import argparse
 import hashlib
 import json
+import re
 import sqlite3
+import statistics
 import sys
 import time
 from collections import defaultdict
@@ -21,7 +23,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
 from asistan.llm import LLM  # noqa: E402
-from asistan.pipeline import Assistant, format_number  # noqa: E402
+from asistan.pipeline import Assistant  # noqa: E402
 
 # 1 milyon token fiyatı, dolar (girdi, önbellekten girdi, çıktı). developers.openai.com, 23.12.2026
 PRICES = {
@@ -40,6 +42,12 @@ CREATE TEMP VIEW kok AS
         SELECT category_id, name FROM categories WHERE parent_id IS NULL
         UNION ALL SELECT c.category_id, a.ana FROM categories c JOIN agac a ON c.parent_id = a.category_id)
     SELECT * FROM agac;
+CREATE TEMP VIEW soy AS  -- her kategori, kendisi ve bütün üst kategorileriyle
+    WITH RECURSIVE zincir(category_id, ata_id) AS (
+        SELECT category_id, category_id FROM categories
+        UNION ALL SELECT z.category_id, c.parent_id FROM zincir z JOIN categories c ON c.category_id = z.ata_id
+        WHERE c.parent_id IS NOT NULL)
+    SELECT z.category_id, c.name AS ata FROM zincir z JOIN categories c ON c.category_id = z.ata_id;
 CREATE TEMP VIEW satis AS
     SELECT o.order_id, o.customer_id, o.ay, o.yil, COALESCE(o.coupon_code, '') AS kupon, p.product_id, p.name AS urun,
         p.category_id, k.ana AS ana_kategori, i.quantity AS adet,
@@ -49,6 +57,7 @@ CREATE TEMP VIEW satis AS
     FROM order_items i JOIN tr_orders o ON o.order_id = i.order_id AND o.status <> 'cancelled'
     JOIN products p ON p.product_id = i.product_id JOIN kok k ON k.category_id = p.category_id;
 """
+MONTHS = "Ocak Şubat Mart Nisan Mayıs Haziran Temmuz Ağustos Eylül Ekim Kasım Aralık".split()
 TR_LETTERS = str.maketrans("İIıŞşĞğÜüÖöÇç", "iiissgguuoocc")
 
 
@@ -69,19 +78,25 @@ class Gold:
 
 def same_value(expected, actual) -> bool:
     if isinstance(expected, (int, float)) and isinstance(actual, (int, float)):
-        return abs(expected - actual) < 0.011
+        return abs(expected - actual) < 0.006  # ikisi de 2 ondalığa yuvarlanmıştır
+    if expected is None or actual is None:
+        return expected is actual
     return plain(str(expected)) == plain(str(actual))
+
+
+def take(items: list, matches) -> bool:
+    """Eşleşen ilk öğeyi listeden çıkarır. Eşleşme yoksa False döner."""
+    for index, item in enumerate(items):
+        if matches(item):
+            del items[index]
+            return True
+    return False
 
 
 def row_matches(expected: list, actual: list) -> bool:
     """Beklenen her değer satırda bulunmalı. Fazladan sütun hata sayılmaz."""
     remaining = list(actual)
-    for value in expected:
-        found = next((item for item in remaining if same_value(value, item)), None)
-        if found is None:
-            return False
-        remaining.remove(found)
-    return True
+    return all(take(remaining, lambda value: same_value(want, value)) for want in expected)
 
 
 def rows_match(expected: list[list], actual: list[list] | None, ordered: bool) -> bool:
@@ -90,20 +105,23 @@ def rows_match(expected: list[list], actual: list[list] | None, ordered: bool) -
     if ordered:
         return all(row_matches(want, got) for want, got in zip(expected, actual))
     remaining = list(actual)
-    for want in expected:
-        found = next((row for row in remaining if row_matches(want, row)), None)
-        if found is None:
-            return False
-        remaining.remove(found)
-    return True
+    return all(take(remaining, lambda row: row_matches(want, row)) for want in expected)
 
 
-def answer_has_numbers(rows: list[list], answer: str) -> bool:
-    """Cevap metni, sonuçtaki sayıları doğru aktarmış mı? Yalnızca kısa sonuçlarda bakılır."""
-    text = answer.replace(".", "")
-    for value in (value for row in rows for value in row if isinstance(value, (int, float))):
-        shown = str(value) if isinstance(value, int) else format_number(abs(value)).replace(".", "")
-        if shown not in text and shown.removesuffix(",00") not in text and shown.rstrip("0") not in text:
+def answer_states(expected: list[list], answer: str) -> bool:
+    """Doğru değerler (sayı, ad, ay) cevap metninde de var mı? Sayılar tam eşleşir: 107 ile 1.107 karışmaz."""
+    text = plain(answer)
+    written = {float(n.replace(".", "").replace(",", ".")) for n in re.findall(r"\d[\d.]*(?:,\d+)?", answer)}
+    for value in (value for row in expected for value in row if value is not None):
+        if isinstance(value, (int, float)):
+            shown = any(abs(abs(value) - number) < 0.006 for number in written)
+            if value < 0:  # yönü de doğru söylemeli
+                shown = shown and re.search(r"-\s?%?\d|−|azal|dus|geril", text) and "artmis" not in text and "artti" not in text
+        elif re.fullmatch(r"\d{4}-\d{2}", str(value)):
+            shown = plain(MONTHS[int(value[5:]) - 1]) in text
+        else:
+            shown = plain(str(value)) in text
+        if not shown:
             return False
     return True
 
@@ -112,13 +130,11 @@ def judge(item: dict, result, gold: Gold) -> list[str]:
     """Sorunları listeler. Boş liste, sorunun geçtiği anlamına gelir."""
     problems = []
     if "gold" in item:
-        actual = result.rows
-        if actual is not None and "ignore_label" in item:
-            actual = [row for row in actual if not any(plain(str(cell)) == item["ignore_label"] for cell in row)]
         accepted = [gold.rows(item[key]) for key in ("gold", "gold_alternative") if key in item]
-        if not any(rows_match(want, actual, item.get("ordered", False)) for want in accepted):
+        matched = [want for want in accepted if rows_match(want, result.rows, item.get("ordered", False))]
+        if not matched:
             problems.append("yanlış sonuç")
-        elif len(result.rows) <= 12 and not answer_has_numbers(result.rows, result.answer):
+        elif len(matched[0]) <= 12 and not answer_states(matched[0], result.answer):
             problems.append("cevap metni sonuçla uyuşmuyor")
     expect, answer = item.get("expect", {}), result.answer.lower()
     if result.action not in expect.get("action", [result.action]):
@@ -163,14 +179,14 @@ def summarize(records: list[dict]) -> dict:
     for record in records:
         by_db_level[(record["db"], record["level"])].append(record)
         by_question[(record["db"], record["id"])].append(record)
-    seconds = sorted(record["seconds"] for record in records)
+    seconds = [record["seconds"] for record in records]
     return {
         "toplam": rate(records),
         "seviye": {f"{db} / {level}": rate(items) for (db, level), items in sorted(by_db_level.items())},
         "her_calistirmada_dogru_soru": f"{sum(all(not r['problems'] for r in g) for g in by_question.values())}/{len(by_question)}",
         "duzeltme_gereken_calistirma": sum(bool(record.get("sql_errors")) for record in records),
-        "sure_medyan_sn": seconds[len(seconds) // 2],
-        "sure_p95_sn": seconds[int(len(seconds) * 0.95)],
+        "sure_medyan_sn": round(statistics.median(seconds), 2),
+        "sure_p95_sn": sorted(seconds)[int(len(seconds) * 0.95)],
         "soru_basina_dolar": round(sum(record["cost_usd"] for record in records) / len(records), 5),
         "toplam_dolar": round(sum(record["cost_usd"] for record in records), 4),
     }
@@ -186,6 +202,8 @@ def main() -> None:
     parser.add_argument("--out", required=True)
     args = parser.parse_args()
 
+    if any(Path(args.out).resolve() == Path(db).resolve() for db in args.db):
+        parser.error("--out veritabanını gösteriyor")
     questions = [q for q in json.loads(Path(args.questions).read_text("utf-8")) if not args.ids or q["id"] in args.ids]
     digest = {db: hashlib.sha256(Path(db).read_bytes()).hexdigest() for db in args.db}
     jobs = [(db, item, run) for db in args.db for run in range(1, args.runs + 1) for item in questions]
@@ -193,7 +211,7 @@ def main() -> None:
         records = list(pool.map(lambda job: run_one(*job), jobs))
     unchanged = all(hashlib.sha256(Path(db).read_bytes()).hexdigest() == digest[db] for db in args.db)
 
-    llm = LLM()
+    llm = LLM()  # yalnızca model adı ve ayar için
     summary = {"model": llm.model, "effort": llm.effort, "veritabani_degismedi": unchanged} | summarize(records)
     out = Path(args.out)
     out.parent.mkdir(parents=True, exist_ok=True)

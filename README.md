@@ -46,7 +46,7 @@ export LLM_BASE_URL="https://api.openai.com/v1"
 ## Nasıl çalışır?
 
 ```text
-soru ──> catalog.py: şema ve gerçek değerler (--db dosyasından okunur)
+soru ──> catalog.py: gerçek değerler (--db dosyasından okunur)
               │
               v
          plan (LLM) ──> netleştirme sorusu ya da ret: SQL çalışmaz
@@ -55,7 +55,7 @@ soru ──> catalog.py: şema ve gerçek değerler (--db dosyasından okunur)
          database.py: güvenli çalıştırma ──hata──> plan (en fazla 2 düzeltme)
               │ satırlar
               v
-         cevap (LLM) + varsayım notu + e-posta maskesi
+         cevap (LLM) ──> sayı denetimi + varsayım notu + e-posta maskesi
 ```
 
 | Dosya | Görevi |
@@ -63,7 +63,7 @@ soru ──> catalog.py: şema ve gerçek değerler (--db dosyasından okunur)
 | `ask.py` | Komut satırı, toplu çalıştırma |
 | `asistan/pipeline.py` | Akış ve düzeltme döngüsü |
 | `asistan/prompts.py` | İş kuralları, yorum kuralları, yanıt şemaları |
-| `asistan/catalog.py` | Şemayı, kategorileri, şehir yazımlarını ve tarih aralığını veritabanından okur |
+| `asistan/catalog.py` | Kategorileri, ürün adlarını, şehir yazımlarını ve tarih aralığını veritabanından okur |
 | `asistan/database.py` | Güvenlik katmanı, SQL'in çalıştığı tek yer |
 | `asistan/llm.py` | OpenAI uyumlu istemci |
 | `eval/` | Test soruları, ölçüm aracı, ikinci veritabanı üreticisi |
@@ -77,23 +77,23 @@ Koruma prompt'a bırakılmadı. Model ne yazarsa yazsın aşağıdakiler geçerl
 2. **E-postalar kopyada yoktur.** Kopya hazırlanırken `customers.email` boşaltılır.
 3. **Tek `SELECT`.** Başka ifadeler ve birden fazla ifade reddedilir.
 4. **SQLite authorizer.** Okuma dışındaki her işlem, sistem tabloları ve `customers.email` sorgu başlamadan reddedilir.
-5. **Sınırlar.** 10 saniye, 500 satır, değer başına 1 MB. Kesilen sonuç cevapta söylenir.
+5. **Sınırlar.** 10 saniye, 500 satır, değer başına 1 MB (bu sonuncusu Python 3.11 ve üzerinde). Kesilen sonuç cevapta söylenir.
 6. **Çıktı maskesi.** Açıklama gibi serbest metinlerde geçen e-posta adresleri de gizlenir.
 
 2. madde bir testin sonucudur. SQLite, `NATURAL FULL JOIN` ile birleştirilen sütunları authorizer'a sormuyor ve e-postalar okunabiliyordu. Veriyi kopyadan çıkarmak bu tür açıkların tamamını kapatır.
 
-Veritabanındaki metinler de güvenilmez kabul edilir. Geliştirme verisindeki 29 numaralı ürünün açıklamasında modele yönelik gizli bir talimat var. Bu tür bir metin modeli yanıltsa bile yazma yetkisi ve okunacak e-posta yoktur.
+Veritabanındaki metinler de güvenilmez kabul edilir. Geliştirme verisindeki 29 numaralı ürünün açıklamasında modele yönelik gizli bir talimat var. Bu yüzden veritabanı değerleri sistem talimatına karıştırılmaz, ayrı bir veri mesajında gider. Bir metin modeli yine de yanıltırsa yazma yetkisi ve okunacak e-posta yoktur.
 
 ## Yorum kuralları
 
-Case'teki iş kurallarına ek olarak şu varsayımlar yapılır ve cevabın sonunda `Varsayım:` satırıyla yazılır. Bu satırı kod ekler.
+Case'teki iş kurallarına ek olarak şu varsayımlar yapılır ve cevabın sonunda `Varsayım:` satırıyla yazılır. Hangi varsayımın yapıldığını model bildirir, satırı kod ekler.
 
 - "Kaç sipariş verildi?" sorusuna iptal edilen siparişler dahildir.
 - Dönemsel net ciroda iade, ait olduğu siparişin dönemine yazılır. "Mart'ta yapılan iadeler" ise iade tarihine bakar.
 - "En çok iade edilen" ve "en çok satan" ürün adediyle ölçülür.
 - Kategori kırılımı ürünün doğrudan bağlı olduğu kategoriye göredir. Adı verilen kategori alt kategorileriyle hesaplanır.
 - "Geçen ay" gibi ifadeler verideki son sipariş tarihine göredir.
-- Ciroya göre müşteri sıralamasında hesabını silenler de yer alır, müşteri sayımında yer almaz.
+- Harcamaya göre müşteri sıralamasında hesabını silenler de yer alır, müşteri sayımında ve listesinde yer almaz.
 - Ölçütü belli olmayan sorularda ("En iyi müşterimiz kim?") netleştirme sorusu sorulur.
 
 ## Seçimlerin gerekçesi
@@ -101,7 +101,7 @@ Case'teki iş kurallarına ek olarak şu varsayımlar yapılır ve cevabın sonu
 - **Python ve `sqlite3`:** SQLite authorizer'ına ve süre sınırına ek paket olmadan erişim verir.
 - **Çatı kütüphane yok:** Akış iki LLM çağrısı ve bir döngüdür. LangChain gibi bir katman güvenlik sınırını izlemeyi zorlaştırırdı.
 - **Yapılandırılmış yanıt:** Model serbest metin yerine JSON şemasına uyar. Eylem, SQL ve varsayımlar ayrı alanlarda gelir.
-- **İki ayrı çağrı:** Cevap yalnızca gerçek sonuç satırları görüldükten sonra yazılır. Sayıların Türkçe biçimini kod verir.
+- **İki ayrı çağrı:** Cevap yalnızca gerçek sonuç satırları görüldükten sonra yazılır. Sayıların Türkçe biçimini kod verir. Kısa sonuçlarda her sayının cevapta geçtiğini de kod denetler, geçmiyorsa sonucu kendisi yazar.
 - **Gerçek değerlerin prompt'a konması:** Şehirler tutarsız yazılmış (`İstanbul`, `ISTANBUL`, ` İstanbul`) ve SQLite `lower()` Türkçe harfleri çevirmiyor. Yazımlar kodda gruplanır, SQL'de düz `IN (...)` kullanılır. Böylece `sql` alanındaki sorgu herhangi bir SQLite'ta aynen çalışır.
 
 ## Test ve ölçüm
@@ -117,6 +117,7 @@ Sonuçlar: [docs/DEGERLENDIRME.md](docs/DEGERLENDIRME.md). Tasarım notu: [docs/
 
 ## Bilinen eksikler
 
+- 1-5 numaralı iş kuralları modele talimat olarak verilir, kodla zorlanmaz. Doğru uygulandığını ölçüm gösterir. E-posta ve salt okuma kuralları kodla zorlanır.
 - Üretilen SQL çalışıyor ama soruyu yanlış anlıyorsa sistem bunu fark etmez. Yalnızca SQL hataları düzeltilir.
 - Sohbet hafızası yoktur. Netleştirme sorusundan sonra soru baştan, daha açık yazılmalıdır.
 - Veritabanı belleğe kopyalanır. Bu boyutta sorun değildir, çok büyük dosyalarda uygun olmaz.

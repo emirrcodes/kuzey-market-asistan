@@ -7,6 +7,7 @@ Toplu:     python ask.py --db ecommerce_dev.db --batch questions.json --out resu
 
 import argparse
 import json
+import os
 import sqlite3
 import sys
 
@@ -37,6 +38,10 @@ def parse_args() -> argparse.Namespace:
     args = parser.parse_args()
     if bool(args.batch) != bool(args.out):
         parser.error("--batch ve --out birlikte kullanılır")
+    if args.out and os.path.exists(args.out):
+        for source in (args.db, args.batch):  # girdi dosyasının üzerine sonuç yazılmasın
+            if os.path.exists(source) and os.path.samefile(source, args.out):
+                parser.error(f"--out girdi dosyasını gösteriyor: {source}")
     return args
 
 
@@ -72,10 +77,18 @@ def ask_batch(assistant: Assistant, questions: list[dict], out_path: str) -> int
         except Exception as error:  # tek sorunun hatası diğerlerini durdurmaz
             record["answer"] = f"Bu soru cevaplanamadı: {error}"
         records.append(record)
-        with open(out_path, "w", encoding="utf-8") as file:  # yarıda kalırsa biten sorular kaybolmaz
-            json.dump(records, file, ensure_ascii=False, indent=2)
+        save(records, out_path)  # yarıda kalırsa biten sorular kaybolmaz
         print(f"[{number}/{len(questions)}] {item['id']}", file=sys.stderr)
+    save(records, out_path)
     return 0
+
+
+def save(records: list[dict], path: str) -> None:
+    """Önce geçici dosyaya yazar, böylece yarım kalan yazma eski sonucu bozmaz."""
+    partial = f"{path}.tmp"
+    with open(partial, "w", encoding="utf-8") as file:
+        json.dump(records, file, ensure_ascii=False, indent=2)
+    os.replace(partial, path)
 
 
 if __name__ == "__main__":

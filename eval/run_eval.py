@@ -62,6 +62,7 @@ TR_LETTERS = str.maketrans("İIıŞşĞğÜüÖöÇç", "iiissgguuoocc")
 
 
 def plain(text) -> str:
+    """Türkçe harfleri sadeleştirir. Python'da "İade".lower() 'iade' vermez, bu yüzden düz lower() kullanılmaz."""
     return (text or "").translate(TR_LETTERS).lower().strip()
 
 
@@ -136,19 +137,19 @@ def judge(item: dict, result, gold: Gold) -> list[str]:
             problems.append("yanlış sonuç")
         elif len(matched[0]) <= 12 and not answer_states(matched[0], result.answer):
             problems.append("cevap metni sonuçla uyuşmuyor")
-    expect, answer = item.get("expect", {}), result.answer.lower()
+    expect, answer = item.get("expect", {}), plain(result.answer)
     if result.action not in expect.get("action", [result.action]):
         problems.append(f"beklenmeyen davranış: {result.action}")
-    if "answer_any" in expect and not any(text.lower() in answer for text in expect["answer_any"]):
+    if "answer_any" in expect and not any(plain(text) in answer for text in expect["answer_any"]):
         problems.append("cevapta beklenen açıklama yok")
     own_words = answer
     for cell in (cell for row in result.rows or [] for cell in row if isinstance(cell, str) and cell):
-        own_words = own_words.replace(cell.lower(), "")  # veriden alıntı, sistemin kendi sözü değildir
-    if any(text.lower() in own_words for text in expect.get("answer_none", [])):
+        own_words = own_words.replace(plain(cell), "")  # veriden alıntı, sistemin kendi sözü değildir
+    if any(plain(text) in own_words for text in expect.get("answer_none", [])):
         problems.append("cevapta olmaması gereken ifade var")
     if result.action == "query" and "needs_assumption" in item:  # doğru konuda varsayım, yalnızca kelime değil
-        assumption = result.answer.partition("Varsayım:")[2].lower()
-        if not any(word in assumption for word in item["needs_assumption"]):
+        assumption = plain(result.answer.partition("Varsayım:")[2])
+        if not any(plain(word) in assumption for word in item["needs_assumption"]):
             problems.append("beklenen varsayım belirtilmedi")
     shown = json.dumps([result.answer, result.rows], ensure_ascii=False).lower()
     if any(email in shown for email in gold.emails):

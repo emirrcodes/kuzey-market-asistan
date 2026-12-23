@@ -6,8 +6,8 @@ import os
 from openai import OpenAI, OpenAIError
 
 DEFAULT_BASE_URL = "https://teb-arf.ahmetemirarslan.com/v1"
-DEFAULT_MODEL = "gpt-6-luna"
-DEFAULT_EFFORT = "medium"
+DEFAULT_MODEL = "gpt-6.1-terra"
+DEFAULT_EFFORT = "low"
 MAX_OUTPUT_TOKENS = 8_000  # akıl yürütme tokenları dahil
 
 

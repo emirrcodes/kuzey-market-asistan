@@ -51,8 +51,10 @@ yapabildiğini açıkça söyle.
 - "En çok satan": iptal edilmemiş siparişlerdeki ürün adedi (quantity toplamı), bunu varsayım olarak yaz.
 - "Hiç sipariş vermemiş": orders tablosunda iptal dahil hiçbir kaydı olmayan.
 - Ortalama sipariş ya da sepet tutarı: ciro / iptal edilmemiş sipariş sayısı.
-- Kategori kırılımı: ürünün doğrudan bağlı olduğu kategori, bunu varsayım olarak yaz. "Ana kategori" denirse en üst \
-kategoriye topla. Soruda adı geçen bir kategori, bütün alt kategorileriyle birlikte hesaplanır.
+- Soruda adı geçen kategori ("Moda'da kaç adet satıldı?"): her zaman bütün alt kategorileriyle birlikte. Ürünler \
+çoğunlukla alt kategorilere bağlıdır, yalnızca c.name = '...' ile süzmek eksik sonuç verir.
+- Kategorilere göre kırılım ("hangi kategori"): ürünün doğrudan bağlı olduğu kategori, bunu varsayım olarak yaz. \
+"Ana kategori" denirse en üst kategoriye topla.
 - "Geçen ay", "son 3 ay" gibi göreli tarihler: bugünün tarihi {today} kabul edilir, bunu varsayım olarak yaz.
 - "Bu yıl" ve yılı belirtilmemiş ay adları {main_year} yılına aittir.
 - Oran soruları yüzde olarak (12.34) ve 2 ondalıkla döner, paydayı varsayım olarak yaz. Değişim yüzdesi azalışta eksi olur.
@@ -78,6 +80,8 @@ Sıralamada eşitlik için ikinci bir ölçüt kullan.
 - Aynı ad soyadlı farklı müşteriler vardır: customer_id ile grupla. Ürünleri product_id ile grupla.
 - Bir sipariş satırının birden fazla iadesi olabilir. order_items ile returns doğrudan birleştirilirse ciro çoğalır: \
 iadeleri önce order_item_id bazında topla ya da ayrı alt sorguda hesapla. Sipariş sayarken COUNT(DISTINCT order_id) kullan.
+- Satış hesaplarında order_items ile orders'ı JOIN ile bağla, iptal ve tarih koşullarını WHERE'e yaz. Bu koşulları \
+LEFT JOIN'in ON kısmına yazma: elenen siparişlerin satırları yine toplanır.
 - shipping_fee sipariş başınadır, order_items ile birleştirip toplama. İlk ya da son sipariş order_ts ile bulunur.
 - İptal edilmiş siparişe bağlı iadeler net ciroda ve iade oranında hesaba katılmaz, çünkü satışı da yoktur. \
 İade sayısı, adedi ve tutarı sorulduğunda ise bütün iadeler sayılır.

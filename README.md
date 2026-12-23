@@ -29,16 +29,16 @@ python ask.py --db ecommerce_dev.db --batch questions.json --out results.json
 
 ### Model ve erişim
 
-**Gizli test `gpt-6-luna` ile çalıştırılmalıdır.** Varsayılan budur, ayrıca bir şey seçmek gerekmez.
+**Gizli test `gpt-6.1-terra` ile çalıştırılmalıdır.** Varsayılan budur, ayrıca bir şey seçmek gerekmez.
 
 | Değişken | Varsayılan | Açıklama |
 | --- | --- | --- |
 | `LLM_API_KEY` | yok, zorunlu | Erişim kodu ya da kendi OpenAI anahtarınız |
 | `LLM_BASE_URL` | `https://teb-arf.ahmetemirarslan.com/v1` | OpenAI uyumlu adres |
-| `LLM_MODEL` | `gpt-6-luna` | Model |
-| `LLM_REASONING_EFFORT` | `medium` | Akıl yürütme düzeyi |
+| `LLM_MODEL` | `gpt-6.1-terra` | Model |
+| `LLM_REASONING_EFFORT` | `low` | Akıl yürütme düzeyi |
 
-Varsayılan adres, OpenAI'ye istek ileten küçük bir Cloudflare Worker'dır. Gerçek anahtar yalnızca orada durur, repoda ve sizde bulunmaz. Erişim kodu 1 Mart 2027'ye kadar geçerlidir, toplam harcaması ve dakikalık istek sayısı (60) sınırlıdır. Worker soru içeriğini kaydetmez. Kendi anahtarınızla doğrudan OpenAI'ye bağlanmak için:
+Varsayılan adres, OpenAI'ye istek ileten küçük bir Cloudflare Worker'dır. Gerçek anahtar yalnızca orada durur, repoda ve sizde bulunmaz. Erişim kodu 1 Mart 2027'ye kadar geçerlidir, toplam harcaması ve dakikalık istek sayısı (120) sınırlıdır. Worker soru içeriğini kaydetmez. Kendi anahtarınızla doğrudan OpenAI'ye bağlanmak için:
 
 ```bash
 export LLM_API_KEY="kendi OpenAI anahtarınız"

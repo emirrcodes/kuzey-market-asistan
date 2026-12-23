@@ -74,6 +74,11 @@ def test_wrong_number_in_the_answer_is_replaced(db_path):
     assert Assistant(db_path, llm).ask("Kaç sipariş var?").answer == "Sipariş sayısı: 1569"
 
 
+def test_zero_may_be_told_in_words(db_path):
+    llm = FakeLLM(query("SELECT 0"), {"answer": "Bu dönemde kayıt bulunamadı."})
+    assert Assistant(db_path, llm).ask("?").answer == "Bu dönemde kayıt bulunamadı."
+
+
 def test_result_is_kept_when_the_answer_call_fails(db_path):
     llm = FakeLLM(query('SELECT COUNT(*) AS "Sipariş sayısı" FROM orders', ["İptaller dahildir."]), LLMError("kesildi"))
     result = Assistant(db_path, llm).ask("Kaç sipariş var?")

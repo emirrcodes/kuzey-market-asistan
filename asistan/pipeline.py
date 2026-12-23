@@ -85,7 +85,8 @@ def numbers_match(result: QueryResult, text: str) -> bool:
     if len(result.rows) > MAX_CHECKED_ROWS:
         return True
     written = {float(number.replace(".", "").replace(",", ".")) for number in re.findall(r"\d[\d.]*(?:,\d+)?", text)}
-    needed = {abs(value) for row in result.rows for value in row if isinstance(value, (int, float))}
+    # Sıfır aranmaz: "kayıt bulunamadı" da doğru bir anlatımdır.
+    needed = {abs(value) for row in result.rows for value in row if isinstance(value, (int, float)) and value}
     return all(any(abs(value - number) < 0.005 for number in written) for value in needed)
 
 

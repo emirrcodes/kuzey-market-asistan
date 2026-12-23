@@ -50,31 +50,33 @@ class Assistant:
                     {"role": "user", "content": REPAIR_PROMPT.format(error=error)},
                 ]
                 continue
-            return Result(self._answer(question, sql, result, plan["assumptions"], history), "query", sql, result.rows, errors)
+            return Result(self._answer(question, sql, result, plan, history), "query", sql, result.rows, errors)
         return Result(
             f"Bu soru için çalışan bir sorgu üretemedim ({MAX_ATTEMPTS} deneme). Soruyu farklı ifade edebilir misiniz?",
             "failed", errors=errors)
 
-    def _answer(self, question: str, sql: str, result: QueryResult, assumptions: list[str], history: list[dict]) -> str:
+    def _answer(self, question: str, sql: str, result: QueryResult, plan: dict, history: list[dict]) -> str:
+        assumptions, note = plan["assumptions"], plan["message"]
         try:
-            text = self._explain(question, sql, result, assumptions, history)
+            text = self._explain(question, sql, result, plan, history)
         except LLMError:  # sonuç elde, yalnızca anlatım başarısız: sonucu kaybetme
             text = None
         if text is None or not numbers_match(result, text):
             text = plain_answer(result)
-        # Varsayım ve sınır notları modelin inisiyatifine bırakılmaz, kod ekler.
-        parts = [text]
+        # Varsayım, eksik veri ve sınır notları modelin inisiyatifine bırakılmaz, kod ekler.
+        parts = [note, text] if note else [text]
         if result.truncated:
             parts.append(f"Not: Sonuç çok uzun, yalnızca ilk {len(result.rows)} satır alındı.")
         if assumptions:
             parts.append("Varsayım: " + " ".join(assumptions))
         return mask_emails("\n".join(parts))
 
-    def _explain(self, question: str, sql: str, result: QueryResult, assumptions: list[str], history: list[dict]) -> str:
+    def _explain(self, question: str, sql: str, result: QueryResult, plan: dict, history: list[dict]) -> str:
         content = {
             "soru": question,
             "sql": sql,
-            "varsayimlar": assumptions,
+            "varsayimlar": plan["assumptions"],
+            "not": plan["message"],
             "sutunlar": result.columns,
             "satirlar": [[format_number(value) for value in row] for row in result.rows[:MAX_ROWS_IN_PROMPT]],
             "satir_sayisi": len(result.rows),

@@ -171,3 +171,19 @@ def test_normal_queries_work(conn, sql):
 def test_missing_database():
     with pytest.raises(FileNotFoundError):
         open_guarded("yok.db")
+
+
+@pytest.mark.parametrize("order", ["'Ad'", "'Ad' DESC", "product_id, 'Ad' DESC", "ROUND(list_price, 2) DESC, 'Ad' ASC"])
+def test_sorting_by_quoted_text_is_sent_back(conn, order):
+    with pytest.raises(QueryError, match="tek tırnaklı"):
+        run_select(conn, f"SELECT name AS 'Ad', product_id, list_price FROM products ORDER BY {order}")
+
+
+@pytest.mark.parametrize("sql", [
+    """SELECT name AS "Ürün'ün adı" FROM products ORDER BY "Ürün'ün adı" DESC""",
+    "SELECT name FROM products WHERE name <> 'order by ''x'' desc' ORDER BY name",
+    "SELECT name FROM products ORDER BY CASE WHEN is_active = 1 THEN 'a' ELSE 'b' END DESC",
+    "SELECT group_concat(name, ', ') FROM products GROUP BY is_active ORDER BY COALESCE(is_active, 'x') DESC",
+])
+def test_real_sorting_is_not_blocked(conn, sql):
+    assert run_select(conn, sql).rows

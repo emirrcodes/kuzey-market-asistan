@@ -196,3 +196,11 @@ def test_history_is_sent_as_separate_messages(db_path):
     Assistant(db_path, llm).ask("Sipariş sayısına göre", history)
     assert llm.calls[0][2:] == [*history, {"role": "user", "content": "Soru: Sipariş sayısına göre"}]
     assert json.loads(llm.calls[1][1]["content"])["onceki_konusma"] == history
+
+
+def test_missing_part_is_stated_before_the_answer(db_path):
+    note = "Kargo süresi veride tutulmuyor."
+    llm = FakeLLM(query("SELECT COUNT(*) FROM orders", ["İptaller dahildir."]) | {"message": note}, {"answer": "1569 sipariş var."})
+    result = Assistant(db_path, llm).ask("Kaç sipariş var, kaç günde gitmiş?")
+    assert result.answer == f"{note}\n1569 sipariş var.\nVarsayım: İptaller dahildir."
+    assert note in llm.calls[1][-1]["content"]  # anlatım adımı notu görür, tekrarlamaz

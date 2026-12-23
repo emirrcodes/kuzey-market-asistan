@@ -5,6 +5,7 @@ python eval/run_dialogs.py --items sorular.json --db dev=dev.db ikinci=ikinci.db
 
 Asistan netleştirme sorusu sorarsa konuşma bekler ve <state>.bekleyen.json dosyasına yazılır. Sanal kullanıcının
 yanıtları {"anahtar": "yanıt"} biçiminde --replies ile verilip komut yeniden çalıştırılınca kaldığı yerden sürer.
+Senaryoda sorunun yanıtı zaten sonraki mesajsa ("answered_next": true) sanal kullanıcı araya girmez.
 """
 
 import argparse
@@ -28,6 +29,7 @@ MAX_REPLIES = 5  # testin emniyet freni: asistan durmadan soru sorarsa konuşma 
 def new_dialog(item: dict, db: str) -> dict:
     messages = [turn["user"] for turn in item["turns"]] if "turns" in item else [item["question"]]
     return {"key": f"{item['id']}@{db}", "id": item["id"], "db": db, "messages": messages,
+            "answered_next": [bool(turn.get("answered_next")) for turn in item.get("turns", [{}])],
             "status": "devam", "next": messages[0], "turn": 0, "history": [], "steps": []}
 
 
@@ -45,7 +47,7 @@ def advance(dialog: dict, db_path: str) -> dict:
                 "seconds": round(time.monotonic() - started, 2),
                 "usage": {name: llm.usage[name] - before[name] for name in before}})
             dialog["history"] = remember(dialog["history"], dialog["next"], result)
-            if result.action == "clarify":
+            if result.action == "clarify" and not dialog["answered_next"][dialog["turn"]]:
                 asked = sum(step["turn"] == dialog["turn"] and step["action"] == "clarify" for step in dialog["steps"])
                 dialog["status"] = "bekliyor" if asked <= MAX_REPLIES else "takildi"
             else:

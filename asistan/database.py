@@ -101,6 +101,9 @@ def run_select(
     if not re.match(r"(select|with)\b", body, re.IGNORECASE):
         raise QueryError("Yalnızca SELECT sorgusu çalıştırılabilir.")
 
+    if sorts_by_text(sql):
+        raise QueryError("ORDER BY ya da GROUP BY içindeki tek tırnaklı ad sabit metindir, sıralama yapmaz. Çift tırnak kullan.")
+
     deadline = time.monotonic() + timeout
     conn.set_progress_handler(lambda: time.monotonic() > deadline, 100)
     rows, size, truncated = [], 0, False
@@ -121,6 +124,12 @@ def run_select(
     finally:
         conn.set_progress_handler(None, 0)
     return QueryResult([column[0] for column in cursor.description], rows, truncated)
+
+
+def sorts_by_text(sql: str) -> bool:
+    """ORDER BY 'Ciro' hata vermez ama hiç sıralamaz: sessiz yanlış sonuç yerine düzeltme istenir."""
+    skeleton = re.sub(r"""("[^"]*")|'(?:[^']|'')*'""", lambda match: '""' if match[1] else "''", sql)
+    return bool(re.search(r"\b(?:ORDER|GROUP)\s+BY\s+''(?!\s*\|)|''\s+(?:ASC|DESC)\b", skeleton, re.IGNORECASE))
 
 
 def _clean(value):

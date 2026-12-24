@@ -55,6 +55,14 @@ def test_batch_writes_measurements_next_to_the_results(db_path, tmp_path):
     assert measured["summary"]["questions"] == 2 and measured["model"] == "gpt-6.1-terra"
 
 
+def test_output_path_that_is_a_folder_is_left_alone(tmp_path):
+    (tmp_path / "klasor").mkdir()
+    (tmp_path / "klasor" / "dosya").write_text("içerik", "utf-8")
+    with pytest.raises(OSError):
+        ask.prepare_output(str(tmp_path / "klasor"))
+    assert [path.name for path in tmp_path.iterdir()] == ["klasor"] and (tmp_path / "klasor" / "dosya").exists()
+
+
 def test_unwritable_measurement_file_does_not_stop_the_batch(db_path, tmp_path):
     (tmp_path / "results.olcum.json").mkdir()
     llm = CountingLLM(*[query("SELECT 1"), {"answer": "1"}] * 2)

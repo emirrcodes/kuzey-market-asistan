@@ -170,6 +170,20 @@ def test_database_text_cannot_control_the_terminal(db_path):
     assert clean("a\x1b[31mb\u200b\nc\td") == "a[31mb\nc d"
 
 
+def test_table_without_rows_is_still_shown(db_path):
+    screen, _ = talk(db_path, FakeLLM(query("SELECT 1"), {"answer": "| abcdefghi | 1 |"}), "?", width=20)
+    assert "abcdefghi" in screen
+
+
+def test_full_disk_is_reported(db_path, folder):
+    """Dosya boyutu sınırı dolu diski taklit eder. Yarım yazılan soru sessizce kaybolmamalı."""
+    script = ("import resource, signal; from asistan.chat_store import *; from asistan.pipeline import Result\n"
+              "signal.signal(signal.SIGXFSZ, signal.SIG_IGN); resource.setrlimit(resource.RLIMIT_FSIZE, (64, 64))\n"
+              f"ChatStore({db_path!r}).add(Chat(), 'soru', Result('cevap', 'refuse'), {MEASURED!r})")
+    run = subprocess.run([sys.executable, "-c", script], cwd=os.path.dirname(ask.__file__), capture_output=True, text=True)
+    assert "OSError" in run.stderr
+
+
 def test_error_text_cannot_control_the_terminal(db_path):
     screen, _ = talk(db_path, FakeLLM(LLMError("sunucu: \x1b[2J")), "?")
     assert "sunucu: [2J" in screen and "\x1b" not in screen

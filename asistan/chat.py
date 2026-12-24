@@ -186,7 +186,7 @@ class ChatScreen:
         for is_table, lines in groupby(body.split("\n"), lambda line: line.strip().startswith("|")):
             lines = list(lines)
             cells = [[cell.strip() for cell in line.strip().strip("|").split("|")] for line in lines]
-            if is_table and len({len(row) for row in cells}) == 1:  # model tabloyu | ad | değer | biçiminde yazar
+            if is_table and len(cells) > 2 and len({len(row) for row in cells}) == 1:  # model tabloyu | ad | değer | biçiminde yazar
                 self.show_table(cells[0], [row for row in cells[1:] if not re.fullmatch(r"[-: ]*", "".join(row))])
             else:
                 self.show(Text(re.sub(r"^- ", "• ", "\n".join(lines).strip("\n"), flags=re.MULTILINE)))

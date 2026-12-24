@@ -20,7 +20,7 @@ from asistan.pipeline import Assistant, remember
 
 def main() -> int:
     for stream in (sys.stdout, sys.stderr):
-        if stream is not None:
+        if hasattr(stream, "reconfigure"):
             stream.reconfigure(errors="replace")  # "ç" basamayan bir terminal programı durdurmasın
     args = parse_args()
     try:
@@ -34,7 +34,7 @@ def main() -> int:
         prepare_output(args.out)
         return ask_batch(assistant, questions, args.out)
     except (LLMError, OSError, ValueError, sqlite3.Error) as error:
-        print(f"Hata: {error}", file=sys.stderr)
+        print(clean(f"Hata: {error}"), file=sys.stderr)
         return 1
 
 
@@ -131,7 +131,7 @@ def save_measurements(model: str, measurements: list[dict], out_path: str) -> No
 
 def prepare_output(path: str) -> None:
     """Yazılamayan bir yol, ilk soruya para harcanmadan anlaşılır. Önceki sonuç dosyası silinmez, saklanır."""
-    if os.path.exists(path) and os.path.getsize(path) > 2:  # başlamadan kesilmiş koşunun boş listesi değilse
+    if os.path.isfile(path) and os.path.getsize(path) > 2:  # başlamadan kesilmiş koşunun boş listesi değilse
         os.replace(path, backup_path(path))
     save([], path)
 

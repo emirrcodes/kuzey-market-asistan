@@ -52,7 +52,7 @@ class ChatStore:
         chat.turns.append(turn)
         self.folder.mkdir(parents=True, exist_ok=True, mode=0o700)
         descriptor = os.open(self._path(chat.id), os.O_WRONLY | os.O_CREAT | os.O_APPEND, 0o600)
-        with open(descriptor, "ab", buffering=0) as file:  # tek seferde yazılır, iki pencerenin satırları karışmaz
+        with open(descriptor, "ab") as file:
             file.write(f"\n{json.dumps(turn, ensure_ascii=False)}".encode("utf-8", "replace"))
 
     def load(self, chat_id: str) -> Chat | None:

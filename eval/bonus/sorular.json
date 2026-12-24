@@ -1,0 +1,851 @@
+[
+ {
+  "id": "G001",
+  "dbs": [
+   "dev",
+   "ikinci",
+   "ucuncu"
+  ],
+  "question": "Satıştaki ürünlerin ortalama liste fiyatı, satışı kapalıların ortalamasına göre kaç TL yukarıda ya da aşağıda? İşaretli yaz."
+ },
+ {
+  "id": "G002",
+  "dbs": [
+   "dev",
+   "ikinci",
+   "ucuncu"
+  ],
+  "question": "2025'te satılan ürünlerin kaç adedine satır indirimi uygulanmış?"
+ },
+ {
+  "id": "G003",
+  "dbs": [
+   "dev",
+   "ikinci",
+   "ucuncu"
+  ],
+  "question": "2025'teki iade işlemlerinde iade edilen adet başına ortalama kaç TL ödeme düştü? İade tarihine göre, tüm kayıtlar dahil."
+ },
+ {
+  "id": "G004",
+  "dbs": [
+   "dev",
+   "ikinci",
+   "ucuncu"
+  ],
+  "question": "2025'te kargo ücreti aldığımız siparişlerin kaçında kupon yoktu? İptaller hariç."
+ },
+ {
+  "id": "G005",
+  "dbs": [
+   "dev",
+   "ikinci",
+   "ucuncu"
+  ],
+  "question": "2025'te verdiğimiz indirimlerin kaç lirası bugün satışı kapalı ürünlere gitti? İptaller hariç."
+ },
+ {
+  "id": "G006",
+  "dbs": [
+   "dev",
+   "ikinci",
+   "ucuncu"
+  ],
+  "question": "2025'te iptal edilen siparişler kaç farklı ürünü etkiledi? Ürün çeşidi olarak soruyorum."
+ },
+ {
+  "id": "G007",
+  "dbs": [
+   "dev",
+   "ikinci",
+   "ucuncu"
+  ],
+  "question": "2025'te verilen siparişlerden hâlâ kargoda görünenlerin kaçında kargo bedava?"
+ },
+ {
+  "id": "G008",
+  "dbs": [
+   "dev",
+   "ikinci",
+   "ucuncu"
+  ],
+  "question": "2025'te yapılan iadelerde bir kerede birden fazla adet dönen kaç iade kaydı var?"
+ },
+ {
+  "id": "G009",
+  "dbs": [
+   "dev",
+   "ikinci",
+   "ucuncu"
+  ],
+  "question": "2025'te iptal edilmeyen siparişlerde her bir kargo tarifesinden kaç sipariş var? Ücretsizleri de göster, ücrete göre küçükten büyüğe git."
+ },
+ {
+  "id": "G010",
+  "dbs": [
+   "dev",
+   "ikinci",
+   "ucuncu"
+  ],
+  "question": "Bugün satışta olan ürünlerden kaçının liste fiyatı satıştakilerin ortalamasını geçiyor?"
+ },
+ {
+  "id": "G011",
+  "dbs": [
+   "dev",
+   "ikinci",
+   "ucuncu"
+  ],
+  "question": "2025'te satışlarda kullanılmış her kupon kodu için kaç müşterimiz o kodu birden fazla siparişte kullandı? İptalleri çıkar, yazım farklarını birleştir. Tekrar yoksa sıfır yaz."
+ },
+ {
+  "id": "G012",
+  "dbs": [
+   "dev",
+   "ikinci",
+   "ucuncu"
+  ],
+  "question": "2025'te kargo ücreti aldığımız satışlarda kaç siparişte toplam indirim kargo ücretini geçti?"
+ },
+ {
+  "id": "G013",
+  "dbs": [
+   "dev",
+   "ikinci",
+   "ucuncu"
+  ],
+  "question": "2025'te yapılan satışların toplam kargo ücretinin yüzde kaçı en az üç çeşit ürün içeren sepetlerden geldi?"
+ },
+ {
+  "id": "G014",
+  "dbs": [
+   "dev",
+   "ikinci",
+   "ucuncu"
+  ],
+  "question": "2025'te satılan ürünlerden kaç çeşidi hem indirimli hem indirimsiz satırda geçmiş?"
+ },
+ {
+  "id": "G015",
+  "dbs": [
+   "dev",
+   "ikinci",
+   "ucuncu"
+  ],
+  "question": "2025 siparişlerinden geri gelen ürünlerin kaç adedi satış anında indirim görmüştü? İptalleri sayma, iade tarihi fark etmez."
+ },
+ {
+  "id": "G016",
+  "dbs": [
+   "dev",
+   "ikinci",
+   "ucuncu"
+  ],
+  "question": "2025 satışlarından gelen iadelerde toplam geri ödemenin yüzde kaçı bugün satışta olmayan ürünlere ait? Sonraki iadeler dahil."
+ },
+ {
+  "id": "G017",
+  "dbs": [
+   "dev",
+   "ikinci",
+   "ucuncu"
+  ],
+  "question": "2025'teki her kupon kodu için o kodla yapılan satışlarda sipariş başına ortalama kaç çeşit ürün var? Yazımı farklı aynı kodları birleştir."
+ },
+ {
+  "id": "G018",
+  "dbs": [
+   "dev",
+   "ikinci",
+   "ucuncu"
+  ],
+  "question": "2025'te hem ilk hem ikinci altı ayda satılmış kaç farklı ürün var?"
+ },
+ {
+  "id": "G019",
+  "dbs": [
+   "dev",
+   "ikinci",
+   "ucuncu"
+  ],
+  "question": "2025'te kupon kullanılan satışlarda, kargo hariç iadeleri düşmeden indirim sonrası sepet tutarının medyanı kaç TL?"
+ },
+ {
+  "id": "G020",
+  "dbs": [
+   "dev",
+   "ikinci",
+   "ucuncu"
+  ],
+  "question": "2025'te satılan her ürünün indirim öncesi en yüksek ve en düşük birim satış fiyatı arasındaki farka bakınca farkı en büyük üç ürün hangileri? Farklarıyla büyükten küçüğe yaz."
+ },
+ {
+  "id": "G021",
+  "dbs": [
+   "dev",
+   "ikinci",
+   "ucuncu"
+  ],
+  "question": "2025'te satış yaptığımız günlerin kaçında o günkü cironun yarısından fazlası tek bir siparişten geldi?"
+ },
+ {
+  "id": "G022",
+  "dbs": [
+   "dev",
+   "ikinci",
+   "ucuncu"
+  ],
+  "question": "2025'te verilen siparişlerden en az iki ayrı ürün çeşidi iade edilenler toplam kaç TL net ciro getirdi? İadeler ne zaman gelirse gelsin."
+ },
+ {
+  "id": "G023",
+  "dbs": [
+   "dev",
+   "ikinci",
+   "ucuncu"
+  ],
+  "question": "2025'te alışveriş yapan müşterilerimizin yüzde kaçı her alışverişinde ücretsiz kargodan yararlandı? İptaller hariç."
+ },
+ {
+  "id": "G024",
+  "dbs": [
+   "dev",
+   "ikinci",
+   "ucuncu"
+  ],
+  "question": "2025'te iade yapılan gün başına ortalama kaç ayrı siparişten iade geldi? Tüm iade kayıtlarına bak, iki farklı günde dönen siparişi iki günde de say."
+ },
+ {
+  "id": "G025",
+  "dbs": [
+   "dev",
+   "ikinci",
+   "ucuncu"
+  ],
+  "question": "2025 satışlarındaki indirimlerin tutar olarak yüzde kaçı aynı satırda en az iki adet satılan ürünlere gitti?"
+ },
+ {
+  "id": "G026",
+  "dbs": [
+   "dev",
+   "ikinci",
+   "ucuncu"
+  ],
+  "question": "2025 satışlarında her ana kategoride toplamda en fazla indirim verdiğimiz ürün hangisi ve o ürün kategorideki toplam indirimin yüzde kaçını aldı? Alt dallar dahil, eşitlikleri göster, indirimsiz kategorileri atla."
+ },
+ {
+  "id": "G027",
+  "dbs": [
+   "dev",
+   "ikinci",
+   "ucuncu"
+  ],
+  "question": "2025'te her iade nedeni için en fazla farklı siparişten geri gelen ürün hangisiydi? İade tarihine göre tüm kayıtlara bak. Neden, ürün adı ve sipariş sayısını ver, ortak birinciler de olsun."
+ },
+ {
+  "id": "G028",
+  "dbs": [
+   "dev",
+   "ikinci",
+   "ucuncu"
+  ],
+  "question": "2025'te en az 10 farklı siparişte satılan ürünlere bakalım. Bu ürünlerin olduğu her ana kategoride adet başına en yüksek ciroyu hangi ürün getirdi? Ana kategori, ürün adı ve birim başına ciroyu istiyorum, alt dallar dahil."
+ },
+ {
+  "id": "G029",
+  "dbs": [
+   "dev",
+   "ikinci",
+   "ucuncu"
+  ],
+  "question": "2025'in her çeyreğinde kaç müşterimiz o çeyrekte sadece tek bir ana kategoriden alışveriş yaptı? İptalleri sayma, alt dalları ana kategoriye kat, çeyrek sırasıyla yaz."
+ },
+ {
+  "id": "G030",
+  "dbs": [
+   "dev",
+   "ikinci",
+   "ucuncu"
+  ],
+  "question": "2025'te Elektronik ve alt dallarından satış yaptığımız sepetlerin kaçında Elektronik ürünlerinin cirosu sepetin geri kalanından azdı?"
+ },
+ {
+  "id": "G031",
+  "dbs": [
+   "dev",
+   "ikinci",
+   "ucuncu"
+  ],
+  "question": "2025'te satış görmüş her ana kategoride, o daldan alan müşterilerimizin yüzde kaçı yıl içinde başka ana kategoriden de aldı? Alt dallar dahil, iptaller hariç."
+ },
+ {
+  "id": "G032",
+  "dbs": [
+   "dev",
+   "ikinci",
+   "ucuncu"
+  ],
+  "question": "2025 satışlarında iade edilen tüm adetleri düştükten sonra kaç sepette başlangıçtakinden daha az ana kategori kaldı? Boşalan sepetler ve alt dallar dahil."
+ },
+ {
+  "id": "G033",
+  "dbs": [
+   "dev",
+   "ikinci",
+   "ucuncu"
+  ],
+  "question": "2025'te her ana kategorinin cirosunda o kategorinin en büyük tek siparişinin payı yüzde kaç? Alt kategoriler dahil, sadece ilgili dalın sepetteki tutarına bak. Satış olmayan dalları atla."
+ },
+ {
+  "id": "G034",
+  "dbs": [
+   "dev",
+   "ikinci",
+   "ucuncu"
+  ],
+  "question": "2025'te aynı ana kategoriden en az iki farklı çeşit ürün alan müşterilerimizin sayısını ana kategori bazında verir misin? Aynı siparişte olmaları gerekmiyor. Alt dalları kat, iptalleri çıkar."
+ },
+ {
+  "id": "G035",
+  "dbs": [
+   "dev",
+   "ikinci",
+   "ucuncu"
+  ],
+  "question": "2025'te verilen ve teslim edilmiş görünen siparişlerde her ana kategori için o daldan ürün içeren sipariş başına o daldan kaç TL iade ödedik? Alt kategoriler ve sonradan gelen iadeler dahil, iadesiz sepetleri de kat."
+ },
+ {
+  "id": "G036",
+  "dbs": [
+   "dev",
+   "ikinci",
+   "ucuncu"
+  ],
+  "question": "2025'te en az iki alışveriş yapan müşterilerimizin yüzde kaçında o yılın son sepeti o yılın ilkinden daha fazla net ciro getirdi? İptaller hariç, sonradan gelen iadeler dahil."
+ },
+ {
+  "id": "G037",
+  "dbs": [
+   "dev",
+   "ikinci",
+   "ucuncu"
+  ],
+  "question": "2025'te kuponla alışveriş yapan müşterilerimizin o yıl ilk kez kupon kullandıktan sonraki kuponsuz siparişlerinden kaç TL ciro geldi? Silinmiş hesapları ve iptalleri tamamen çıkar."
+ },
+ {
+  "id": "G038",
+  "dbs": [
+   "dev",
+   "ikinci",
+   "ucuncu"
+  ],
+  "question": "2025'te satış yaptığımız her gün için o gün ilk kez bizden alışveriş yapan müşteri sayısını düşün. Günlük ortalaması ne, hiç yeni müşteri olmayan satış günleri de dahil? İptalleri sayma."
+ },
+ {
+  "id": "G039",
+  "dbs": [
+   "dev",
+   "ikinci",
+   "ucuncu"
+  ],
+  "question": "2025'in ilk yarısında en az beş siparişte satılan ürünlerden kaçının ikinci yarıda yer aldığı sipariş sayısı en az yarı yarıya düştü?"
+ },
+ {
+  "id": "G040",
+  "dbs": [
+   "dev",
+   "ikinci",
+   "ucuncu"
+  ],
+  "question": "2025'te iptal edilmeyen kaç siparişte en yüksek cirolu ürün sepetteki cironun en az dörtte üçünü oluşturdu? Sadece birden fazla çeşit olanlara bak."
+ },
+ {
+  "id": "G041",
+  "dbs": [
+   "ikinci",
+   "ucuncu"
+  ],
+  "question": "2025'te verilen siparişlerde bir kaleme birden çok iade kaydı açıldıysa ilk kayıt dışında o kaleme ne kadar daha geri ödeme yapılmış? Tek toplam ver. İptalleri sayma, aynı gün küçük iade numarası önce gelsin."
+ },
+ {
+  "id": "G042",
+  "dbs": [
+   "ikinci"
+  ],
+  "question": "Spor & Outdoor altında Kamp dalının 2025 net cirosunun yüzde kaçı doğrudan Kamp'a bağlı ürünlerden geldi? Dal toplamında altları dahil et, iadeler satışa yazılsın."
+ },
+ {
+  "id": "G043",
+  "dbs": [
+   "ucuncu"
+  ],
+  "question": "2025'te Moda altındaki Aksesuar dalından alan müşterilerimizin kaçı o yıl Elektronik altındaki Aksesuar dalından hiç almadı? Alt dallar dahil, iptaller hariç."
+ },
+ {
+  "id": "G044",
+  "dbs": [
+   "ucuncu"
+  ],
+  "question": "2025'te Kırtasiye'nin hemen altındaki her kategori için satıştaki ürün başına ortalama kaç farklı siparişte satış oldu? Hiç satılmamış aktif ürünleri kat. Satışta ürünü yoksa ortalamayı boş göster."
+ },
+ {
+  "id": "G045",
+  "dbs": [
+   "ucuncu"
+  ],
+  "question": "2025'te BAHAR15 kodunu en az iki farklı yazımla kullanmış müşterilerimizin bu kodla yaptığı satışların net cirosu kaç TL? Boşluk ve harf farkları ayrı yazım. Kapalı hesapları çıkar, tüm iadeleri düş."
+ },
+ {
+  "id": "G046",
+  "dbs": [
+   "ucuncu"
+  ],
+  "question": "Şubat 2024'ün son yedi gününde satılan ürünlerden kaç çeşidini martın ilk yedi gününde daha fazla adet sattık? İadeleri düşme."
+ },
+ {
+  "id": "G047",
+  "dbs": [
+   "ucuncu"
+  ],
+  "question": "2024'ten 2025'e geçerken aynı haftaya denk gelen aralık ve ocak günlerinin ciroları arasında kaç TL fark vardı? Haftayı pazartesi başlat, ocaktan aralığı çıkar."
+ },
+ {
+  "id": "G048",
+  "dbs": [
+   "ucuncu"
+  ],
+  "question": "2023, 2024 ve 2025 yıllarının her birinin son takvim gününde aldığımız siparişlerden kaçı kuponluydu? İptaller de dahil, yıl sırasıyla yaz."
+ },
+ {
+  "id": "G049",
+  "dbs": [
+   "ucuncu"
+  ],
+  "question": "2024'teki ilk alışverişini yılın son çeyreğinde yapmış müşterilerimizden kaçı 2025'in ilk çeyreğinde de alışveriş yaptı? 2024 öncesinde alışveriş yapmış olabilirler. İptaller hariç."
+ },
+ {
+  "id": "G050",
+  "dbs": [
+   "ucuncu"
+  ],
+  "question": "İlk alışverişi 2023'te olan müşterilerimizin 2025'teki tüm iptalsiz siparişlerinde sepet başına ortalama ciro kaç TL? Kapanan hesapları çıkar."
+ },
+ {
+  "id": "G051",
+  "dbs": [
+   "ucuncu"
+  ],
+  "question": "2024'teki son alışverişinde kupon kullanıp 2025'teki ilk alışverişinde kullanmayan kaç müşterimiz var? İptaller hariç."
+ },
+ {
+  "id": "G052",
+  "dbs": [
+   "ucuncu"
+  ],
+  "question": "2025'in her çeyreğinde, bir önceki çeyrekte hiç satılmamış kaç farklı ürün sattık? İlk çeyreği de 2024 son çeyreğiyle kıyasla, sırayla yaz."
+ },
+ {
+  "id": "G053",
+  "dbs": [
+   "ucuncu"
+  ],
+  "question": "2023, 2024 ve 2025'te her yıl için, en çok farklı günde alışveriş yapan müşterimiz kaç gün alışveriş yaptı? İptalleri sayma, yıllara göre sırala."
+ },
+ {
+  "id": "G054",
+  "dbs": [
+   "ucuncu"
+  ],
+  "question": "2024'te yaptığımız satışların iadelerinden kaç TL'si siparişin verildiği haftadan sonraki ilk haftada kayda girdi? Pazartesiden pazara bak, yıl aşabilir."
+ },
+ {
+  "id": "G055",
+  "dbs": [
+   "ucuncu"
+  ],
+  "question": "Ocak 2024'te satılan adetlerin yüzde kaçı daha 2023 bitmeden en az on ayrı siparişte satılmış ürünlerden geliyor?"
+ },
+ {
+  "id": "G056",
+  "dbs": [
+   "dev",
+   "ikinci",
+   "ucuncu"
+  ],
+  "question": "Son 30 günde alışveriş yapan müşterilerimizin yüzde kaçının bu dönemden önce de alışverişi vardı? Son sipariş gününü dahil et, iptalleri alışveriş sayma."
+ },
+ {
+  "id": "G057",
+  "dbs": [
+   "dev",
+   "ikinci",
+   "ucuncu"
+  ],
+  "question": "Son siparişin verildiği gün dahil son 30 takvim gününde günlük ortalama kargo gelirimiz önceki 30 güne göre kaç TL değişti? İptalsiz siparişler, boş günler dahil."
+ },
+ {
+  "id": "G058",
+  "dbs": [
+   "dev",
+   "ikinci",
+   "ucuncu"
+  ],
+  "question": "Son sipariş gününün içinde olduğu haftayı atlayıp önceki dört tam haftaya bakınca en çok farklı müşteriyi hangi hafta gördük? Pazartesi tarihini ve müşteri sayısını ver, eşitlikleri göster. İptaller hariç."
+ },
+ {
+  "id": "G059",
+  "dbs": [
+   "dev",
+   "ikinci",
+   "ucuncu"
+  ],
+  "question": "2025'te pazartesiden pazara her gün için, o gün verilen tüm siparişlerin yüzde kaçı gece yarısından sabah 03.00'e kadar gelmiş? 03.00 hariç, iptaller dahil. Gün adlarıyla sırayla yaz."
+ },
+ {
+  "id": "G060",
+  "dbs": [
+   "dev",
+   "ikinci",
+   "ucuncu"
+  ],
+  "question": "2025'te ilk kez alışveriş yapan müşterilerimizden kaçı ikinci alışverişini bir sonraki takvim ayında yaptı? Aralıkta gelenlerin ocaktaki tekrarını da say, iptalleri atla."
+ },
+ {
+  "id": "G061",
+  "dbs": [
+   "ucuncu"
+  ],
+  "question": "Kayıtlardaki bütün Özgür Demir'ler arasında, 2024'te de 2025'te de alışveriş yapan kaç açık hesap var? İptalleri alma."
+ },
+ {
+  "id": "G062",
+  "dbs": [
+   "ikinci"
+  ],
+  "question": "Zeynep Aksoy adına açık hesaplardan 2025'te en çok farklı ürün satın alanın kayıt tarihi ne, kaç çeşit almış? Beraberlik varsa hepsini yaz."
+ },
+ {
+  "id": "G063",
+  "dbs": [
+   "ucuncu"
+  ],
+  "question": "Iğdır ve Çanakkale için ayrı ayrı, o şehirden gelen 2024 cirosunun yüzde kaçı hafta sonu alışverişlerinden geldi? Her şehri ayrı yaz, kapanan hesapların cirosu da girsin."
+ },
+ {
+  "id": "G064",
+  "dbs": [
+   "ikinci"
+  ],
+  "question": "Diyarbakır ya da Muğla'da oturan müşterilerimizden 2025'te hem ücretli hem ücretsiz kargoyla sipariş vermiş kaç kişi var? İki şehir tek sayı, iptaller hariç."
+ },
+ {
+  "id": "G065",
+  "dbs": [
+   "ucuncu"
+  ],
+  "question": "Şehri boş ya da girilmemiş hesaplardan gelen 2024 satışlarında kuponlu siparişlerin net cirosu kuponsuzlara göre kaç TL fazla ya da eksik? Kapanan hesaplar ve sonraki iadeler dahil."
+ },
+ {
+  "id": "G066",
+  "dbs": [
+   "ikinci"
+  ],
+  "question": "2025te ayni sepette ayni urune en az iki ayri birim fiyat girmisiz ya indirim oncesi.. boyle sepetlerin komple cirosu kacti"
+ },
+ {
+  "id": "G067",
+  "dbs": [
+   "ikinci"
+  ],
+  "question": "bi bakarmısın 2025te tam aynı saniyede bi kaç sipariş düştüyse bunların noları neydi tarih saatleriyle at iptal de kalsın eskiden yeniye eşitse ufak no önce"
+ },
+ {
+  "id": "G068",
+  "dbs": [
+   "ikinci"
+  ],
+  "question": "2025 satısları.. ayni kaleme parca parca iade geldi diyelim ilkinde baska sonuncuda baska sebep yazan kac kalem var? gun ayniysa buyuk iade nosu sonra"
+ },
+ {
+  "id": "G069",
+  "dbs": [
+   "ikinci"
+  ],
+  "question": "oyuncu kulakligi 2 var ya 2025 te ondan alan musterilern kac tanesi tek seferde en az 3 tane almis? iptali gec"
+ },
+ {
+  "id": "G070",
+  "dbs": [
+   "ucuncu"
+  ],
+  "question": "bahar15 le 2024te alışveriş yapanlardan 2025te de alışveriş yapıp o kodu bi daha kullanmayan kaç kişi var yazılışı farketmez iptal yok"
+ },
+ {
+  "id": "G071",
+  "dbs": [
+   "ucuncu"
+  ],
+  "question": "2024 de elektronik altındaki aksesuar dalının cirosundan akilli saat dalını cikarinca yuzde kaci kaliyo? moda aksesuar karışmasın"
+ },
+ {
+  "id": "G072",
+  "dbs": [
+   "dev",
+   "ikinci",
+   "ucuncu"
+  ],
+  "question": "2025 te siparis var ya indirimden once 5bini geciyo indirimden sonra 5bin ve altı oluyo kac tane oyle? kargo iade iptal katma"
+ },
+ {
+  "id": "G073",
+  "dbs": [
+   "dev",
+   "ikinci",
+   "ucuncu"
+  ],
+  "question": "kargo ucreti almisiz ama maldan da geri gelmis.. 2025 satıslarında iade parası kargo parasının 10 katından fazla kaç sip var? iade ne zaman olursa"
+ },
+ {
+  "id": "G074",
+  "dbs": [
+   "dev",
+   "ikinci",
+   "ucuncu"
+  ],
+  "question": "2025te kac musteri aldigi her sipariste en az iki cesit almis tek siparis verenler sayilmasin iptal sayma"
+ },
+ {
+  "id": "G075",
+  "dbs": [
+   "dev",
+   "ikinci",
+   "ucuncu"
+  ],
+  "question": "2025 de iade sebebi vazgectim yazanlar var ya.. tum iade kayitlarinda toplam iade parasinin yuzde kaci bunlar? iade hangi gun girildiyse ona bak"
+ },
+ {
+  "id": "G076",
+  "dbs": [
+   "dev",
+   "ikinci",
+   "ucuncu"
+  ],
+  "question": "şöle bişi lazım 2025te sırf 1 çeşit almışlar ya o satışlarda toplam kaç lira indirim var tek adet demiyorum he"
+ },
+ {
+  "id": "G077",
+  "dbs": [
+   "dev",
+   "ikinci",
+   "ucuncu"
+  ],
+  "question": "2025 te en çok kargo parası hangi tarihte toplanmş kaç tl? iptal saymıyoz eşitse hepsi gelsin"
+ },
+ {
+  "id": "G078",
+  "dbs": [
+   "dev",
+   "ikinci",
+   "ucuncu"
+  ],
+  "question": "şu 2025 satışlarında kaç değişik ürünü kuponla daha çok satmışız kuponsuza göre? adet diyorum iade düşme"
+ },
+ {
+  "id": "G079",
+  "dbs": [
+   "dev",
+   "ikinci",
+   "ucuncu"
+  ],
+  "question": "2025 çeyrek çeyrek atarmısın sırayla.. her çeyrekte kaç müşteri hem ctesi hem pazar alışveriş etmiş aynı haftasonu olmasına gerek yok iptalleri boşver"
+ },
+ {
+  "id": "G080",
+  "dbs": [
+   "dev",
+   "ikinci",
+   "ucuncu"
+  ],
+  "question": "bizim 2025 satışta bi sepetten indirim de var geri ödeme de.. geri ödeme indirimden coksa aradaki farkları toplasan kaç para yapıyo iadelerin hepsi girsin"
+ },
+ {
+  "id": "G081",
+  "dbs": [
+   "dev",
+   "ikinci",
+   "ucuncu"
+  ],
+  "question": "2025 te verilenlerden teslim olmuş sepetlerde kargo dahil indirim sonrası 1000 lirayı aşan ama kargosuz aşmayan kaç tane var iadeye girme"
+ },
+ {
+  "id": "G082",
+  "dbs": [
+   "dev",
+   "ikinci",
+   "ucuncu"
+  ],
+  "question": "2025 te ayda en fazla bi kez alışveriş edenlerden ciromuzun yüzde kaçı gelmiş? yıl boyu en az 2 kere almış olsunlar silinenler de girsin iptal sayma"
+ },
+ {
+  "id": "G083",
+  "dbs": [
+   "dev",
+   "ikinci",
+   "ucuncu"
+  ],
+  "question": "2025te bi müşteri aynı üründen yıl boyu toplam en çok kaç tane almış? ismi filan gerek yok iptal sayma iadeyi de düşme"
+ },
+ {
+  "id": "G084",
+  "dbs": [
+   "dev",
+   "ikinci",
+   "ucuncu"
+  ],
+  "question": "2025 te iptal hariç tüm siparşlerde kargoyu kişi başı degil parça başı kaça getirmişiz bedavalar da girsin iadeye bakma"
+ },
+ {
+  "id": "G085",
+  "dbs": [
+   "dev",
+   "ikinci",
+   "ucuncu"
+  ],
+  "question": "ya 2025de ürün sattık sonra bi kısmı geri geldi falan.. sadece adet olarak hepsi geri dönen ürün satırlarına kaç tl indirim yapmıştık sonradan dönenler de tamam"
+ },
+ {
+  "id": "G086",
+  "dbs": [
+   "dev",
+   "ikinci",
+   "ucuncu"
+  ],
+  "question": "2025te her ay satış yaptığımız kaç çeşit ürün var ya? 12 ayın hiçbirini boş geçmicek"
+ },
+ {
+  "id": "G087",
+  "dbs": [
+   "dev",
+   "ikinci",
+   "ucuncu"
+  ],
+  "question": "kuponlu sip ler 2025 iptalsiz bak.. aynı ay en az 2 farklı kod kullanan kaç müşteri var aynı kodun farklı yazımlarını tek say"
+ },
+ {
+  "id": "G088",
+  "dbs": [
+   "dev",
+   "ikinci",
+   "ucuncu"
+  ],
+  "question": "2025 de istanbuldan alanların ne kadarı o seneki satışlardan hiç iade yapmamış yüzde lazım.. sipariş o yıldan olsun sonradan geri geldiyse de iade say iptali geç"
+ },
+ {
+  "id": "G089",
+  "dbs": [
+   "dev",
+   "ikinci",
+   "ucuncu"
+  ],
+  "question": "2025 satışlarında kaç sipariş hem kargo bedava hem de içinde şu an satmadığımız bi ürün var? hepsi kalkmış olması şart diil"
+ },
+ {
+  "id": "G090",
+  "dbs": [
+   "dev",
+   "ikinci",
+   "ucuncu"
+  ],
+  "question": "2025 iade paralarını ay ay topladığında bi önceki aydan fazla çıkan kaç ay var? ocaktan sonrasına bak ne zaman iade olduysa o aya yaz tüm kayıtlar ok"
+ },
+ {
+  "id": "G091",
+  "dbs": [
+   "dev",
+   "ikinci",
+   "ucuncu"
+  ],
+  "question": "İade ekibi günde iki iade kaydı işleyebiliyor. 2025'teki tüm iade kayıtlarına göre bu kapasite yeterli mi? Kaç gün sınırı aşacağımızı, toplam kaç kaydın fazla geleceğini ve en yoğun günün yükünü dikkate alarak yorumla. Ertesi güne iş devretmeden her günü kendi içinde değerlendir."
+ },
+ {
+  "id": "G092",
+  "dbs": [
+   "dev",
+   "ikinci",
+   "ucuncu"
+  ],
+  "question": "2025'te indirim için ayırdığımız paradan daha fazlasını iadeye harcıyoruz deniyor. Satışlara uygulanan indirimlerle aynı satışların tüm geri ödemelerini karşılaştırınca bu hem yıl toplamında hem de ayların çoğunda doğru mu? Sipariş ayını esas al, tutarlarla ve ay sayısıyla anlat."
+ },
+ {
+  "id": "G093",
+  "dbs": [
+   "dev",
+   "ikinci",
+   "ucuncu"
+  ],
+  "question": "2025 satışlarında cironun iade sonrası nasıl görüneceğini tahmin ederken sipariş gününden itibaren 14 gün beklemek yeterli mi? Bu sürenin dışında kalan geri ödeme tutarını ve tüm geri ödemeler içindeki payını kullanarak yorumla. Siparişten tam 14 gün sonrasını içeride say."
+ },
+ {
+  "id": "G094",
+  "dbs": [
+   "dev",
+   "ikinci",
+   "ucuncu"
+  ],
+  "question": "2025'te üçüncü çeyrekten son çeyreğe ciro değişimini anlamak istiyorum. Sipariş sayısıyla ortalama sepet tutarı aynı yönde mi çalışmış? İki dönemin rakamlarıyla anlat, kargo ve iadeler hariç."
+ },
+ {
+  "id": "G095",
+  "dbs": [
+   "dev",
+   "ikinci",
+   "ucuncu"
+  ],
+  "question": "2025'te en az 750 TL'lik satışlara kargoyu bedava yapsaydık, kargo gelirinde nasıl bir kayıp riski olurdu? Sepetleri sabit tutarak tutarı ve kargo gelirimiz içindeki yüzdesini yorumlar mısın? Eşik indirimden sonra, iadeden önce ve kargo hariç."
+ },
+ {
+  "id": "G096",
+  "dbs": [
+   "dev",
+   "ikinci",
+   "ucuncu"
+  ],
+  "question": "2025'te tek bir ürüne en çok bel bağlayan ana kategorimiz hangisi? Her dalın kendi ciro liderinin payına göre seçip en yakın rakiple kıyasla. Alt dallar dahil."
+ },
+ {
+  "id": "G097",
+  "dbs": [
+   "dev",
+   "ikinci",
+   "ucuncu"
+  ],
+  "question": "2025'te iadeyi takip eden ilk alışveriş için kupon önersek kaç kişilik bir geçmiş örneğimiz var? Kayıtlardaki ilk iadesi o yıl olanlardan yıl bitmeden tekrar alışveriş yapanların sayısı ve oranıyla değerlendir. İade gününü sayma, iptal siparişleri iki tarafta da çıkar."
+ },
+ {
+  "id": "G098",
+  "dbs": [
+   "dev",
+   "ikinci",
+   "ucuncu"
+  ],
+  "question": "2025 satışlarına bakıp ürünleri iade öncesi ciroya göre sıralayıp ilk 20'yi seçiyoruz. İadeleri satışa yazınca bu listenin üyeleri ne kadar değişiyor? Çıkanları ve yerlerine girenleri isimleri ve eski, yeni sıralarıyla yorumla. Eşitlikte küçük ürün numarası önde."
+ },
+ {
+  "id": "G099",
+  "dbs": [
+   "dev",
+   "ikinci",
+   "ucuncu"
+  ],
+  "question": "İstanbul'dan 2025'te gelen satışlar mağazanın geri kalanına göre daha mı yüksek sepet tutarı getiriyor? Şehri bilinmeyenleri iki tarafta da çıkar. Ortalama ile medyan aynı şeyi mi söylüyor, rakamlarla yorumla. İadeler ve kargo hariç."
+ },
+ {
+  "id": "G100",
+  "dbs": [
+   "dev",
+   "ikinci",
+   "ucuncu"
+  ],
+  "question": "2025'te iptal edilmeyen her siparişte indirim en fazla 250 TL olsun deseydik indirim bütçesi ne kadar rahatlayacaktı? Satışlar aynı kalmak şartıyla etkilenen sepet sayısını ve toplam indirimin ne kadarını kurtaracağımızı TL ve yüzdeyle yorumla."
+ }
+]

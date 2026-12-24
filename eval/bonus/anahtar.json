@@ -1,0 +1,2110 @@
+{
+ "G001": {
+  "family": "bonus",
+  "scenario": "temiz",
+  "turns": [
+   {
+    "action": [
+     "query"
+    ],
+    "golds": [
+     "SELECT round(avg(CASE WHEN is_active=1 THEN list_price END)-avg(CASE WHEN is_active=0 THEN list_price END),2) FROM products",
+     "SELECT ROUND((AVG(CASE WHEN is_active=1 THEN CAST(ROUND(list_price*100) AS INTEGER) END)-AVG(CASE WHEN is_active=0 THEN CAST(ROUND(list_price*100) AS INTEGER) END))/100.0,2) AS fark_tl FROM products"
+    ],
+    "ordered": false,
+    "signed": true,
+    "must_say": [],
+    "must_not_say": [],
+    "hakem": false,
+    "rubric": null
+   }
+  ]
+ },
+ "G002": {
+  "family": "bonus",
+  "scenario": "temiz",
+  "turns": [
+   {
+    "action": [
+     "query"
+    ],
+    "golds": [
+     "WITH ord AS (SELECT orders.*,date(order_ts,'+3 hours') d,upper(nullif(trim(coupon_code),'')) code FROM orders), yr AS (SELECT * FROM ord WHERE d LIKE '2025-%'), sales AS (SELECT * FROM yr WHERE status<>'cancelled'), lines AS (SELECT sales.*,i.order_item_id,i.product_id,i.quantity q,i.unit_price price,i.discount_amount disc,round(i.quantity*i.unit_price-i.discount_amount,2) rev FROM sales JOIN order_items i USING(order_id)) SELECT sum(q) FROM lines WHERE disc>0",
+     "SELECT COALESCE(SUM(quantity),0) FROM orders JOIN order_items i USING(order_id) WHERE date(order_ts,'+3 hours') BETWEEN '2025-01-01' AND '2025-12-31' AND status<>'cancelled' AND discount_amount>0",
+     "SELECT COUNT(DISTINCT product_id) FROM orders JOIN order_items i USING(order_id) WHERE date(order_ts,'+3 hours') BETWEEN '2025-01-01' AND '2025-12-31' AND status<>'cancelled' AND discount_amount>0"
+    ],
+    "ordered": false,
+    "signed": false,
+    "must_say": [],
+    "must_not_say": [],
+    "hakem": false,
+    "rubric": null
+   }
+  ]
+ },
+ "G003": {
+  "family": "bonus",
+  "scenario": "temiz",
+  "turns": [
+   {
+    "action": [
+     "query"
+    ],
+    "golds": [
+     "WITH returns25 AS (SELECT * FROM returns WHERE return_date LIKE '2025-%') SELECT round(sum(refund_amount)*1.0/sum(quantity),2) FROM returns25",
+     "SELECT ROUND(SUM(CAST(ROUND(refund_amount*100) AS INTEGER))/(100.0*SUM(quantity)),2) AS tl_adet FROM returns WHERE return_date BETWEEN '2025-01-01' AND '2025-12-31'"
+    ],
+    "ordered": false,
+    "signed": false,
+    "must_say": [],
+    "must_not_say": [],
+    "hakem": false,
+    "rubric": null
+   }
+  ]
+ },
+ "G004": {
+  "family": "bonus",
+  "scenario": "temiz",
+  "turns": [
+   {
+    "action": [
+     "query"
+    ],
+    "golds": [
+     "WITH ord AS (SELECT orders.*,date(order_ts,'+3 hours') d,upper(nullif(trim(coupon_code),'')) code FROM orders), yr AS (SELECT * FROM ord WHERE d LIKE '2025-%'), sales AS (SELECT * FROM yr WHERE status<>'cancelled') SELECT count(*) FROM sales WHERE shipping_fee>0 AND code IS NULL",
+     "SELECT COUNT(*) FROM orders WHERE date(order_ts,'+3 hours') BETWEEN '2025-01-01' AND '2025-12-31' AND status<>'cancelled' AND shipping_fee>0 AND NULLIF(UPPER(TRIM(coupon_code)), '') IS NULL"
+    ],
+    "ordered": false,
+    "signed": false,
+    "must_say": [],
+    "must_not_say": [],
+    "hakem": false,
+    "rubric": null
+   }
+  ]
+ },
+ "G005": {
+  "family": "bonus",
+  "scenario": "temiz",
+  "turns": [
+   {
+    "action": [
+     "query"
+    ],
+    "golds": [
+     "WITH ord AS (SELECT orders.*,date(order_ts,'+3 hours') d,upper(nullif(trim(coupon_code),'')) code FROM orders), yr AS (SELECT * FROM ord WHERE d LIKE '2025-%'), sales AS (SELECT * FROM yr WHERE status<>'cancelled'), lines AS (SELECT sales.*,i.order_item_id,i.product_id,i.quantity q,i.unit_price price,i.discount_amount disc,round(i.quantity*i.unit_price-i.discount_amount,2) rev FROM sales JOIN order_items i USING(order_id)) SELECT round(sum(disc),2) FROM lines JOIN products USING(product_id) WHERE is_active=0",
+     "SELECT ROUND((COALESCE(SUM(CAST(ROUND(discount_amount*100) AS INTEGER)),0))/100.0,2) FROM orders JOIN order_items i USING(order_id) JOIN products p USING(product_id) WHERE date(order_ts,'+3 hours') BETWEEN '2025-01-01' AND '2025-12-31' AND status<>'cancelled' AND is_active=0"
+    ],
+    "ordered": false,
+    "signed": false,
+    "must_say": [],
+    "must_not_say": [],
+    "hakem": false,
+    "rubric": null
+   }
+  ]
+ },
+ "G006": {
+  "family": "bonus",
+  "scenario": "temiz",
+  "turns": [
+   {
+    "action": [
+     "query"
+    ],
+    "golds": [
+     "WITH ord AS (SELECT orders.*,date(order_ts,'+3 hours') d,upper(nullif(trim(coupon_code),'')) code FROM orders), yr AS (SELECT * FROM ord WHERE d LIKE '2025-%') SELECT count(distinct product_id) FROM yr JOIN order_items USING(order_id) WHERE status='cancelled'",
+     "SELECT COUNT(DISTINCT product_id) FROM orders JOIN order_items i USING(order_id) WHERE date(order_ts,'+3 hours') BETWEEN '2025-01-01' AND '2025-12-31' AND status='cancelled'"
+    ],
+    "ordered": false,
+    "signed": false,
+    "must_say": [],
+    "must_not_say": [],
+    "hakem": false,
+    "rubric": null
+   }
+  ]
+ },
+ "G007": {
+  "family": "bonus",
+  "scenario": "temiz",
+  "turns": [
+   {
+    "action": [
+     "query"
+    ],
+    "golds": [
+     "WITH ord AS (SELECT orders.*,date(order_ts,'+3 hours') d,upper(nullif(trim(coupon_code),'')) code FROM orders), yr AS (SELECT * FROM ord WHERE d LIKE '2025-%') SELECT count(*) FROM yr WHERE status='shipped' AND shipping_fee=0",
+     "SELECT COUNT(*) FROM orders WHERE date(order_ts,'+3 hours') BETWEEN '2025-01-01' AND '2025-12-31' AND status='shipped' AND shipping_fee=0"
+    ],
+    "ordered": false,
+    "signed": false,
+    "must_say": [],
+    "must_not_say": [],
+    "hakem": false,
+    "rubric": null
+   }
+  ]
+ },
+ "G008": {
+  "family": "bonus",
+  "scenario": "temiz",
+  "turns": [
+   {
+    "action": [
+     "query"
+    ],
+    "golds": [
+     "WITH returns25 AS (SELECT * FROM returns WHERE return_date LIKE '2025-%') SELECT count(*) FROM returns25 WHERE quantity>1",
+     "SELECT COUNT(*) FROM returns WHERE return_date BETWEEN '2025-01-01' AND '2025-12-31' AND quantity>1",
+     "SELECT COUNT(*) FROM returns r JOIN order_items i USING(order_item_id) JOIN orders USING(order_id) WHERE return_date BETWEEN '2025-01-01' AND '2025-12-31' AND r.quantity>1 AND status<>'cancelled'"
+    ],
+    "ordered": false,
+    "signed": false,
+    "must_say": [],
+    "must_not_say": [],
+    "hakem": false,
+    "rubric": null
+   }
+  ]
+ },
+ "G009": {
+  "family": "bonus",
+  "scenario": "temiz",
+  "turns": [
+   {
+    "action": [
+     "query"
+    ],
+    "golds": [
+     "WITH ord AS (SELECT orders.*,date(order_ts,'+3 hours') d,upper(nullif(trim(coupon_code),'')) code FROM orders), yr AS (SELECT * FROM ord WHERE d LIKE '2025-%'), sales AS (SELECT * FROM yr WHERE status<>'cancelled') SELECT shipping_fee,count(*) FROM sales GROUP BY shipping_fee ORDER BY shipping_fee",
+     "SELECT ROUND(shipping_fee,2) AS ucret, COUNT(*) FROM orders WHERE date(order_ts,'+3 hours') BETWEEN '2025-01-01' AND '2025-12-31' AND status<>'cancelled' GROUP BY shipping_fee ORDER BY shipping_fee"
+    ],
+    "ordered": true,
+    "signed": false,
+    "must_say": [],
+    "must_not_say": [],
+    "hakem": false,
+    "rubric": null
+   }
+  ]
+ },
+ "G010": {
+  "family": "bonus",
+  "scenario": "temiz",
+  "turns": [
+   {
+    "action": [
+     "query"
+    ],
+    "golds": [
+     "SELECT count(*) FROM products WHERE is_active=1 AND list_price>(SELECT avg(list_price) FROM products WHERE is_active=1)",
+     "SELECT COUNT(*) FROM products WHERE is_active=1 AND list_price>(SELECT AVG(list_price) FROM products WHERE is_active=1)"
+    ],
+    "ordered": false,
+    "signed": false,
+    "must_say": [],
+    "must_not_say": [],
+    "hakem": false,
+    "rubric": null
+   }
+  ]
+ },
+ "G011": {
+  "family": "bonus",
+  "scenario": "temiz",
+  "turns": [
+   {
+    "action": [
+     "query"
+    ],
+    "golds": [
+     "WITH ord AS (SELECT orders.*,date(order_ts,'+3 hours') d,upper(nullif(trim(coupon_code),'')) code FROM orders), yr AS (SELECT * FROM ord WHERE d LIKE '2025-%'), sales AS (SELECT * FROM yr WHERE status<>'cancelled') SELECT code,sum(n>1 AND is_deleted=0) FROM (SELECT code,customer_id,is_deleted,count(*) n FROM sales JOIN customers USING(customer_id) WHERE code IS NOT NULL GROUP BY code,customer_id) GROUP BY code",
+     "WITH uses AS (SELECT NULLIF(UPPER(TRIM(coupon_code)), '') AS kod,customer_id,is_deleted,COUNT(*) n FROM orders JOIN customers USING(customer_id) WHERE date(order_ts,'+3 hours') BETWEEN '2025-01-01' AND '2025-12-31' AND status<>'cancelled' AND NULLIF(UPPER(TRIM(coupon_code)), '') IS NOT NULL GROUP BY kod,customer_id,is_deleted)\nSELECT kod,SUM(CASE WHEN is_deleted=0 AND n>1 THEN 1 ELSE 0 END) AS musteri FROM uses GROUP BY kod ORDER BY kod"
+    ],
+    "ordered": false,
+    "signed": false,
+    "must_say": [],
+    "must_not_say": [],
+    "hakem": false,
+    "rubric": null
+   }
+  ]
+ },
+ "G012": {
+  "family": "bonus",
+  "scenario": "temiz",
+  "turns": [
+   {
+    "action": [
+     "query"
+    ],
+    "golds": [
+     "WITH ord AS (SELECT orders.*,date(order_ts,'+3 hours') d,upper(nullif(trim(coupon_code),'')) code FROM orders), yr AS (SELECT * FROM ord WHERE d LIKE '2025-%'), sales AS (SELECT * FROM yr WHERE status<>'cancelled'), lines AS (SELECT sales.*,i.order_item_id,i.product_id,i.quantity q,i.unit_price price,i.discount_amount disc,round(i.quantity*i.unit_price-i.discount_amount,2) rev FROM sales JOIN order_items i USING(order_id)), tot AS (SELECT order_id,sum(q) units,count(distinct product_id) kinds,round(sum(rev),2) amount,round(sum(disc),2) discount FROM lines GROUP BY order_id), cart AS (SELECT * FROM sales JOIN tot USING(order_id)) SELECT count(*) FROM cart WHERE shipping_fee>0 AND discount>shipping_fee",
+     "WITH baskets AS (SELECT order_id FROM orders JOIN order_items i USING(order_id) WHERE date(order_ts,'+3 hours') BETWEEN '2025-01-01' AND '2025-12-31' AND status<>'cancelled' AND shipping_fee>0 GROUP BY order_id,shipping_fee HAVING SUM(CAST(ROUND(discount_amount*100) AS INTEGER))>CAST(ROUND(shipping_fee*100) AS INTEGER))\nSELECT COUNT(*) FROM baskets"
+    ],
+    "ordered": false,
+    "signed": false,
+    "must_say": [],
+    "must_not_say": [],
+    "hakem": false,
+    "rubric": null
+   }
+  ]
+ },
+ "G013": {
+  "family": "bonus",
+  "scenario": "temiz",
+  "turns": [
+   {
+    "action": [
+     "query"
+    ],
+    "golds": [
+     "WITH ord AS (SELECT orders.*,date(order_ts,'+3 hours') d,upper(nullif(trim(coupon_code),'')) code FROM orders), yr AS (SELECT * FROM ord WHERE d LIKE '2025-%'), sales AS (SELECT * FROM yr WHERE status<>'cancelled'), lines AS (SELECT sales.*,i.order_item_id,i.product_id,i.quantity q,i.unit_price price,i.discount_amount disc,round(i.quantity*i.unit_price-i.discount_amount,2) rev FROM sales JOIN order_items i USING(order_id)), tot AS (SELECT order_id,sum(q) units,count(distinct product_id) kinds,round(sum(rev),2) amount,round(sum(disc),2) discount FROM lines GROUP BY order_id), cart AS (SELECT * FROM sales JOIN tot USING(order_id)) SELECT round(100.0*sum(CASE WHEN kinds>=3 THEN shipping_fee ELSE 0 END)/sum(shipping_fee),2) FROM cart",
+     "WITH baskets AS (SELECT order_id,CAST(ROUND(shipping_fee*100) AS INTEGER) cost,COUNT(DISTINCT product_id) n FROM orders JOIN order_items i USING(order_id) WHERE date(order_ts,'+3 hours') BETWEEN '2025-01-01' AND '2025-12-31' AND status<>'cancelled' GROUP BY order_id,shipping_fee)\nSELECT ROUND(100.0*(SUM(CASE WHEN n>=3 THEN cost ELSE 0 END))/NULLIF(SUM(cost),0),2) FROM baskets"
+    ],
+    "ordered": false,
+    "signed": false,
+    "must_say": [],
+    "must_not_say": [],
+    "hakem": false,
+    "rubric": null
+   }
+  ]
+ },
+ "G014": {
+  "family": "bonus",
+  "scenario": "temiz",
+  "turns": [
+   {
+    "action": [
+     "query"
+    ],
+    "golds": [
+     "WITH ord AS (SELECT orders.*,date(order_ts,'+3 hours') d,upper(nullif(trim(coupon_code),'')) code FROM orders), yr AS (SELECT * FROM ord WHERE d LIKE '2025-%'), sales AS (SELECT * FROM yr WHERE status<>'cancelled'), lines AS (SELECT sales.*,i.order_item_id,i.product_id,i.quantity q,i.unit_price price,i.discount_amount disc,round(i.quantity*i.unit_price-i.discount_amount,2) rev FROM sales JOIN order_items i USING(order_id)) SELECT count(*) FROM (SELECT product_id FROM lines GROUP BY product_id HAVING min(disc)=0 AND max(disc)>0)",
+     "WITH mixed AS (SELECT product_id FROM orders JOIN order_items i USING(order_id) WHERE date(order_ts,'+3 hours') BETWEEN '2025-01-01' AND '2025-12-31' AND status<>'cancelled' GROUP BY product_id HAVING MIN(discount_amount)=0 AND MAX(discount_amount)>0)\nSELECT COUNT(*) FROM mixed"
+    ],
+    "ordered": false,
+    "signed": false,
+    "must_say": [],
+    "must_not_say": [],
+    "hakem": false,
+    "rubric": null
+   }
+  ]
+ },
+ "G015": {
+  "family": "bonus",
+  "scenario": "temiz",
+  "turns": [
+   {
+    "action": [
+     "query"
+    ],
+    "golds": [
+     "WITH ord AS (SELECT orders.*,date(order_ts,'+3 hours') d,upper(nullif(trim(coupon_code),'')) code FROM orders), yr AS (SELECT * FROM ord WHERE d LIKE '2025-%'), sales AS (SELECT * FROM yr WHERE status<>'cancelled'), lines AS (SELECT sales.*,i.order_item_id,i.product_id,i.quantity q,i.unit_price price,i.discount_amount disc,round(i.quantity*i.unit_price-i.discount_amount,2) rev FROM sales JOIN order_items i USING(order_id)), rtn AS (SELECT order_item_id,sum(quantity) back,sum(refund_amount) paid FROM returns GROUP BY order_item_id), netlines AS (SELECT lines.*,coalesce(back,0) ret,coalesce(paid,0) refund,round(rev-coalesce(paid,0),2) net FROM lines LEFT JOIN rtn USING(order_item_id)) SELECT sum(ret) FROM netlines WHERE disc>0",
+     "SELECT COALESCE(SUM(r.quantity),0) FROM returns r JOIN order_items i USING(order_item_id) JOIN orders USING(order_id) WHERE date(order_ts,'+3 hours') BETWEEN '2025-01-01' AND '2025-12-31' AND status<>'cancelled' AND discount_amount>0"
+    ],
+    "ordered": false,
+    "signed": false,
+    "must_say": [],
+    "must_not_say": [],
+    "hakem": false,
+    "rubric": null
+   }
+  ]
+ },
+ "G016": {
+  "family": "bonus",
+  "scenario": "temiz",
+  "turns": [
+   {
+    "action": [
+     "query"
+    ],
+    "golds": [
+     "WITH ord AS (SELECT orders.*,date(order_ts,'+3 hours') d,upper(nullif(trim(coupon_code),'')) code FROM orders), yr AS (SELECT * FROM ord WHERE d LIKE '2025-%'), sales AS (SELECT * FROM yr WHERE status<>'cancelled'), lines AS (SELECT sales.*,i.order_item_id,i.product_id,i.quantity q,i.unit_price price,i.discount_amount disc,round(i.quantity*i.unit_price-i.discount_amount,2) rev FROM sales JOIN order_items i USING(order_id)), rtn AS (SELECT order_item_id,sum(quantity) back,sum(refund_amount) paid FROM returns GROUP BY order_item_id), netlines AS (SELECT lines.*,coalesce(back,0) ret,coalesce(paid,0) refund,round(rev-coalesce(paid,0),2) net FROM lines LEFT JOIN rtn USING(order_item_id)) SELECT round(100.0*sum(refund*(1-is_active))/sum(refund),2) FROM netlines JOIN products USING(product_id)",
+     "SELECT ROUND(100.0*(SUM(CASE WHEN is_active=0 THEN CAST(ROUND(refund_amount*100) AS INTEGER) ELSE 0 END))/NULLIF(SUM(CAST(ROUND(refund_amount*100) AS INTEGER)),0),2) FROM returns r JOIN order_items i USING(order_item_id) JOIN orders USING(order_id) JOIN products p USING(product_id) WHERE date(order_ts,'+3 hours') BETWEEN '2025-01-01' AND '2025-12-31' AND status<>'cancelled'"
+    ],
+    "ordered": false,
+    "signed": false,
+    "must_say": [],
+    "must_not_say": [],
+    "hakem": false,
+    "rubric": null
+   }
+  ]
+ },
+ "G017": {
+  "family": "bonus",
+  "scenario": "temiz",
+  "turns": [
+   {
+    "action": [
+     "query"
+    ],
+    "golds": [
+     "WITH ord AS (SELECT orders.*,date(order_ts,'+3 hours') d,upper(nullif(trim(coupon_code),'')) code FROM orders), yr AS (SELECT * FROM ord WHERE d LIKE '2025-%'), sales AS (SELECT * FROM yr WHERE status<>'cancelled'), lines AS (SELECT sales.*,i.order_item_id,i.product_id,i.quantity q,i.unit_price price,i.discount_amount disc,round(i.quantity*i.unit_price-i.discount_amount,2) rev FROM sales JOIN order_items i USING(order_id)), tot AS (SELECT order_id,sum(q) units,count(distinct product_id) kinds,round(sum(rev),2) amount,round(sum(disc),2) discount FROM lines GROUP BY order_id), cart AS (SELECT * FROM sales JOIN tot USING(order_id)) SELECT code,round(avg(kinds),2) FROM cart WHERE code IS NOT NULL GROUP BY code",
+     "WITH baskets AS (SELECT NULLIF(UPPER(TRIM(coupon_code)), '') kod,order_id,COUNT(DISTINCT product_id) n FROM orders JOIN order_items i USING(order_id) WHERE date(order_ts,'+3 hours') BETWEEN '2025-01-01' AND '2025-12-31' AND status<>'cancelled' AND NULLIF(UPPER(TRIM(coupon_code)), '') IS NOT NULL GROUP BY kod,order_id)\nSELECT kod,AVG(n) AS ortalama FROM baskets GROUP BY kod ORDER BY kod"
+    ],
+    "ordered": false,
+    "signed": false,
+    "must_say": [],
+    "must_not_say": [],
+    "hakem": false,
+    "rubric": null
+   }
+  ]
+ },
+ "G018": {
+  "family": "bonus",
+  "scenario": "temiz",
+  "turns": [
+   {
+    "action": [
+     "query"
+    ],
+    "golds": [
+     "WITH ord AS (SELECT orders.*,date(order_ts,'+3 hours') d,upper(nullif(trim(coupon_code),'')) code FROM orders), yr AS (SELECT * FROM ord WHERE d LIKE '2025-%'), sales AS (SELECT * FROM yr WHERE status<>'cancelled'), lines AS (SELECT sales.*,i.order_item_id,i.product_id,i.quantity q,i.unit_price price,i.discount_amount disc,round(i.quantity*i.unit_price-i.discount_amount,2) rev FROM sales JOIN order_items i USING(order_id)) SELECT count(*) FROM (SELECT product_id FROM lines GROUP BY product_id HAVING min(d)<'2025-07-01' AND max(d)>='2025-07-01')",
+     "WITH both_halves AS (SELECT product_id FROM orders JOIN order_items i USING(order_id) WHERE date(order_ts,'+3 hours') BETWEEN '2025-01-01' AND '2025-12-31' AND status<>'cancelled' GROUP BY product_id HAVING COUNT(DISTINCT (date(order_ts,'+3 hours')<'2025-07-01'))=2)\nSELECT COUNT(*) FROM both_halves"
+    ],
+    "ordered": false,
+    "signed": false,
+    "must_say": [],
+    "must_not_say": [],
+    "hakem": false,
+    "rubric": null
+   }
+  ]
+ },
+ "G019": {
+  "family": "bonus",
+  "scenario": "temiz",
+  "turns": [
+   {
+    "action": [
+     "query"
+    ],
+    "golds": [
+     "WITH ord AS (SELECT orders.*,date(order_ts,'+3 hours') d,upper(nullif(trim(coupon_code),'')) code FROM orders), yr AS (SELECT * FROM ord WHERE d LIKE '2025-%'), sales AS (SELECT * FROM yr WHERE status<>'cancelled'), lines AS (SELECT sales.*,i.order_item_id,i.product_id,i.quantity q,i.unit_price price,i.discount_amount disc,round(i.quantity*i.unit_price-i.discount_amount,2) rev FROM sales JOIN order_items i USING(order_id)), tot AS (SELECT order_id,sum(q) units,count(distinct product_id) kinds,round(sum(rev),2) amount,round(sum(disc),2) discount FROM lines GROUP BY order_id), cart AS (SELECT * FROM sales JOIN tot USING(order_id)), x AS (SELECT amount,row_number() OVER(ORDER BY amount) k,count(*) OVER() n FROM cart WHERE code IS NOT NULL) SELECT round(avg(amount),2) FROM x WHERE k IN ((n+1)/2,(n+2)/2)",
+     "WITH baskets AS (SELECT order_id,SUM(i.quantity*CAST(ROUND(i.unit_price*100) AS INTEGER)-CAST(ROUND(i.discount_amount*100) AS INTEGER)) amount FROM orders JOIN order_items i USING(order_id) WHERE date(order_ts,'+3 hours') BETWEEN '2025-01-01' AND '2025-12-31' AND status<>'cancelled' AND NULLIF(UPPER(TRIM(coupon_code)), '') IS NOT NULL GROUP BY order_id),\nordered AS (SELECT amount,ROW_NUMBER() OVER(ORDER BY amount) pos,COUNT(*) OVER() n FROM baskets)\nSELECT ROUND(AVG(amount)/100.0,2) FROM ordered WHERE pos IN ((n+1)/2,(n+2)/2)"
+    ],
+    "ordered": false,
+    "signed": false,
+    "must_say": [],
+    "must_not_say": [],
+    "hakem": false,
+    "rubric": null
+   }
+  ]
+ },
+ "G020": {
+  "family": "bonus",
+  "scenario": "temiz",
+  "turns": [
+   {
+    "action": [
+     "query"
+    ],
+    "golds": [
+     "WITH ord AS (SELECT orders.*,date(order_ts,'+3 hours') d,upper(nullif(trim(coupon_code),'')) code FROM orders), yr AS (SELECT * FROM ord WHERE d LIKE '2025-%'), sales AS (SELECT * FROM yr WHERE status<>'cancelled'), lines AS (SELECT sales.*,i.order_item_id,i.product_id,i.quantity q,i.unit_price price,i.discount_amount disc,round(i.quantity*i.unit_price-i.discount_amount,2) rev FROM sales JOIN order_items i USING(order_id)) SELECT name,round(max(price)-min(price),2) span FROM lines JOIN products USING(product_id) GROUP BY product_id ORDER BY span DESC LIMIT 3",
+     "SELECT p.name,ROUND((MAX(CAST(ROUND(unit_price*100) AS INTEGER))-MIN(CAST(ROUND(unit_price*100) AS INTEGER)))/100.0,2) AS fark FROM orders JOIN order_items i USING(order_id) JOIN products p USING(product_id) WHERE date(order_ts,'+3 hours') BETWEEN '2025-01-01' AND '2025-12-31' AND status<>'cancelled' GROUP BY product_id,p.name ORDER BY fark DESC,p.name LIMIT 3"
+    ],
+    "ordered": true,
+    "signed": false,
+    "must_say": [],
+    "must_not_say": [],
+    "hakem": false,
+    "rubric": null
+   }
+  ]
+ },
+ "G021": {
+  "family": "bonus",
+  "scenario": "temiz",
+  "turns": [
+   {
+    "action": [
+     "query"
+    ],
+    "golds": [
+     "WITH ord AS (SELECT orders.*,date(order_ts,'+3 hours') d,upper(nullif(trim(coupon_code),'')) code FROM orders), yr AS (SELECT * FROM ord WHERE d LIKE '2025-%'), sales AS (SELECT * FROM yr WHERE status<>'cancelled'), lines AS (SELECT sales.*,i.order_item_id,i.product_id,i.quantity q,i.unit_price price,i.discount_amount disc,round(i.quantity*i.unit_price-i.discount_amount,2) rev FROM sales JOIN order_items i USING(order_id)), tot AS (SELECT order_id,sum(q) units,count(distinct product_id) kinds,round(sum(rev),2) amount,round(sum(disc),2) discount FROM lines GROUP BY order_id), cart AS (SELECT * FROM sales JOIN tot USING(order_id)) SELECT count(*) FROM (SELECT d FROM cart GROUP BY d HAVING 2*max(amount)>round(sum(amount),2))",
+     "WITH baskets AS (SELECT date(order_ts,'+3 hours') day,order_id,SUM(i.quantity*CAST(ROUND(i.unit_price*100) AS INTEGER)-CAST(ROUND(i.discount_amount*100) AS INTEGER)) amount FROM orders JOIN order_items i USING(order_id) WHERE date(order_ts,'+3 hours') BETWEEN '2025-01-01' AND '2025-12-31' AND status<>'cancelled' GROUP BY day,order_id),\ndays AS (SELECT day FROM baskets GROUP BY day HAVING 2*MAX(amount)>SUM(amount))\nSELECT COUNT(*) FROM days"
+    ],
+    "ordered": false,
+    "signed": false,
+    "must_say": [],
+    "must_not_say": [],
+    "hakem": false,
+    "rubric": null
+   }
+  ]
+ },
+ "G022": {
+  "family": "bonus",
+  "scenario": "temiz",
+  "turns": [
+   {
+    "action": [
+     "query"
+    ],
+    "golds": [
+     "WITH ord AS (SELECT orders.*,date(order_ts,'+3 hours') d,upper(nullif(trim(coupon_code),'')) code FROM orders), yr AS (SELECT * FROM ord WHERE d LIKE '2025-%'), sales AS (SELECT * FROM yr WHERE status<>'cancelled'), lines AS (SELECT sales.*,i.order_item_id,i.product_id,i.quantity q,i.unit_price price,i.discount_amount disc,round(i.quantity*i.unit_price-i.discount_amount,2) rev FROM sales JOIN order_items i USING(order_id)), rtn AS (SELECT order_item_id,sum(quantity) back,sum(refund_amount) paid FROM returns GROUP BY order_item_id), netlines AS (SELECT lines.*,coalesce(back,0) ret,coalesce(paid,0) refund,round(rev-coalesce(paid,0),2) net FROM lines LEFT JOIN rtn USING(order_item_id)) SELECT round(sum(v),2) FROM (SELECT order_id,sum(net) v FROM netlines GROUP BY order_id HAVING count(distinct CASE WHEN ret>0 THEN product_id END)>=2)",
+     "WITH refunds AS (SELECT order_item_id, SUM(CAST(ROUND(refund_amount*100) AS INTEGER)) paid FROM returns GROUP BY order_item_id),\nbaskets AS (SELECT order_id,SUM(i.quantity*CAST(ROUND(i.unit_price*100) AS INTEGER)-CAST(ROUND(i.discount_amount*100) AS INTEGER)-COALESCE(paid,0)) amount FROM orders JOIN order_items i USING(order_id) LEFT JOIN refunds USING(order_item_id) WHERE date(order_ts,'+3 hours') BETWEEN '2025-01-01' AND '2025-12-31' AND status<>'cancelled' GROUP BY order_id HAVING COUNT(DISTINCT CASE WHEN paid IS NOT NULL THEN product_id END)>=2)\nSELECT ROUND((COALESCE(SUM(amount),0))/100.0,2) FROM baskets"
+    ],
+    "ordered": false,
+    "signed": false,
+    "must_say": [],
+    "must_not_say": [],
+    "hakem": false,
+    "rubric": null
+   }
+  ]
+ },
+ "G023": {
+  "family": "bonus",
+  "scenario": "temiz",
+  "turns": [
+   {
+    "action": [
+     "query"
+    ],
+    "golds": [
+     "WITH ord AS (SELECT orders.*,date(order_ts,'+3 hours') d,upper(nullif(trim(coupon_code),'')) code FROM orders), yr AS (SELECT * FROM ord WHERE d LIKE '2025-%'), sales AS (SELECT * FROM yr WHERE status<>'cancelled'), buyers AS (SELECT * FROM customers WHERE is_deleted=0) SELECT round(100.0*avg(mx=0),2) FROM (SELECT customer_id,max(shipping_fee) mx FROM sales JOIN buyers USING(customer_id) GROUP BY customer_id)",
+     "WITH buyers AS (SELECT customer_id,MAX(shipping_fee) cost FROM orders JOIN customers USING(customer_id) WHERE date(order_ts,'+3 hours') BETWEEN '2025-01-01' AND '2025-12-31' AND status<>'cancelled' AND is_deleted=0 GROUP BY customer_id)\nSELECT ROUND(100.0*(SUM(cost=0))/NULLIF(COUNT(*),0),2) FROM buyers"
+    ],
+    "ordered": false,
+    "signed": false,
+    "must_say": [],
+    "must_not_say": [],
+    "hakem": false,
+    "rubric": null
+   }
+  ]
+ },
+ "G024": {
+  "family": "bonus",
+  "scenario": "temiz",
+  "turns": [
+   {
+    "action": [
+     "query"
+    ],
+    "golds": [
+     "WITH returns25 AS (SELECT * FROM returns WHERE return_date LIKE '2025-%') SELECT round(avg(n),2) FROM (SELECT return_date,count(distinct order_id) n FROM returns25 JOIN order_items USING(order_item_id) GROUP BY return_date)",
+     "WITH days AS (SELECT return_date,COUNT(DISTINCT order_id) n FROM returns r JOIN order_items i USING(order_item_id) WHERE return_date BETWEEN '2025-01-01' AND '2025-12-31' GROUP BY return_date)\nSELECT AVG(n) FROM days"
+    ],
+    "ordered": false,
+    "signed": false,
+    "must_say": [],
+    "must_not_say": [],
+    "hakem": false,
+    "rubric": null
+   }
+  ]
+ },
+ "G025": {
+  "family": "bonus",
+  "scenario": "temiz",
+  "turns": [
+   {
+    "action": [
+     "query"
+    ],
+    "golds": [
+     "WITH ord AS (SELECT orders.*,date(order_ts,'+3 hours') d,upper(nullif(trim(coupon_code),'')) code FROM orders), yr AS (SELECT * FROM ord WHERE d LIKE '2025-%'), sales AS (SELECT * FROM yr WHERE status<>'cancelled'), lines AS (SELECT sales.*,i.order_item_id,i.product_id,i.quantity q,i.unit_price price,i.discount_amount disc,round(i.quantity*i.unit_price-i.discount_amount,2) rev FROM sales JOIN order_items i USING(order_id)) SELECT round(100.0*sum(disc*(q>=2))/sum(disc),2) FROM lines",
+     "SELECT ROUND(100.0*(SUM(CASE WHEN quantity>=2 THEN CAST(ROUND(discount_amount*100) AS INTEGER) ELSE 0 END))/NULLIF(SUM(CAST(ROUND(discount_amount*100) AS INTEGER)),0),2) FROM orders JOIN order_items i USING(order_id) WHERE date(order_ts,'+3 hours') BETWEEN '2025-01-01' AND '2025-12-31' AND status<>'cancelled'"
+    ],
+    "ordered": false,
+    "signed": false,
+    "must_say": [],
+    "must_not_say": [],
+    "hakem": false,
+    "rubric": null
+   }
+  ]
+ },
+ "G026": {
+  "family": "bonus",
+  "scenario": "temiz",
+  "turns": [
+   {
+    "action": [
+     "query"
+    ],
+    "golds": [
+     "WITH RECURSIVE ord AS (SELECT orders.*,date(order_ts,'+3 hours') d,upper(nullif(trim(coupon_code),'')) code FROM orders), yr AS (SELECT * FROM ord WHERE d LIKE '2025-%'), sales AS (SELECT * FROM yr WHERE status<>'cancelled'), lines AS (SELECT sales.*,i.order_item_id,i.product_id,i.quantity q,i.unit_price price,i.discount_amount disc,round(i.quantity*i.unit_price-i.discount_amount,2) rev FROM sales JOIN order_items i USING(order_id)), tree AS (SELECT category_id,name root FROM categories WHERE parent_id IS NULL UNION ALL SELECT c.category_id,t.root FROM categories c JOIN tree t ON c.parent_id=t.category_id), prod AS (SELECT * FROM products JOIN tree USING(category_id)), x AS (SELECT root,name,round(sum(disc),2) v FROM lines JOIN prod USING(product_id) GROUP BY root,product_id), y AS (SELECT *,max(v) OVER(PARTITION BY root) best,sum(v) OVER(PARTITION BY root) total FROM x) SELECT root,name,round(100*v/total,2) FROM y WHERE v=best AND total>0",
+     "WITH RECURSIVE branch(category_id,root_id,root_name) AS (\n SELECT category_id,category_id,name FROM categories WHERE parent_id IS NULL\n UNION ALL\n SELECT c.category_id,b.root_id,b.root_name FROM categories c JOIN branch b ON c.parent_id=b.category_id\n),\ndiscounts AS (SELECT root_id,root_name,product_id,p.name,SUM(CAST(ROUND(discount_amount*100) AS INTEGER)) amount FROM orders JOIN order_items i USING(order_id) JOIN products p USING(product_id) JOIN branch USING(category_id) WHERE date(order_ts,'+3 hours') BETWEEN '2025-01-01' AND '2025-12-31' AND status<>'cancelled' GROUP BY root_id,root_name,product_id,p.name),\nranked AS (SELECT *,SUM(amount) OVER(PARTITION BY root_id) total_discount,MAX(amount) OVER(PARTITION BY root_id) best FROM discounts)\nSELECT root_name,name,ROUND(100.0*(amount)/NULLIF(total_discount,0),2) AS pay FROM ranked WHERE amount=best AND total_discount>0 ORDER BY root_name,name"
+    ],
+    "ordered": false,
+    "signed": false,
+    "must_say": [],
+    "must_not_say": [],
+    "hakem": false,
+    "rubric": null
+   }
+  ]
+ },
+ "G027": {
+  "family": "bonus",
+  "scenario": "temiz",
+  "turns": [
+   {
+    "action": [
+     "query"
+    ],
+    "golds": [
+     "WITH returns25 AS (SELECT * FROM returns WHERE return_date LIKE '2025-%'), x AS (SELECT reason,name,count(distinct order_id) n FROM returns25 JOIN order_items USING(order_item_id) JOIN products USING(product_id) GROUP BY reason,product_id) SELECT reason,name,n FROM (SELECT *,rank() OVER(PARTITION BY reason ORDER BY n DESC) k FROM x) WHERE k=1",
+     "WITH counts AS (SELECT reason,product_id,p.name,COUNT(DISTINCT order_id) n FROM returns r JOIN order_items i USING(order_item_id) JOIN products p USING(product_id) WHERE return_date BETWEEN '2025-01-01' AND '2025-12-31' GROUP BY reason,product_id,p.name),\nranked AS (SELECT *,RANK() OVER(PARTITION BY reason ORDER BY n DESC) pos FROM counts)\nSELECT reason,name,n FROM ranked WHERE pos=1 ORDER BY reason,name"
+    ],
+    "ordered": false,
+    "signed": false,
+    "must_say": [],
+    "must_not_say": [],
+    "hakem": false,
+    "rubric": null
+   }
+  ]
+ },
+ "G028": {
+  "family": "bonus",
+  "scenario": "temiz",
+  "turns": [
+   {
+    "action": [
+     "query"
+    ],
+    "golds": [
+     "WITH RECURSIVE ord AS (SELECT orders.*,date(order_ts,'+3 hours') d,upper(nullif(trim(coupon_code),'')) code FROM orders), yr AS (SELECT * FROM ord WHERE d LIKE '2025-%'), sales AS (SELECT * FROM yr WHERE status<>'cancelled'), lines AS (SELECT sales.*,i.order_item_id,i.product_id,i.quantity q,i.unit_price price,i.discount_amount disc,round(i.quantity*i.unit_price-i.discount_amount,2) rev FROM sales JOIN order_items i USING(order_id)), tree AS (SELECT category_id,name root FROM categories WHERE parent_id IS NULL UNION ALL SELECT c.category_id,t.root FROM categories c JOIN tree t ON c.parent_id=t.category_id), prod AS (SELECT * FROM products JOIN tree USING(category_id)), x AS (SELECT root,name,sum(rev)*1.0/sum(q) v FROM lines JOIN prod USING(product_id) GROUP BY root,product_id HAVING count(distinct order_id)>=10) SELECT root,name,round(v,2) FROM (SELECT *,rank() OVER(PARTITION BY root ORDER BY v DESC) k FROM x) WHERE k=1",
+     "WITH RECURSIVE branch(category_id,root_id,root_name) AS (\n SELECT category_id,category_id,name FROM categories WHERE parent_id IS NULL\n UNION ALL\n SELECT c.category_id,b.root_id,b.root_name FROM categories c JOIN branch b ON c.parent_id=b.category_id\n),\nunits AS (SELECT root_id,root_name,product_id,p.name,1.0*SUM(i.quantity*CAST(ROUND(i.unit_price*100) AS INTEGER)-CAST(ROUND(i.discount_amount*100) AS INTEGER))/SUM(i.quantity) value_per_unit FROM orders JOIN order_items i USING(order_id) JOIN products p USING(product_id) JOIN branch USING(category_id) WHERE date(order_ts,'+3 hours') BETWEEN '2025-01-01' AND '2025-12-31' AND status<>'cancelled' GROUP BY root_id,root_name,product_id,p.name HAVING COUNT(DISTINCT order_id)>=10),\nranked AS (SELECT *,RANK() OVER(PARTITION BY root_id ORDER BY value_per_unit DESC) pos FROM units)\nSELECT root_name,name,ROUND(value_per_unit/100.0,2) FROM ranked WHERE pos=1 ORDER BY root_name,name"
+    ],
+    "ordered": false,
+    "signed": false,
+    "must_say": [],
+    "must_not_say": [],
+    "hakem": false,
+    "rubric": null
+   }
+  ]
+ },
+ "G029": {
+  "family": "bonus",
+  "scenario": "temiz",
+  "turns": [
+   {
+    "action": [
+     "query"
+    ],
+    "golds": [
+     "WITH RECURSIVE ord AS (SELECT orders.*,date(order_ts,'+3 hours') d,upper(nullif(trim(coupon_code),'')) code FROM orders), yr AS (SELECT * FROM ord WHERE d LIKE '2025-%'), sales AS (SELECT * FROM yr WHERE status<>'cancelled'), lines AS (SELECT sales.*,i.order_item_id,i.product_id,i.quantity q,i.unit_price price,i.discount_amount disc,round(i.quantity*i.unit_price-i.discount_amount,2) rev FROM sales JOIN order_items i USING(order_id)), buyers AS (SELECT * FROM customers WHERE is_deleted=0), tree AS (SELECT category_id,name root FROM categories WHERE parent_id IS NULL UNION ALL SELECT c.category_id,t.root FROM categories c JOIN tree t ON c.parent_id=t.category_id), prod AS (SELECT * FROM products JOIN tree USING(category_id)) SELECT quarter,count(*) FROM (SELECT (cast(substr(d,6,2) AS integer)+2)/3 quarter,customer_id FROM lines JOIN buyers USING(customer_id) JOIN prod USING(product_id) GROUP BY quarter,customer_id HAVING count(distinct root)=1) GROUP BY quarter ORDER BY quarter",
+     "WITH RECURSIVE branch(category_id,root_id,root_name) AS (\n SELECT category_id,category_id,name FROM categories WHERE parent_id IS NULL\n UNION ALL\n SELECT c.category_id,b.root_id,b.root_name FROM categories c JOIN branch b ON c.parent_id=b.category_id\n),\nquarters(q) AS (VALUES(1),(2),(3),(4)),\nbuyers AS (SELECT (CAST(strftime('%m',order_ts,'+3 hours') AS INTEGER)+2)/3 q,customer_id FROM orders JOIN order_items i USING(order_id) JOIN products p USING(product_id) JOIN branch USING(category_id) JOIN customers USING(customer_id) WHERE date(order_ts,'+3 hours') BETWEEN '2025-01-01' AND '2025-12-31' AND status<>'cancelled' AND is_deleted=0 GROUP BY q,customer_id HAVING COUNT(DISTINCT root_id)=1)\nSELECT q,COUNT(customer_id) FROM quarters LEFT JOIN buyers USING(q) GROUP BY q ORDER BY q"
+    ],
+    "ordered": true,
+    "signed": false,
+    "must_say": [],
+    "must_not_say": [],
+    "hakem": false,
+    "rubric": null
+   }
+  ]
+ },
+ "G030": {
+  "family": "bonus",
+  "scenario": "temiz",
+  "turns": [
+   {
+    "action": [
+     "query"
+    ],
+    "golds": [
+     "WITH RECURSIVE ord AS (SELECT orders.*,date(order_ts,'+3 hours') d,upper(nullif(trim(coupon_code),'')) code FROM orders), yr AS (SELECT * FROM ord WHERE d LIKE '2025-%'), sales AS (SELECT * FROM yr WHERE status<>'cancelled'), lines AS (SELECT sales.*,i.order_item_id,i.product_id,i.quantity q,i.unit_price price,i.discount_amount disc,round(i.quantity*i.unit_price-i.discount_amount,2) rev FROM sales JOIN order_items i USING(order_id)), tree AS (SELECT category_id,name root FROM categories WHERE parent_id IS NULL UNION ALL SELECT c.category_id,t.root FROM categories c JOIN tree t ON c.parent_id=t.category_id), prod AS (SELECT * FROM products JOIN tree USING(category_id)) SELECT count(*) FROM (SELECT order_id FROM lines JOIN prod USING(product_id) GROUP BY order_id HAVING sum(root='Elektronik')>0 AND round(sum(CASE WHEN root='Elektronik' THEN rev ELSE -rev END),2)<0)",
+     "WITH RECURSIVE branch(category_id,root_id,root_name) AS (\n SELECT category_id,category_id,name FROM categories WHERE parent_id IS NULL\n UNION ALL\n SELECT c.category_id,b.root_id,b.root_name FROM categories c JOIN branch b ON c.parent_id=b.category_id\n),\nbaskets AS (SELECT order_id,SUM(CASE WHEN root_name='Elektronik' THEN i.quantity*CAST(ROUND(i.unit_price*100) AS INTEGER)-CAST(ROUND(i.discount_amount*100) AS INTEGER) ELSE 0 END) electronics,SUM(i.quantity*CAST(ROUND(i.unit_price*100) AS INTEGER)-CAST(ROUND(i.discount_amount*100) AS INTEGER)) total_sales FROM orders JOIN order_items i USING(order_id) JOIN products p USING(product_id) JOIN branch USING(category_id) WHERE date(order_ts,'+3 hours') BETWEEN '2025-01-01' AND '2025-12-31' AND status<>'cancelled' GROUP BY order_id HAVING MAX(root_name='Elektronik')=1)\nSELECT COUNT(*) FROM baskets WHERE electronics*2<total_sales"
+    ],
+    "ordered": false,
+    "signed": false,
+    "must_say": [],
+    "must_not_say": [],
+    "hakem": false,
+    "rubric": null
+   }
+  ]
+ },
+ "G031": {
+  "family": "bonus",
+  "scenario": "temiz",
+  "turns": [
+   {
+    "action": [
+     "query"
+    ],
+    "golds": [
+     "WITH RECURSIVE ord AS (SELECT orders.*,date(order_ts,'+3 hours') d,upper(nullif(trim(coupon_code),'')) code FROM orders), yr AS (SELECT * FROM ord WHERE d LIKE '2025-%'), sales AS (SELECT * FROM yr WHERE status<>'cancelled'), lines AS (SELECT sales.*,i.order_item_id,i.product_id,i.quantity q,i.unit_price price,i.discount_amount disc,round(i.quantity*i.unit_price-i.discount_amount,2) rev FROM sales JOIN order_items i USING(order_id)), tree AS (SELECT category_id,name root FROM categories WHERE parent_id IS NULL UNION ALL SELECT c.category_id,t.root FROM categories c JOIN tree t ON c.parent_id=t.category_id), prod AS (SELECT * FROM products JOIN tree USING(category_id)), buyers AS (SELECT * FROM customers WHERE is_deleted=0), x AS (SELECT DISTINCT root,customer_id FROM lines JOIN prod USING(product_id) JOIN buyers USING(customer_id)) SELECT root,round(100.0*avg(n>1),2) FROM (SELECT *,count(*) OVER(PARTITION BY customer_id) n FROM x) GROUP BY root",
+     "WITH RECURSIVE branch(category_id,root_id,root_name) AS (\n SELECT category_id,category_id,name FROM categories WHERE parent_id IS NULL\n UNION ALL\n SELECT c.category_id,b.root_id,b.root_name FROM categories c JOIN branch b ON c.parent_id=b.category_id\n),\nbuyers AS (SELECT DISTINCT root_id,root_name,CASE WHEN is_deleted=0 THEN customer_id END buyer FROM orders JOIN order_items i USING(order_id) JOIN products p USING(product_id) JOIN branch USING(category_id) JOIN customers USING(customer_id) WHERE date(order_ts,'+3 hours') BETWEEN '2025-01-01' AND '2025-12-31' AND status<>'cancelled'),\ncounts AS (SELECT *,COUNT(*) OVER(PARTITION BY buyer) n FROM buyers)\nSELECT root_name,ROUND(100.0*(COUNT(CASE WHEN n>1 THEN buyer END))/NULLIF(COUNT(buyer),0),2) FROM counts GROUP BY root_id,root_name ORDER BY root_name"
+    ],
+    "ordered": false,
+    "signed": false,
+    "must_say": [],
+    "must_not_say": [],
+    "hakem": false,
+    "rubric": null
+   }
+  ]
+ },
+ "G032": {
+  "family": "bonus",
+  "scenario": "temiz",
+  "turns": [
+   {
+    "action": [
+     "query"
+    ],
+    "golds": [
+     "WITH RECURSIVE ord AS (SELECT orders.*,date(order_ts,'+3 hours') d,upper(nullif(trim(coupon_code),'')) code FROM orders), yr AS (SELECT * FROM ord WHERE d LIKE '2025-%'), sales AS (SELECT * FROM yr WHERE status<>'cancelled'), lines AS (SELECT sales.*,i.order_item_id,i.product_id,i.quantity q,i.unit_price price,i.discount_amount disc,round(i.quantity*i.unit_price-i.discount_amount,2) rev FROM sales JOIN order_items i USING(order_id)), rtn AS (SELECT order_item_id,sum(quantity) back,sum(refund_amount) paid FROM returns GROUP BY order_item_id), netlines AS (SELECT lines.*,coalesce(back,0) ret,coalesce(paid,0) refund,round(rev-coalesce(paid,0),2) net FROM lines LEFT JOIN rtn USING(order_item_id)), tree AS (SELECT category_id,name root FROM categories WHERE parent_id IS NULL UNION ALL SELECT c.category_id,t.root FROM categories c JOIN tree t ON c.parent_id=t.category_id), prod AS (SELECT * FROM products JOIN tree USING(category_id)) SELECT count(*) FROM (SELECT order_id FROM netlines JOIN prod USING(product_id) GROUP BY order_id HAVING count(distinct root)>count(distinct CASE WHEN q>ret THEN root END))",
+     "WITH RECURSIVE branch(category_id,root_id,root_name) AS (\n SELECT category_id,category_id,name FROM categories WHERE parent_id IS NULL\n UNION ALL\n SELECT c.category_id,b.root_id,b.root_name FROM categories c JOIN branch b ON c.parent_id=b.category_id\n),\nback AS (SELECT order_item_id,SUM(quantity) qty FROM returns GROUP BY order_item_id),\nbaskets AS (SELECT order_id FROM orders JOIN order_items i USING(order_id) JOIN products p USING(product_id) JOIN branch USING(category_id) LEFT JOIN back USING(order_item_id) WHERE date(order_ts,'+3 hours') BETWEEN '2025-01-01' AND '2025-12-31' AND status<>'cancelled' GROUP BY order_id HAVING COUNT(DISTINCT root_id)>COUNT(DISTINCT CASE WHEN i.quantity>COALESCE(qty,0) THEN root_id END))\nSELECT COUNT(*) FROM baskets"
+    ],
+    "ordered": false,
+    "signed": false,
+    "must_say": [],
+    "must_not_say": [],
+    "hakem": false,
+    "rubric": null
+   }
+  ]
+ },
+ "G033": {
+  "family": "bonus",
+  "scenario": "temiz",
+  "turns": [
+   {
+    "action": [
+     "query"
+    ],
+    "golds": [
+     "WITH RECURSIVE ord AS (SELECT orders.*,date(order_ts,'+3 hours') d,upper(nullif(trim(coupon_code),'')) code FROM orders), yr AS (SELECT * FROM ord WHERE d LIKE '2025-%'), sales AS (SELECT * FROM yr WHERE status<>'cancelled'), lines AS (SELECT sales.*,i.order_item_id,i.product_id,i.quantity q,i.unit_price price,i.discount_amount disc,round(i.quantity*i.unit_price-i.discount_amount,2) rev FROM sales JOIN order_items i USING(order_id)), tree AS (SELECT category_id,name root FROM categories WHERE parent_id IS NULL UNION ALL SELECT c.category_id,t.root FROM categories c JOIN tree t ON c.parent_id=t.category_id), prod AS (SELECT * FROM products JOIN tree USING(category_id)) SELECT root,round(100.0*max(v)/sum(v),2) FROM (SELECT root,order_id,sum(rev) v FROM lines JOIN prod USING(product_id) GROUP BY root,order_id) GROUP BY root",
+     "WITH RECURSIVE branch(category_id,root_id,root_name) AS (\n SELECT category_id,category_id,name FROM categories WHERE parent_id IS NULL\n UNION ALL\n SELECT c.category_id,b.root_id,b.root_name FROM categories c JOIN branch b ON c.parent_id=b.category_id\n),\nbaskets AS (SELECT root_id,root_name,order_id,SUM(i.quantity*CAST(ROUND(i.unit_price*100) AS INTEGER)-CAST(ROUND(i.discount_amount*100) AS INTEGER)) amount FROM orders JOIN order_items i USING(order_id) JOIN products p USING(product_id) JOIN branch USING(category_id) WHERE date(order_ts,'+3 hours') BETWEEN '2025-01-01' AND '2025-12-31' AND status<>'cancelled' GROUP BY root_id,root_name,order_id)\nSELECT root_name,ROUND(100.0*(MAX(amount))/NULLIF(SUM(amount),0),2) FROM baskets GROUP BY root_id,root_name ORDER BY root_name"
+    ],
+    "ordered": false,
+    "signed": false,
+    "must_say": [],
+    "must_not_say": [],
+    "hakem": false,
+    "rubric": null
+   }
+  ]
+ },
+ "G034": {
+  "family": "bonus",
+  "scenario": "temiz",
+  "turns": [
+   {
+    "action": [
+     "query"
+    ],
+    "golds": [
+     "WITH RECURSIVE ord AS (SELECT orders.*,date(order_ts,'+3 hours') d,upper(nullif(trim(coupon_code),'')) code FROM orders), yr AS (SELECT * FROM ord WHERE d LIKE '2025-%'), sales AS (SELECT * FROM yr WHERE status<>'cancelled'), lines AS (SELECT sales.*,i.order_item_id,i.product_id,i.quantity q,i.unit_price price,i.discount_amount disc,round(i.quantity*i.unit_price-i.discount_amount,2) rev FROM sales JOIN order_items i USING(order_id)), buyers AS (SELECT * FROM customers WHERE is_deleted=0), tree AS (SELECT category_id,name root FROM categories WHERE parent_id IS NULL UNION ALL SELECT c.category_id,t.root FROM categories c JOIN tree t ON c.parent_id=t.category_id), prod AS (SELECT * FROM products JOIN tree USING(category_id)) SELECT root,count(*) FROM (SELECT root,customer_id FROM lines JOIN buyers USING(customer_id) JOIN prod USING(product_id) GROUP BY root,customer_id HAVING count(distinct product_id)>=2) GROUP BY root",
+     "WITH RECURSIVE branch(category_id,root_id,root_name) AS (\n SELECT category_id,category_id,name FROM categories WHERE parent_id IS NULL\n UNION ALL\n SELECT c.category_id,b.root_id,b.root_name FROM categories c JOIN branch b ON c.parent_id=b.category_id\n),\nbuyers AS (SELECT root_id,customer_id FROM orders JOIN order_items i USING(order_id) JOIN products p USING(product_id) JOIN branch USING(category_id) JOIN customers USING(customer_id) WHERE date(order_ts,'+3 hours') BETWEEN '2025-01-01' AND '2025-12-31' AND status<>'cancelled' AND is_deleted=0 GROUP BY root_id,customer_id HAVING COUNT(DISTINCT product_id)>=2)\nSELECT c.name,COUNT(b.customer_id) FROM categories c LEFT JOIN buyers b ON b.root_id=c.category_id WHERE c.parent_id IS NULL GROUP BY c.category_id,c.name ORDER BY c.name"
+    ],
+    "ordered": false,
+    "signed": false,
+    "must_say": [],
+    "must_not_say": [],
+    "hakem": false,
+    "rubric": null
+   }
+  ]
+ },
+ "G035": {
+  "family": "bonus",
+  "scenario": "temiz",
+  "turns": [
+   {
+    "action": [
+     "query"
+    ],
+    "golds": [
+     "WITH RECURSIVE ord AS (SELECT orders.*,date(order_ts,'+3 hours') d,upper(nullif(trim(coupon_code),'')) code FROM orders), yr AS (SELECT * FROM ord WHERE d LIKE '2025-%'), sales AS (SELECT * FROM yr WHERE status<>'cancelled'), lines AS (SELECT sales.*,i.order_item_id,i.product_id,i.quantity q,i.unit_price price,i.discount_amount disc,round(i.quantity*i.unit_price-i.discount_amount,2) rev FROM sales JOIN order_items i USING(order_id)), rtn AS (SELECT order_item_id,sum(quantity) back,sum(refund_amount) paid FROM returns GROUP BY order_item_id), netlines AS (SELECT lines.*,coalesce(back,0) ret,coalesce(paid,0) refund,round(rev-coalesce(paid,0),2) net FROM lines LEFT JOIN rtn USING(order_item_id)), tree AS (SELECT category_id,name root FROM categories WHERE parent_id IS NULL UNION ALL SELECT c.category_id,t.root FROM categories c JOIN tree t ON c.parent_id=t.category_id), prod AS (SELECT * FROM products JOIN tree USING(category_id)) SELECT root,round(sum(refund)*1.0/count(distinct order_id),2) FROM netlines JOIN prod USING(product_id) WHERE status='delivered' GROUP BY root",
+     "WITH RECURSIVE branch(category_id,root_id,root_name) AS (\n SELECT category_id,category_id,name FROM categories WHERE parent_id IS NULL\n UNION ALL\n SELECT c.category_id,b.root_id,b.root_name FROM categories c JOIN branch b ON c.parent_id=b.category_id\n),\nrefunds AS (SELECT order_item_id, SUM(CAST(ROUND(refund_amount*100) AS INTEGER)) paid FROM returns GROUP BY order_item_id)\nSELECT root_name,ROUND(SUM(COALESCE(paid,0))/(100.0*COUNT(DISTINCT order_id)),2) FROM orders JOIN order_items i USING(order_id) JOIN products p USING(product_id) JOIN branch USING(category_id) LEFT JOIN refunds USING(order_item_id) WHERE date(order_ts,'+3 hours') BETWEEN '2025-01-01' AND '2025-12-31' AND status='delivered' GROUP BY root_id,root_name ORDER BY root_name"
+    ],
+    "ordered": false,
+    "signed": false,
+    "must_say": [],
+    "must_not_say": [],
+    "hakem": false,
+    "rubric": null
+   }
+  ]
+ },
+ "G036": {
+  "family": "bonus",
+  "scenario": "temiz",
+  "turns": [
+   {
+    "action": [
+     "query"
+    ],
+    "golds": [
+     "WITH ord AS (SELECT orders.*,date(order_ts,'+3 hours') d,upper(nullif(trim(coupon_code),'')) code FROM orders), yr AS (SELECT * FROM ord WHERE d LIKE '2025-%'), sales AS (SELECT * FROM yr WHERE status<>'cancelled'), lines AS (SELECT sales.*,i.order_item_id,i.product_id,i.quantity q,i.unit_price price,i.discount_amount disc,round(i.quantity*i.unit_price-i.discount_amount,2) rev FROM sales JOIN order_items i USING(order_id)), rtn AS (SELECT order_item_id,sum(quantity) back,sum(refund_amount) paid FROM returns GROUP BY order_item_id), netlines AS (SELECT lines.*,coalesce(back,0) ret,coalesce(paid,0) refund,round(rev-coalesce(paid,0),2) net FROM lines LEFT JOIN rtn USING(order_item_id)), ntot AS (SELECT order_id,sum(q) units,sum(ret) returned,round(sum(rev),2) amount,round(sum(net),2) balance,round(sum(refund),2) refunds FROM netlines GROUP BY order_id), basket AS (SELECT * FROM sales JOIN ntot USING(order_id)), buyers AS (SELECT * FROM customers WHERE is_deleted=0), x AS (SELECT customer_id,balance,first_value(balance) OVER(PARTITION BY customer_id ORDER BY order_ts) first_v,row_number() OVER(PARTITION BY customer_id ORDER BY order_ts DESC) k,count(*) OVER(PARTITION BY customer_id) n FROM basket JOIN buyers USING(customer_id)) SELECT round(100.0*avg(balance>first_v),2) FROM x WHERE k=1 AND n>=2",
+     "WITH refunds AS (SELECT order_item_id, SUM(CAST(ROUND(refund_amount*100) AS INTEGER)) paid FROM returns GROUP BY order_item_id),\nbaskets AS (SELECT customer_id,order_id,order_ts,SUM(i.quantity*CAST(ROUND(i.unit_price*100) AS INTEGER)-CAST(ROUND(i.discount_amount*100) AS INTEGER)-COALESCE(paid,0)) amount FROM orders JOIN order_items i USING(order_id) JOIN customers USING(customer_id) LEFT JOIN refunds USING(order_item_id) WHERE date(order_ts,'+3 hours') BETWEEN '2025-01-01' AND '2025-12-31' AND status<>'cancelled' AND is_deleted=0 GROUP BY customer_id,order_id,order_ts),\nranked AS (SELECT *,ROW_NUMBER() OVER(PARTITION BY customer_id ORDER BY order_ts,order_id) first_pos,ROW_NUMBER() OVER(PARTITION BY customer_id ORDER BY order_ts DESC,order_id DESC) last_pos FROM baskets),\npairs AS (SELECT customer_id,MAX(CASE WHEN first_pos=1 THEN amount END) first_net,MAX(CASE WHEN last_pos=1 THEN amount END) last_net FROM ranked GROUP BY customer_id HAVING COUNT(*)>=2)\nSELECT ROUND(100.0*(SUM(last_net>first_net))/NULLIF(COUNT(*),0),2) FROM pairs"
+    ],
+    "ordered": false,
+    "signed": false,
+    "must_say": [],
+    "must_not_say": [],
+    "hakem": false,
+    "rubric": null
+   }
+  ]
+ },
+ "G037": {
+  "family": "bonus",
+  "scenario": "temiz",
+  "turns": [
+   {
+    "action": [
+     "query"
+    ],
+    "golds": [
+     "WITH ord AS (SELECT orders.*,date(order_ts,'+3 hours') d,upper(nullif(trim(coupon_code),'')) code FROM orders), yr AS (SELECT * FROM ord WHERE d LIKE '2025-%'), sales AS (SELECT * FROM yr WHERE status<>'cancelled'), lines AS (SELECT sales.*,i.order_item_id,i.product_id,i.quantity q,i.unit_price price,i.discount_amount disc,round(i.quantity*i.unit_price-i.discount_amount,2) rev FROM sales JOIN order_items i USING(order_id)), tot AS (SELECT order_id,sum(q) units,count(distinct product_id) kinds,round(sum(rev),2) amount,round(sum(disc),2) discount FROM lines GROUP BY order_id), cart AS (SELECT * FROM sales JOIN tot USING(order_id)), buyers AS (SELECT * FROM customers WHERE is_deleted=0), x AS (SELECT *,min(CASE WHEN code IS NOT NULL THEN order_ts END) OVER(PARTITION BY customer_id) first_use FROM cart JOIN buyers USING(customer_id)) SELECT round(sum(amount),2) FROM x WHERE code IS NULL AND order_ts>first_use",
+     "WITH first_use AS (SELECT customer_id,MIN(order_ts) first_ts FROM orders WHERE date(order_ts,'+3 hours') BETWEEN '2025-01-01' AND '2025-12-31' AND status<>'cancelled' AND NULLIF(UPPER(TRIM(coupon_code)), '') IS NOT NULL GROUP BY customer_id)\nSELECT ROUND((COALESCE(SUM(i.quantity*CAST(ROUND(i.unit_price*100) AS INTEGER)-CAST(ROUND(i.discount_amount*100) AS INTEGER)),0))/100.0,2) FROM orders JOIN order_items i USING(order_id) JOIN customers USING(customer_id) JOIN first_use USING(customer_id) WHERE date(order_ts,'+3 hours') BETWEEN '2025-01-01' AND '2025-12-31' AND status<>'cancelled' AND is_deleted=0 AND NULLIF(UPPER(TRIM(coupon_code)), '') IS NULL AND order_ts>first_ts",
+     "WITH first_use AS (SELECT customer_id,MIN(order_ts) first_ts FROM orders WHERE status<>'cancelled' AND NULLIF(UPPER(TRIM(coupon_code)), '') IS NOT NULL GROUP BY customer_id)\nSELECT ROUND((COALESCE(SUM(i.quantity*CAST(ROUND(i.unit_price*100) AS INTEGER)-CAST(ROUND(i.discount_amount*100) AS INTEGER)),0))/100.0,2) FROM orders JOIN order_items i USING(order_id) JOIN customers USING(customer_id) JOIN first_use USING(customer_id) WHERE date(order_ts,'+3 hours') BETWEEN '2025-01-01' AND '2025-12-31' AND status<>'cancelled' AND is_deleted=0 AND NULLIF(UPPER(TRIM(coupon_code)), '') IS NULL AND date(first_ts,'+3 hours')>='2025-01-01' AND order_ts>first_ts"
+    ],
+    "ordered": false,
+    "signed": false,
+    "must_say": [],
+    "must_not_say": [],
+    "hakem": false,
+    "rubric": null
+   }
+  ]
+ },
+ "G038": {
+  "family": "bonus",
+  "scenario": "temiz",
+  "turns": [
+   {
+    "action": [
+     "query"
+    ],
+    "golds": [
+     "WITH ord AS (SELECT orders.*,date(order_ts,'+3 hours') d,upper(nullif(trim(coupon_code),'')) code FROM orders), hist AS (SELECT * FROM ord WHERE status<>'cancelled'), seq AS (SELECT *,row_number() OVER(PARTITION BY customer_id ORDER BY order_ts,order_id) pos FROM hist) SELECT round(avg(n),2) FROM (SELECT d,sum(pos=1 AND is_deleted=0) n FROM seq JOIN customers USING(customer_id) WHERE d LIKE '2025-%' GROUP BY d)",
+     "WITH firsts AS (SELECT customer_id,MIN(date(order_ts,'+3 hours')) first_day FROM orders JOIN customers USING(customer_id) WHERE status<>'cancelled' AND is_deleted=0 GROUP BY customer_id),\ndays AS (SELECT DISTINCT date(order_ts,'+3 hours') day FROM orders WHERE date(order_ts,'+3 hours') BETWEEN '2025-01-01' AND '2025-12-31' AND status<>'cancelled'),\ncounts AS (SELECT day,COUNT(customer_id) n FROM days LEFT JOIN firsts ON first_day=day GROUP BY day)\nSELECT AVG(n) FROM counts",
+     "WITH firsts AS (SELECT customer_id,MIN(date(order_ts,'+3 hours')) first_day FROM orders JOIN customers USING(customer_id) WHERE status<>'cancelled' AND is_deleted=0 GROUP BY customer_id),\ndays AS (SELECT DISTINCT date(order_ts,'+3 hours') day FROM orders JOIN customers USING(customer_id) WHERE date(order_ts,'+3 hours') BETWEEN '2025-01-01' AND '2025-12-31' AND status<>'cancelled' AND is_deleted=0),\ncounts AS (SELECT day,COUNT(customer_id) n FROM days LEFT JOIN firsts ON first_day=day GROUP BY day)\nSELECT AVG(n) FROM counts"
+    ],
+    "ordered": false,
+    "signed": false,
+    "must_say": [],
+    "must_not_say": [],
+    "hakem": false,
+    "rubric": null
+   }
+  ]
+ },
+ "G039": {
+  "family": "bonus",
+  "scenario": "temiz",
+  "turns": [
+   {
+    "action": [
+     "query"
+    ],
+    "golds": [
+     "WITH ord AS (SELECT orders.*,date(order_ts,'+3 hours') d,upper(nullif(trim(coupon_code),'')) code FROM orders), yr AS (SELECT * FROM ord WHERE d LIKE '2025-%'), sales AS (SELECT * FROM yr WHERE status<>'cancelled'), lines AS (SELECT sales.*,i.order_item_id,i.product_id,i.quantity q,i.unit_price price,i.discount_amount disc,round(i.quantity*i.unit_price-i.discount_amount,2) rev FROM sales JOIN order_items i USING(order_id)) SELECT count(*) FROM (SELECT product_id,count(distinct CASE WHEN d<'2025-07-01' THEN order_id END) a,count(distinct CASE WHEN d>='2025-07-01' THEN order_id END) b FROM lines GROUP BY product_id HAVING a>=5 AND 2*b<=a)",
+     "WITH counts AS (SELECT product_id,COUNT(DISTINCT CASE WHEN date(order_ts,'+3 hours')<'2025-07-01' THEN order_id END) h1,COUNT(DISTINCT CASE WHEN NOT (date(order_ts,'+3 hours')<'2025-07-01') THEN order_id END) h2 FROM orders JOIN order_items i USING(order_id) WHERE date(order_ts,'+3 hours') BETWEEN '2025-01-01' AND '2025-12-31' AND status<>'cancelled' GROUP BY product_id)\nSELECT COUNT(*) FROM counts WHERE h1>=5 AND 2*h2<=h1"
+    ],
+    "ordered": false,
+    "signed": false,
+    "must_say": [],
+    "must_not_say": [],
+    "hakem": false,
+    "rubric": null
+   }
+  ]
+ },
+ "G040": {
+  "family": "bonus",
+  "scenario": "temiz",
+  "turns": [
+   {
+    "action": [
+     "query"
+    ],
+    "golds": [
+     "WITH ord AS (SELECT orders.*,date(order_ts,'+3 hours') d,upper(nullif(trim(coupon_code),'')) code FROM orders), yr AS (SELECT * FROM ord WHERE d LIKE '2025-%'), sales AS (SELECT * FROM yr WHERE status<>'cancelled'), lines AS (SELECT sales.*,i.order_item_id,i.product_id,i.quantity q,i.unit_price price,i.discount_amount disc,round(i.quantity*i.unit_price-i.discount_amount,2) rev FROM sales JOIN order_items i USING(order_id)), x AS (SELECT order_id,product_id,sum(round(100*rev)) v FROM lines GROUP BY order_id,product_id) SELECT count(*) FROM (SELECT order_id FROM x GROUP BY order_id HAVING count(*)>1 AND 4*max(v)>=3*sum(v))",
+     "WITH by_product AS (SELECT order_id,product_id,SUM(i.quantity*CAST(ROUND(i.unit_price*100) AS INTEGER)-CAST(ROUND(i.discount_amount*100) AS INTEGER)) amount FROM orders JOIN order_items i USING(order_id) WHERE date(order_ts,'+3 hours') BETWEEN '2025-01-01' AND '2025-12-31' AND status<>'cancelled' GROUP BY order_id,product_id),\nbaskets AS (SELECT order_id FROM by_product GROUP BY order_id HAVING COUNT(*)>1 AND 4*MAX(amount)>=3*SUM(amount))\nSELECT COUNT(*) FROM baskets"
+    ],
+    "ordered": false,
+    "signed": false,
+    "must_say": [],
+    "must_not_say": [],
+    "hakem": false,
+    "rubric": null
+   }
+  ]
+ },
+ "G041": {
+  "family": "bonus",
+  "scenario": "temiz",
+  "turns": [
+   {
+    "action": [
+     "query"
+    ],
+    "golds": [
+     "WITH ord AS (SELECT orders.*,date(order_ts,'+3 hours') d,upper(nullif(trim(coupon_code),'')) code FROM orders), yr AS (SELECT * FROM ord WHERE d LIKE '2025-%'), sales AS (SELECT * FROM yr WHERE status<>'cancelled'), lines AS (SELECT sales.*,i.order_item_id,i.product_id,i.quantity q,i.unit_price price,i.discount_amount disc,round(i.quantity*i.unit_price-i.discount_amount,2) rev FROM sales JOIN order_items i USING(order_id)), x AS (SELECT refund_amount,row_number() OVER(PARTITION BY order_item_id ORDER BY return_date,return_id) k FROM lines JOIN returns USING(order_item_id)) SELECT round(sum(refund_amount),2) FROM x WHERE k>1",
+     "WITH ranked AS (SELECT CAST(ROUND(refund_amount*100) AS INTEGER) amount,ROW_NUMBER() OVER(PARTITION BY order_item_id ORDER BY return_date,return_id) pos FROM returns r JOIN order_items i USING(order_item_id) JOIN orders USING(order_id) WHERE date(order_ts,'+3 hours') BETWEEN '2025-01-01' AND '2025-12-31' AND status<>'cancelled')\nSELECT ROUND((COALESCE(SUM(amount),0))/100.0,2) FROM ranked WHERE pos>1"
+    ],
+    "ordered": false,
+    "signed": false,
+    "must_say": [],
+    "must_not_say": [],
+    "hakem": false,
+    "rubric": null
+   }
+  ]
+ },
+ "G042": {
+  "family": "bonus",
+  "scenario": "temiz",
+  "turns": [
+   {
+    "action": [
+     "query"
+    ],
+    "golds": [
+     "WITH RECURSIVE ord AS (SELECT orders.*,date(order_ts,'+3 hours') d,upper(nullif(trim(coupon_code),'')) code FROM orders), yr AS (SELECT * FROM ord WHERE d LIKE '2025-%'), sales AS (SELECT * FROM yr WHERE status<>'cancelled'), lines AS (SELECT sales.*,i.order_item_id,i.product_id,i.quantity q,i.unit_price price,i.discount_amount disc,round(i.quantity*i.unit_price-i.discount_amount,2) rev FROM sales JOIN order_items i USING(order_id)), rtn AS (SELECT order_item_id,sum(quantity) back,sum(refund_amount) paid FROM returns GROUP BY order_item_id), netlines AS (SELECT lines.*,coalesce(back,0) ret,coalesce(paid,0) refund,round(rev-coalesce(paid,0),2) net FROM lines LEFT JOIN rtn USING(order_item_id)), branch AS (SELECT c.category_id,1 direct FROM categories c JOIN categories a ON a.category_id=c.parent_id WHERE c.name='Kamp' AND a.name='Spor & Outdoor' UNION ALL SELECT c.category_id,0 FROM categories c JOIN branch b ON b.category_id=c.parent_id) SELECT round(100.0*sum(net*direct)/sum(net),2) FROM branch JOIN products USING(category_id) JOIN netlines USING(product_id)",
+     "WITH RECURSIVE camp(category_id,direct) AS (\n SELECT c.category_id,1 FROM categories c JOIN categories top ON c.parent_id=top.category_id\n WHERE top.parent_id IS NULL AND top.name='Spor & Outdoor' AND c.name='Kamp'\n UNION ALL\n SELECT c.category_id,0 FROM categories c JOIN camp ON c.parent_id=camp.category_id\n),\nrefunds AS (SELECT order_item_id, SUM(CAST(ROUND(refund_amount*100) AS INTEGER)) paid FROM returns GROUP BY order_item_id),\ntotals AS (SELECT direct,SUM(i.quantity*CAST(ROUND(i.unit_price*100) AS INTEGER)-CAST(ROUND(i.discount_amount*100) AS INTEGER)-COALESCE(paid,0)) amount FROM orders JOIN order_items i USING(order_id) JOIN products p USING(product_id) LEFT JOIN refunds USING(order_item_id) JOIN camp USING(category_id) WHERE date(order_ts,'+3 hours') BETWEEN '2025-01-01' AND '2025-12-31' AND status<>'cancelled' GROUP BY direct)\nSELECT ROUND(100.0*(SUM(CASE WHEN direct=1 THEN amount ELSE 0 END))/NULLIF(SUM(amount),0),2) FROM totals"
+    ],
+    "ordered": false,
+    "signed": false,
+    "must_say": [],
+    "must_not_say": [],
+    "hakem": false,
+    "rubric": null
+   }
+  ]
+ },
+ "G043": {
+  "family": "bonus",
+  "scenario": "temiz",
+  "turns": [
+   {
+    "action": [
+     "query"
+    ],
+    "golds": [
+     "WITH RECURSIVE ord AS (SELECT orders.*,date(order_ts,'+3 hours') d,upper(nullif(trim(coupon_code),'')) code FROM orders), yr AS (SELECT * FROM ord WHERE d LIKE '2025-%'), sales AS (SELECT * FROM yr WHERE status<>'cancelled'), lines AS (SELECT sales.*,i.order_item_id,i.product_id,i.quantity q,i.unit_price price,i.discount_amount disc,round(i.quantity*i.unit_price-i.discount_amount,2) rev FROM sales JOIN order_items i USING(order_id)), buyers AS (SELECT * FROM customers WHERE is_deleted=0), branch AS (SELECT c.category_id,a.name parent FROM categories c JOIN categories a ON c.parent_id=a.category_id WHERE c.name='Aksesuar' UNION ALL SELECT c.category_id,b.parent FROM categories c JOIN branch b ON c.parent_id=b.category_id) SELECT count(*) FROM (SELECT customer_id FROM lines JOIN buyers USING(customer_id) JOIN products USING(product_id) JOIN branch USING(category_id) GROUP BY customer_id HAVING max(parent='Moda')=1 AND max(parent='Elektronik')=0)",
+     "WITH RECURSIVE accessories(category_id,department) AS (\n SELECT c.category_id,top.name FROM categories c JOIN categories top ON c.parent_id=top.category_id\n WHERE top.parent_id IS NULL AND top.name IN ('Moda','Elektronik') AND c.name='Aksesuar'\n UNION ALL\n SELECT c.category_id,a.department FROM categories c JOIN accessories a ON c.parent_id=a.category_id\n),\nbuyers AS (SELECT customer_id FROM orders JOIN order_items i USING(order_id) JOIN products p USING(product_id) JOIN customers USING(customer_id) JOIN accessories USING(category_id) WHERE date(order_ts,'+3 hours') BETWEEN '2025-01-01' AND '2025-12-31' AND status<>'cancelled' AND is_deleted=0 GROUP BY customer_id HAVING MAX(department='Moda')=1 AND MAX(department='Elektronik')=0)\nSELECT COUNT(*) FROM buyers"
+    ],
+    "ordered": false,
+    "signed": false,
+    "must_say": [],
+    "must_not_say": [],
+    "hakem": false,
+    "rubric": null
+   }
+  ]
+ },
+ "G044": {
+  "family": "bonus",
+  "scenario": "temiz",
+  "turns": [
+   {
+    "action": [
+     "query"
+    ],
+    "golds": [
+     "WITH ord AS (SELECT orders.*,date(order_ts,'+3 hours') d,upper(nullif(trim(coupon_code),'')) code FROM orders), yr AS (SELECT * FROM ord WHERE d LIKE '2025-%'), sales AS (SELECT * FROM yr WHERE status<>'cancelled'), lines AS (SELECT sales.*,i.order_item_id,i.product_id,i.quantity q,i.unit_price price,i.discount_amount disc,round(i.quantity*i.unit_price-i.discount_amount,2) rev FROM sales JOIN order_items i USING(order_id)), x AS (SELECT product_id,count(distinct order_id) n FROM lines GROUP BY product_id) SELECT c.name,round(avg(CASE WHEN p.product_id IS NOT NULL THEN coalesce(n,0) END),2) FROM categories c JOIN categories a ON c.parent_id=a.category_id LEFT JOIN products p ON p.category_id=c.category_id AND p.is_active=1 LEFT JOIN x ON p.product_id=x.product_id WHERE a.name='Kırtasiye' GROUP BY c.category_id",
+     "WITH children AS (SELECT c.category_id,c.name FROM categories c JOIN categories top ON c.parent_id=top.category_id WHERE top.name='Kırtasiye' AND top.parent_id IS NULL),\ncounts AS (SELECT product_id,COUNT(DISTINCT order_id) n FROM orders JOIN order_items i USING(order_id) WHERE date(order_ts,'+3 hours') BETWEEN '2025-01-01' AND '2025-12-31' AND status<>'cancelled' GROUP BY product_id)\nSELECT c.name,AVG(CASE WHEN p.product_id IS NOT NULL THEN COALESCE(n,0) END) FROM children c LEFT JOIN products p ON p.category_id=c.category_id AND p.is_active=1 LEFT JOIN counts USING(product_id) GROUP BY c.category_id,c.name ORDER BY c.name"
+    ],
+    "ordered": false,
+    "signed": false,
+    "must_say": [],
+    "must_not_say": [],
+    "hakem": false,
+    "rubric": null
+   }
+  ]
+ },
+ "G045": {
+  "family": "bonus",
+  "scenario": "temiz",
+  "turns": [
+   {
+    "action": [
+     "query"
+    ],
+    "golds": [
+     "WITH ord AS (SELECT orders.*,date(order_ts,'+3 hours') d,upper(nullif(trim(coupon_code),'')) code FROM orders), yr AS (SELECT * FROM ord WHERE d LIKE '2025-%'), sales AS (SELECT * FROM yr WHERE status<>'cancelled'), lines AS (SELECT sales.*,i.order_item_id,i.product_id,i.quantity q,i.unit_price price,i.discount_amount disc,round(i.quantity*i.unit_price-i.discount_amount,2) rev FROM sales JOIN order_items i USING(order_id)), rtn AS (SELECT order_item_id,sum(quantity) back,sum(refund_amount) paid FROM returns GROUP BY order_item_id), netlines AS (SELECT lines.*,coalesce(back,0) ret,coalesce(paid,0) refund,round(rev-coalesce(paid,0),2) net FROM lines LEFT JOIN rtn USING(order_item_id)), ntot AS (SELECT order_id,sum(q) units,sum(ret) returned,round(sum(rev),2) amount,round(sum(net),2) balance,round(sum(refund),2) refunds FROM netlines GROUP BY order_id), basket AS (SELECT * FROM sales JOIN ntot USING(order_id)), buyers AS (SELECT * FROM customers WHERE is_deleted=0), x AS (SELECT * FROM basket JOIN buyers USING(customer_id) WHERE code='BAHAR15') SELECT round(sum(balance),2) FROM x WHERE customer_id IN (SELECT customer_id FROM x GROUP BY customer_id HAVING count(distinct coupon_code)>1)",
+     "WITH refunds AS (SELECT order_item_id, SUM(CAST(ROUND(refund_amount*100) AS INTEGER)) paid FROM returns GROUP BY order_item_id),\nqualified AS (SELECT customer_id FROM orders JOIN customers USING(customer_id) WHERE date(order_ts,'+3 hours') BETWEEN '2025-01-01' AND '2025-12-31' AND status<>'cancelled' AND NULLIF(UPPER(TRIM(coupon_code)), '')='BAHAR15' AND is_deleted=0 GROUP BY customer_id HAVING COUNT(DISTINCT coupon_code COLLATE BINARY)>=2)\nSELECT ROUND((COALESCE(SUM(i.quantity*CAST(ROUND(i.unit_price*100) AS INTEGER)-CAST(ROUND(i.discount_amount*100) AS INTEGER)-COALESCE(paid,0)),0))/100.0,2) FROM orders JOIN order_items i USING(order_id) LEFT JOIN refunds USING(order_item_id) JOIN qualified USING(customer_id) WHERE date(order_ts,'+3 hours') BETWEEN '2025-01-01' AND '2025-12-31' AND status<>'cancelled' AND NULLIF(UPPER(TRIM(coupon_code)), '')='BAHAR15'"
+    ],
+    "ordered": false,
+    "signed": false,
+    "must_say": [],
+    "must_not_say": [],
+    "hakem": false,
+    "rubric": null
+   }
+  ]
+ },
+ "G046": {
+  "family": "bonus",
+  "scenario": "tarih-veri",
+  "turns": [
+   {
+    "action": [
+     "query"
+    ],
+    "golds": [
+     "WITH ord AS (SELECT orders.*,date(order_ts,'+3 hours') d,upper(nullif(trim(coupon_code),'')) code FROM orders), hist AS (SELECT * FROM ord WHERE status<>'cancelled') SELECT count(*) FROM (SELECT product_id FROM hist JOIN order_items USING(order_id) WHERE d BETWEEN '2024-02-23' AND '2024-03-07' GROUP BY product_id HAVING min(d)<'2024-03-01' AND sum(CASE WHEN d>='2024-03-01' THEN quantity ELSE -quantity END)>0)",
+     "WITH units AS (SELECT product_id,SUM(CASE WHEN date(order_ts,'+3 hours')<'2024-03-01' THEN quantity ELSE 0 END) feb,SUM(CASE WHEN date(order_ts,'+3 hours')>='2024-03-01' THEN quantity ELSE 0 END) mar FROM orders JOIN order_items i USING(order_id) WHERE status<>'cancelled' AND date(order_ts,'+3 hours') BETWEEN '2024-02-23' AND '2024-03-07' GROUP BY product_id)\nSELECT COUNT(*) FROM units WHERE feb>0 AND mar>feb"
+    ],
+    "ordered": false,
+    "signed": false,
+    "must_say": [],
+    "must_not_say": [],
+    "hakem": false,
+    "rubric": null
+   }
+  ]
+ },
+ "G047": {
+  "family": "bonus",
+  "scenario": "tarih-veri",
+  "turns": [
+   {
+    "action": [
+     "query"
+    ],
+    "golds": [
+     "WITH ord AS (SELECT orders.*,date(order_ts,'+3 hours') d,upper(nullif(trim(coupon_code),'')) code FROM orders), hist AS (SELECT * FROM ord WHERE status<>'cancelled') SELECT round(sum((CASE WHEN d<'2025-01-01' THEN -1 ELSE 1 END)*(quantity*unit_price-discount_amount)),2) FROM hist JOIN order_items USING(order_id) WHERE d BETWEEN '2024-12-30' AND '2025-01-05'",
+     "SELECT ROUND(SUM(CASE WHEN date(order_ts,'+3 hours')<'2025-01-01' THEN -(i.quantity*CAST(ROUND(i.unit_price*100) AS INTEGER)-CAST(ROUND(i.discount_amount*100) AS INTEGER)) ELSE i.quantity*CAST(ROUND(i.unit_price*100) AS INTEGER)-CAST(ROUND(i.discount_amount*100) AS INTEGER) END)/100.0,2) AS fark_tl FROM orders JOIN order_items i USING(order_id) WHERE status<>'cancelled' AND date(order_ts,'+3 hours') BETWEEN '2024-12-30' AND '2025-01-05'"
+    ],
+    "ordered": false,
+    "signed": true,
+    "must_say": [],
+    "must_not_say": [],
+    "hakem": false,
+    "rubric": null
+   }
+  ]
+ },
+ "G048": {
+  "family": "bonus",
+  "scenario": "tarih-veri",
+  "turns": [
+   {
+    "action": [
+     "query"
+    ],
+    "golds": [
+     "WITH ord AS (SELECT orders.*,date(order_ts,'+3 hours') d,upper(nullif(trim(coupon_code),'')) code FROM orders) SELECT substr(d,1,4),sum(code IS NOT NULL) FROM ord WHERE substr(d,6)='12-31' AND d BETWEEN '2023-01-01' AND '2025-12-31' GROUP BY 1 ORDER BY 1",
+     "WITH years(y) AS (VALUES(2023),(2024),(2025))\nSELECT y,COUNT(order_id) FROM years LEFT JOIN orders ON date(order_ts,'+3 hours')=y||'-12-31' AND NULLIF(UPPER(TRIM(coupon_code)), '') IS NOT NULL GROUP BY y ORDER BY y"
+    ],
+    "ordered": true,
+    "signed": false,
+    "must_say": [],
+    "must_not_say": [],
+    "hakem": false,
+    "rubric": null
+   }
+  ]
+ },
+ "G049": {
+  "family": "bonus",
+  "scenario": "tarih-veri",
+  "turns": [
+   {
+    "action": [
+     "query"
+    ],
+    "golds": [
+     "WITH ord AS (SELECT orders.*,date(order_ts,'+3 hours') d,upper(nullif(trim(coupon_code),'')) code FROM orders), hist AS (SELECT * FROM ord WHERE status<>'cancelled'), buyers AS (SELECT * FROM customers WHERE is_deleted=0) SELECT count(*) FROM (SELECT customer_id FROM hist JOIN buyers USING(customer_id) WHERE d BETWEEN '2024-01-01' AND '2025-03-31' GROUP BY customer_id HAVING min(d) BETWEEN '2024-10-01' AND '2024-12-31' AND max(d)>='2025-01-01')",
+     "WITH buyers AS (SELECT customer_id FROM orders JOIN customers USING(customer_id) WHERE status<>'cancelled' AND is_deleted=0 AND date(order_ts,'+3 hours') BETWEEN '2024-01-01' AND '2025-03-31' GROUP BY customer_id HAVING MIN(date(order_ts,'+3 hours')) BETWEEN '2024-10-01' AND '2024-12-31' AND MAX(date(order_ts,'+3 hours'))>='2025-01-01')\nSELECT COUNT(*) FROM buyers"
+    ],
+    "ordered": false,
+    "signed": false,
+    "must_say": [],
+    "must_not_say": [],
+    "hakem": false,
+    "rubric": null
+   }
+  ]
+ },
+ "G050": {
+  "family": "bonus",
+  "scenario": "tarih-veri",
+  "turns": [
+   {
+    "action": [
+     "query"
+    ],
+    "golds": [
+     "WITH ord AS (SELECT orders.*,date(order_ts,'+3 hours') d,upper(nullif(trim(coupon_code),'')) code FROM orders), yr AS (SELECT * FROM ord WHERE d LIKE '2025-%'), sales AS (SELECT * FROM yr WHERE status<>'cancelled'), lines AS (SELECT sales.*,i.order_item_id,i.product_id,i.quantity q,i.unit_price price,i.discount_amount disc,round(i.quantity*i.unit_price-i.discount_amount,2) rev FROM sales JOIN order_items i USING(order_id)), tot AS (SELECT order_id,sum(q) units,count(distinct product_id) kinds,round(sum(rev),2) amount,round(sum(disc),2) discount FROM lines GROUP BY order_id), cart AS (SELECT * FROM sales JOIN tot USING(order_id)), hist AS (SELECT * FROM ord WHERE status<>'cancelled'), buyers AS (SELECT * FROM customers WHERE is_deleted=0) SELECT round(avg(amount),2) FROM cart WHERE customer_id IN (SELECT customer_id FROM hist JOIN buyers USING(customer_id) GROUP BY customer_id HAVING min(d) LIKE '2023-%')",
+     "WITH firsts AS (SELECT customer_id,MIN(date(order_ts,'+3 hours')) first_day FROM orders JOIN customers USING(customer_id) WHERE status<>'cancelled' AND is_deleted=0 GROUP BY customer_id),\nbaskets AS (SELECT order_id,SUM(i.quantity*CAST(ROUND(i.unit_price*100) AS INTEGER)-CAST(ROUND(i.discount_amount*100) AS INTEGER)) amount FROM orders JOIN order_items i USING(order_id) JOIN firsts USING(customer_id) WHERE date(order_ts,'+3 hours') BETWEEN '2025-01-01' AND '2025-12-31' AND status<>'cancelled' AND first_day BETWEEN '2023-01-01' AND '2023-12-31' GROUP BY order_id)\nSELECT ROUND(AVG(amount)/100.0,2) FROM baskets"
+    ],
+    "ordered": false,
+    "signed": false,
+    "must_say": [],
+    "must_not_say": [],
+    "hakem": false,
+    "rubric": null
+   }
+  ]
+ },
+ "G051": {
+  "family": "bonus",
+  "scenario": "tarih-veri",
+  "turns": [
+   {
+    "action": [
+     "query"
+    ],
+    "golds": [
+     "WITH ord AS (SELECT orders.*,date(order_ts,'+3 hours') d,upper(nullif(trim(coupon_code),'')) code FROM orders), hist AS (SELECT * FROM ord WHERE status<>'cancelled'), buyers AS (SELECT * FROM customers WHERE is_deleted=0), x AS (SELECT *,lag(d) OVER w prev,lag(code) OVER w prevcode FROM hist JOIN buyers USING(customer_id) WINDOW w AS (PARTITION BY customer_id ORDER BY order_ts)) SELECT count(*) FROM x WHERE d LIKE '2025-%' AND prev LIKE '2024-%' AND prevcode IS NOT NULL AND code IS NULL",
+     "WITH buys AS (\n SELECT o.customer_id, strftime('%Y', o.order_ts, '+3 hours') AS yr, NULLIF(upper(trim(o.coupon_code)), '') AS code,\n        ROW_NUMBER() OVER (PARTITION BY o.customer_id, strftime('%Y', o.order_ts, '+3 hours') ORDER BY o.order_ts DESC, o.order_id DESC) AS rev,\n        ROW_NUMBER() OVER (PARTITION BY o.customer_id, strftime('%Y', o.order_ts, '+3 hours') ORDER BY o.order_ts, o.order_id) AS seq\n FROM orders o JOIN customers c USING (customer_id)\n WHERE c.is_deleted = 0 AND o.status <> 'cancelled' AND strftime('%Y', o.order_ts, '+3 hours') IN ('2024','2025')\n)\nSELECT COUNT(*) AS musteri_sayisi\nFROM buys a JOIN buys b USING (customer_id)\nWHERE a.yr = '2024' AND a.rev = 1 AND a.code IS NOT NULL\n  AND b.yr = '2025' AND b.seq = 1 AND b.code IS NULL"
+    ],
+    "ordered": false,
+    "signed": false,
+    "must_say": [],
+    "must_not_say": [],
+    "hakem": false,
+    "rubric": null
+   }
+  ]
+ },
+ "G052": {
+  "family": "bonus",
+  "scenario": "tarih-veri",
+  "turns": [
+   {
+    "action": [
+     "query"
+    ],
+    "golds": [
+     "WITH ord AS (SELECT orders.*,date(order_ts,'+3 hours') d,upper(nullif(trim(coupon_code),'')) code FROM orders), hist AS (SELECT * FROM ord WHERE status<>'cancelled'), x AS (SELECT DISTINCT product_id,(cast(strftime('%Y',d) AS integer)-2025)*4+(cast(strftime('%m',d) AS integer)-1)/3 k FROM hist JOIN order_items USING(order_id)) SELECT a.k+1,count(*) FROM x a LEFT JOIN x b ON a.product_id=b.product_id AND a.k=b.k+1 WHERE a.k BETWEEN 0 AND 3 AND b.k IS NULL GROUP BY a.k ORDER BY a.k",
+     "WITH quarters(q) AS (VALUES (1),(2),(3),(4)),\nsold AS (\n SELECT DISTINCT i.product_id, (CAST(strftime('%Y', o.order_ts, '+3 hours') AS INTEGER) - 2025) * 4 + ((CAST(strftime('%m', o.order_ts, '+3 hours') AS INTEGER) + 2) / 3) AS q\n FROM orders o JOIN order_items i USING (order_id)\n WHERE o.status <> 'cancelled' AND date(o.order_ts, '+3 hours') BETWEEN '2024-10-01' AND '2025-12-31'\n)\nSELECT t.q AS ceyrek, COUNT(s.product_id) AS urun_sayisi\nFROM quarters t LEFT JOIN sold s ON s.q = t.q AND NOT EXISTS (\n SELECT 1 FROM sold p WHERE p.q = t.q - 1 AND p.product_id = s.product_id\n)\nGROUP BY t.q ORDER BY t.q"
+    ],
+    "ordered": true,
+    "signed": false,
+    "must_say": [],
+    "must_not_say": [],
+    "hakem": false,
+    "rubric": null
+   }
+  ]
+ },
+ "G053": {
+  "family": "bonus",
+  "scenario": "tarih-veri",
+  "turns": [
+   {
+    "action": [
+     "query"
+    ],
+    "golds": [
+     "WITH ord AS (SELECT orders.*,date(order_ts,'+3 hours') d,upper(nullif(trim(coupon_code),'')) code FROM orders), hist AS (SELECT * FROM ord WHERE status<>'cancelled'), buyers AS (SELECT * FROM customers WHERE is_deleted=0) SELECT y,max(n) FROM (SELECT substr(d,1,4) y,customer_id,count(distinct d) n FROM hist JOIN buyers USING(customer_id) WHERE d BETWEEN '2023-01-01' AND '2025-12-31' GROUP BY y,customer_id) GROUP BY y ORDER BY y",
+     "WITH per_customer AS (\n SELECT strftime('%Y', o.order_ts, '+3 hours') AS yr, o.customer_id, COUNT(DISTINCT date(o.order_ts, '+3 hours')) AS days\n FROM orders o JOIN customers c USING (customer_id)\n WHERE o.status <> 'cancelled' AND c.is_deleted = 0 AND strftime('%Y', o.order_ts, '+3 hours') BETWEEN '2023' AND '2025'\n GROUP BY yr, o.customer_id\n)\nSELECT yr AS yil, MAX(days) AS gun_sayisi FROM per_customer GROUP BY yr ORDER BY yr",
+     "WITH per_customer AS (\n SELECT strftime('%Y', o.order_ts, '+3 hours') AS yr, o.customer_id, COUNT(DISTINCT date(o.order_ts, '+3 hours')) AS days\n FROM orders o JOIN customers c USING (customer_id)\n WHERE o.status <> 'cancelled' AND strftime('%Y', o.order_ts, '+3 hours') BETWEEN '2023' AND '2025'\n GROUP BY yr, o.customer_id\n)\nSELECT yr AS yil, MAX(days) AS gun_sayisi FROM per_customer GROUP BY yr ORDER BY yr"
+    ],
+    "ordered": true,
+    "signed": false,
+    "must_say": [],
+    "must_not_say": [],
+    "hakem": false,
+    "rubric": null
+   }
+  ]
+ },
+ "G054": {
+  "family": "bonus",
+  "scenario": "tarih-veri",
+  "turns": [
+   {
+    "action": [
+     "query"
+    ],
+    "golds": [
+     "WITH ord AS (SELECT orders.*,date(order_ts,'+3 hours') d,upper(nullif(trim(coupon_code),'')) code FROM orders), hist AS (SELECT * FROM ord WHERE status<>'cancelled') SELECT round(sum(refund_amount),2) FROM hist JOIN order_items USING(order_id) JOIN returns USING(order_item_id) WHERE d LIKE '2024-%' AND return_date BETWEEN date(d,'weekday 0','+1 day') AND date(d,'weekday 0','+7 days')",
+     "SELECT ROUND(COALESCE(SUM(CAST(ROUND(100 * r.refund_amount) AS INTEGER)),0) / 100.0, 2) AS iade_tl\nFROM orders o JOIN order_items i USING (order_id) JOIN returns r USING (order_item_id)\nWHERE o.status <> 'cancelled' AND date(o.order_ts, '+3 hours') BETWEEN '2024-01-01' AND '2024-12-31'\n  AND r.return_date >= date(date(o.order_ts, '+3 hours', '-6 days', 'weekday 1'), '+7 days')\n  AND r.return_date < date(date(o.order_ts, '+3 hours', '-6 days', 'weekday 1'), '+14 days')"
+    ],
+    "ordered": false,
+    "signed": false,
+    "must_say": [],
+    "must_not_say": [],
+    "hakem": false,
+    "rubric": null
+   }
+  ]
+ },
+ "G055": {
+  "family": "bonus",
+  "scenario": "tarih-veri",
+  "turns": [
+   {
+    "action": [
+     "query"
+    ],
+    "golds": [
+     "WITH ord AS (SELECT orders.*,date(order_ts,'+3 hours') d,upper(nullif(trim(coupon_code),'')) code FROM orders), hist AS (SELECT * FROM ord WHERE status<>'cancelled') SELECT round(100.0*sum(quantity*(product_id IN (SELECT product_id FROM hist JOIN order_items USING(order_id) WHERE d<'2024-01-01' GROUP BY product_id HAVING count(distinct order_id)>=10)))/sum(quantity),2) FROM hist JOIN order_items USING(order_id) WHERE d LIKE '2024-01-%'",
+     "WITH established AS (\n SELECT i.product_id FROM orders o JOIN order_items i USING (order_id)\n WHERE o.status <> 'cancelled' AND date(o.order_ts, '+3 hours') < '2024-01-01'\n GROUP BY i.product_id HAVING COUNT(DISTINCT o.order_id) >= 10\n)\nSELECT ROUND(100.0 * SUM(CASE WHEN e.product_id IS NOT NULL THEN i.quantity ELSE 0 END) / NULLIF(SUM(i.quantity),0), 2) AS adet_yuzdesi\nFROM orders o JOIN order_items i USING (order_id) LEFT JOIN established e ON e.product_id = i.product_id\nWHERE o.status <> 'cancelled' AND date(o.order_ts, '+3 hours') BETWEEN '2024-01-01' AND '2024-01-31'"
+    ],
+    "ordered": false,
+    "signed": false,
+    "must_say": [],
+    "must_not_say": [],
+    "hakem": false,
+    "rubric": null
+   }
+  ]
+ },
+ "G056": {
+  "family": "bonus",
+  "scenario": "tarih-veri",
+  "turns": [
+   {
+    "action": [
+     "query"
+    ],
+    "golds": [
+     "WITH ord AS (SELECT orders.*,date(order_ts,'+3 hours') d,upper(nullif(trim(coupon_code),'')) code FROM orders), hist AS (SELECT * FROM ord WHERE status<>'cancelled'), buyers AS (SELECT * FROM customers WHERE is_deleted=0), nowday AS (SELECT date(max(order_ts),'+3 hours') today FROM orders) SELECT round(100.0*avg(first_d<date(today,'-29 days')),2) FROM (SELECT customer_id,min(d) first_d,max(d) last_d FROM hist JOIN buyers USING(customer_id) GROUP BY customer_id) CROSS JOIN nowday WHERE last_d>=date(today,'-29 days')",
+     "WITH bounds AS (SELECT date((SELECT MAX(date(o.order_ts, '+3 hours')) FROM orders o), '-29 days') AS start_day),\nbuyers AS (\n SELECT o.customer_id, MIN(date(o.order_ts, '+3 hours')) < b.start_day AS prior\n FROM orders o JOIN customers c USING (customer_id) CROSS JOIN bounds b\n WHERE o.status <> 'cancelled' AND c.is_deleted = 0\n GROUP BY o.customer_id, b.start_day HAVING MAX(date(o.order_ts, '+3 hours')) >= b.start_day\n)\nSELECT ROUND(100.0 * AVG(prior), 2) AS tekrar_yuzdesi FROM buyers"
+    ],
+    "ordered": false,
+    "signed": false,
+    "must_say": [],
+    "must_not_say": [],
+    "hakem": false,
+    "rubric": null
+   }
+  ]
+ },
+ "G057": {
+  "family": "bonus",
+  "scenario": "tarih-veri",
+  "turns": [
+   {
+    "action": [
+     "query"
+    ],
+    "golds": [
+     "WITH ord AS (SELECT orders.*,date(order_ts,'+3 hours') d,upper(nullif(trim(coupon_code),'')) code FROM orders), hist AS (SELECT * FROM ord WHERE status<>'cancelled'), nowday AS (SELECT date(max(order_ts),'+3 hours') today FROM orders) SELECT round(sum(CASE WHEN d>=date(today,'-29 days') THEN shipping_fee ELSE -shipping_fee END)/30.0,2) FROM hist CROSS JOIN nowday WHERE d>=date(today,'-59 days')",
+     "WITH bounds AS (SELECT (SELECT MAX(date(o.order_ts, '+3 hours')) FROM orders o) AS last_day)\nSELECT ROUND(SUM(CASE WHEN date(o.order_ts, '+3 hours') >= date(last_day, '-29 days') THEN CAST(ROUND(100 * o.shipping_fee) AS INTEGER) ELSE -CAST(ROUND(100 * o.shipping_fee) AS INTEGER) END) / (30 * 100.0), 2) AS gunluk_fark_tl\nFROM orders o CROSS JOIN bounds\nWHERE o.status <> 'cancelled' AND date(o.order_ts, '+3 hours') >= date(last_day, '-59 days')"
+    ],
+    "ordered": false,
+    "signed": true,
+    "must_say": [],
+    "must_not_say": [],
+    "hakem": false,
+    "rubric": null
+   }
+  ]
+ },
+ "G058": {
+  "family": "bonus",
+  "scenario": "tarih-veri",
+  "turns": [
+   {
+    "action": [
+     "query"
+    ],
+    "golds": [
+     "WITH ord AS (SELECT orders.*,date(order_ts,'+3 hours') d,upper(nullif(trim(coupon_code),'')) code FROM orders), hist AS (SELECT * FROM ord WHERE status<>'cancelled'), buyers AS (SELECT * FROM customers WHERE is_deleted=0), nowday AS (SELECT date(max(order_ts),'+3 hours') today FROM orders), x AS (SELECT date(d,'weekday 0','-6 days') monday,count(distinct customer_id) n FROM hist JOIN buyers USING(customer_id) CROSS JOIN nowday WHERE d BETWEEN date(today,'weekday 0','-34 days') AND date(today,'weekday 0','-7 days') GROUP BY monday) SELECT monday,n FROM x WHERE n=(SELECT max(n) FROM x)",
+     "WITH bounds AS (SELECT date((SELECT MAX(date(o.order_ts, '+3 hours')) FROM orders o), '-6 days', 'weekday 1') AS monday),\nweeks AS (\n SELECT date(o.order_ts, '+3 hours', '-6 days', 'weekday 1') AS first_day, COUNT(DISTINCT o.customer_id) AS n\n FROM orders o JOIN customers c USING (customer_id) CROSS JOIN bounds\n WHERE o.status <> 'cancelled' AND c.is_deleted = 0\n   AND date(o.order_ts, '+3 hours') >= date(monday, '-28 days') AND date(o.order_ts, '+3 hours') < monday\n GROUP BY first_day\n)\nSELECT first_day AS pazartesi, n AS musteri_sayisi FROM weeks\nWHERE n = (SELECT MAX(n) FROM weeks) ORDER BY first_day"
+    ],
+    "ordered": false,
+    "signed": false,
+    "must_say": [],
+    "must_not_say": [],
+    "hakem": false,
+    "rubric": null
+   }
+  ]
+ },
+ "G059": {
+  "family": "bonus",
+  "scenario": "tarih-veri",
+  "turns": [
+   {
+    "action": [
+     "query"
+    ],
+    "golds": [
+     "WITH ord AS (SELECT orders.*,date(order_ts,'+3 hours') d,upper(nullif(trim(coupon_code),'')) code FROM orders), yr AS (SELECT * FROM ord WHERE d LIKE '2025-%') SELECT CASE strftime('%w',d) WHEN '1' THEN 'Pazartesi' WHEN '2' THEN 'Salı' WHEN '3' THEN 'Çarşamba' WHEN '4' THEN 'Perşembe' WHEN '5' THEN 'Cuma' WHEN '6' THEN 'Cumartesi' ELSE 'Pazar' END,round(100.0*avg(time(order_ts,'+3 hours')<'03:00:00'),2) FROM yr GROUP BY strftime('%w',d) ORDER BY (cast(strftime('%w',d) AS integer)+6)%7",
+     "WITH weekdays(num, label) AS (VALUES (1,'Pazartesi'),(2,'Salı'),(3,'Çarşamba'),(4,'Perşembe'),(5,'Cuma'),(6,'Cumartesi'),(7,'Pazar'))\nSELECT label AS gun, ROUND(100.0 * AVG(time(o.order_ts, '+3 hours') < '03:00:00'), 2) AS gece_yuzdesi\nFROM weekdays LEFT JOIN orders o ON (CAST(strftime('%w', o.order_ts, '+3 hours') AS INTEGER) + 6) % 7 + 1 = num AND date(o.order_ts, '+3 hours') BETWEEN '2025-01-01' AND '2025-12-31'\nGROUP BY num, label ORDER BY num"
+    ],
+    "ordered": true,
+    "signed": false,
+    "must_say": [],
+    "must_not_say": [],
+    "hakem": false,
+    "rubric": null
+   }
+  ]
+ },
+ "G060": {
+  "family": "bonus",
+  "scenario": "tarih-veri",
+  "turns": [
+   {
+    "action": [
+     "query"
+    ],
+    "golds": [
+     "WITH ord AS (SELECT orders.*,date(order_ts,'+3 hours') d,upper(nullif(trim(coupon_code),'')) code FROM orders), hist AS (SELECT * FROM ord WHERE status<>'cancelled'), seq AS (SELECT *,row_number() OVER(PARTITION BY customer_id ORDER BY order_ts,order_id) pos FROM hist), buyers AS (SELECT * FROM customers WHERE is_deleted=0) SELECT count(*) FROM (SELECT customer_id,min(d) a,max(d) b FROM seq JOIN buyers USING(customer_id) WHERE pos<=2 GROUP BY customer_id) WHERE a LIKE '2025-%' AND date(a,'start of month','+1 month')=date(b,'start of month')",
+     "WITH purchases AS (\n SELECT o.customer_id, date(o.order_ts, '+3 hours', 'start of month') AS first_month,\n        LEAD(date(o.order_ts, '+3 hours', 'start of month')) OVER w AS next_month,\n        ROW_NUMBER() OVER w AS seq\n FROM orders o JOIN customers c USING (customer_id)\n WHERE o.status <> 'cancelled' AND c.is_deleted = 0\n WINDOW w AS (PARTITION BY o.customer_id ORDER BY o.order_ts, o.order_id)\n)\nSELECT COUNT(*) AS musteri_sayisi FROM purchases\nWHERE seq = 1 AND first_month LIKE '2025-%' AND next_month = date(first_month, '+1 month')"
+    ],
+    "ordered": false,
+    "signed": false,
+    "must_say": [],
+    "must_not_say": [],
+    "hakem": false,
+    "rubric": null
+   }
+  ]
+ },
+ "G061": {
+  "family": "bonus",
+  "scenario": "tarih-veri",
+  "turns": [
+   {
+    "action": [
+     "query"
+    ],
+    "golds": [
+     "WITH ord AS (SELECT orders.*,date(order_ts,'+3 hours') d,upper(nullif(trim(coupon_code),'')) code FROM orders), hist AS (SELECT * FROM ord WHERE status<>'cancelled'), buyers AS (SELECT * FROM customers WHERE is_deleted=0) SELECT count(*) FROM (SELECT customer_id FROM hist JOIN buyers USING(customer_id) WHERE full_name='Özgür Demir' AND d BETWEEN '2024-01-01' AND '2025-12-31' GROUP BY customer_id HAVING min(d)<'2025-01-01' AND max(d)>='2025-01-01')",
+     "SELECT COUNT(*) AS hesap_sayisi FROM (\n SELECT o.customer_id FROM orders o JOIN customers c USING (customer_id)\n WHERE c.full_name = 'Özgür Demir' AND c.is_deleted = 0 AND o.status <> 'cancelled' AND strftime('%Y', o.order_ts, '+3 hours') IN ('2024','2025')\n GROUP BY o.customer_id HAVING COUNT(DISTINCT strftime('%Y', o.order_ts, '+3 hours')) = 2\n)"
+    ],
+    "ordered": false,
+    "signed": false,
+    "must_say": [],
+    "must_not_say": [],
+    "hakem": false,
+    "rubric": null
+   }
+  ]
+ },
+ "G062": {
+  "family": "bonus",
+  "scenario": "tarih-veri",
+  "turns": [
+   {
+    "action": [
+     "query"
+    ],
+    "golds": [
+     "WITH buyers AS (SELECT * FROM customers WHERE is_deleted=0), ord AS (SELECT orders.*,date(order_ts,'+3 hours') d,upper(nullif(trim(coupon_code),'')) code FROM orders), yr AS (SELECT * FROM ord WHERE d LIKE '2025-%'), sales AS (SELECT * FROM yr WHERE status<>'cancelled'), lines AS (SELECT sales.*,i.order_item_id,i.product_id,i.quantity q,i.unit_price price,i.discount_amount disc,round(i.quantity*i.unit_price-i.discount_amount,2) rev FROM sales JOIN order_items i USING(order_id)), x AS (SELECT signup_date,count(distinct product_id) n FROM buyers JOIN lines USING(customer_id) WHERE full_name='Zeynep Aksoy' GROUP BY customer_id) SELECT signup_date,n FROM x WHERE n=(SELECT max(n) FROM x)",
+     "WITH accounts AS (\n SELECT c.customer_id, c.signup_date, COUNT(DISTINCT i.product_id) AS n\n FROM customers c LEFT JOIN orders o ON o.customer_id = c.customer_id AND o.status <> 'cancelled' AND date(o.order_ts, '+3 hours') BETWEEN '2025-01-01' AND '2025-12-31'\n LEFT JOIN order_items i ON i.order_id = o.order_id\n WHERE c.full_name = 'Zeynep Aksoy' AND c.is_deleted = 0\n GROUP BY c.customer_id, c.signup_date\n)\nSELECT signup_date AS kayit_tarihi, n AS cesit FROM accounts\nWHERE n = (SELECT MAX(n) FROM accounts) ORDER BY signup_date, customer_id"
+    ],
+    "ordered": false,
+    "signed": false,
+    "must_say": [],
+    "must_not_say": [],
+    "hakem": false,
+    "rubric": null
+   }
+  ]
+ },
+ "G063": {
+  "family": "bonus",
+  "scenario": "tarih-veri",
+  "turns": [
+   {
+    "action": [
+     "query"
+    ],
+    "golds": [
+     "WITH ord AS (SELECT orders.*,date(order_ts,'+3 hours') d,upper(nullif(trim(coupon_code),'')) code FROM orders), hist AS (SELECT * FROM ord WHERE status<>'cancelled'), town AS (SELECT customers.*,nullif(lower(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(trim(city),'İ','i'),'ı','i'),'Ğ','g'),'ğ','g'),'Ş','s'),'ş','s'),'Ç','c'),'ç','c'),'Ü','u'),'ü','u')),'') place FROM customers), x AS (SELECT place,d,quantity*unit_price-discount_amount v FROM hist JOIN town USING(customer_id) JOIN order_items USING(order_id) WHERE d LIKE '2024-%' AND place IN ('igdir','canakkale')) SELECT CASE place WHEN 'igdir' THEN 'Iğdır' ELSE 'Çanakkale' END,round(100.0*sum(v*(strftime('%w',d) IN ('0','6')))/sum(v),2) FROM x GROUP BY place",
+     "WITH lines AS (\n SELECT lower(replace(replace(replace(replace(replace(replace(trim(c.city), 'İ', 'i'), 'ı', 'i'), 'Ğ', 'g'), 'ğ', 'g'), 'Ç', 'c'), 'ç', 'c')) AS place, strftime('%w', o.order_ts, '+3 hours') IN ('0','6') AS weekend, i.quantity * CAST(ROUND(100 * i.unit_price) AS INTEGER) - CAST(ROUND(100 * i.discount_amount) AS INTEGER) AS revenue\n FROM orders o JOIN customers c USING (customer_id) JOIN order_items i USING (order_id) WHERE o.status <> 'cancelled' AND date(o.order_ts, '+3 hours') BETWEEN '2024-01-01' AND '2024-12-31'\n)\nSELECT CASE place WHEN 'igdir' THEN 'Iğdır' ELSE 'Çanakkale' END AS sehir,\n       ROUND(100.0 * SUM(weekend * revenue) / NULLIF(SUM(revenue),0), 2) AS hafta_sonu_yuzdesi\nFROM lines WHERE place IN ('igdir','canakkale')\nGROUP BY place ORDER BY place DESC"
+    ],
+    "ordered": false,
+    "signed": false,
+    "must_say": [],
+    "must_not_say": [],
+    "hakem": false,
+    "rubric": null
+   }
+  ]
+ },
+ "G064": {
+  "family": "bonus",
+  "scenario": "tarih-veri",
+  "turns": [
+   {
+    "action": [
+     "query"
+    ],
+    "golds": [
+     "WITH town AS (SELECT customers.*,nullif(lower(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(trim(city),'İ','i'),'ı','i'),'Ğ','g'),'ğ','g'),'Ş','s'),'ş','s'),'Ç','c'),'ç','c'),'Ü','u'),'ü','u')),'') place FROM customers), ord AS (SELECT orders.*,date(order_ts,'+3 hours') d,upper(nullif(trim(coupon_code),'')) code FROM orders), yr AS (SELECT * FROM ord WHERE d LIKE '2025-%'), sales AS (SELECT * FROM yr WHERE status<>'cancelled') SELECT count(*) FROM (SELECT customer_id FROM town JOIN sales USING(customer_id) WHERE is_deleted=0 AND place IN ('diyarbakir','mugla') GROUP BY customer_id HAVING min(shipping_fee)=0 AND max(shipping_fee)>0)",
+     "SELECT COUNT(*) AS musteri_sayisi FROM (\n SELECT o.customer_id FROM orders o JOIN customers c USING (customer_id)\n WHERE o.status <> 'cancelled' AND date(o.order_ts, '+3 hours') BETWEEN '2025-01-01' AND '2025-12-31' AND c.is_deleted = 0 AND lower(replace(replace(replace(replace(trim(c.city), 'İ', 'i'), 'ı', 'i'), 'Ğ', 'g'), 'ğ', 'g')) IN ('diyarbakir','mugla')\n GROUP BY o.customer_id HAVING MIN(o.shipping_fee) = 0 AND MAX(o.shipping_fee) > 0\n)"
+    ],
+    "ordered": false,
+    "signed": false,
+    "must_say": [],
+    "must_not_say": [],
+    "hakem": false,
+    "rubric": null
+   }
+  ]
+ },
+ "G065": {
+  "family": "bonus",
+  "scenario": "tarih-veri",
+  "turns": [
+   {
+    "action": [
+     "query"
+    ],
+    "golds": [
+     "WITH ord AS (SELECT orders.*,date(order_ts,'+3 hours') d,upper(nullif(trim(coupon_code),'')) code FROM orders), hist AS (SELECT * FROM ord WHERE status<>'cancelled'), town AS (SELECT customers.*,nullif(lower(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(trim(city),'İ','i'),'ı','i'),'Ğ','g'),'ğ','g'),'Ş','s'),'ş','s'),'Ç','c'),'ç','c'),'Ü','u'),'ü','u')),'') place FROM customers), rtn AS (SELECT order_item_id,sum(quantity) back,sum(refund_amount) paid FROM returns GROUP BY order_item_id) SELECT round(sum((CASE WHEN code IS NULL THEN -1 ELSE 1 END)*(quantity*unit_price-discount_amount-coalesce(paid,0))),2) FROM hist JOIN town USING(customer_id) JOIN order_items USING(order_id) LEFT JOIN rtn USING(order_item_id) WHERE d LIKE '2024-%' AND place IS NULL",
+     "WITH refunds AS (\n SELECT r.order_item_id, SUM(CAST(ROUND(100 * r.refund_amount) AS INTEGER)) AS paid FROM returns r GROUP BY r.order_item_id\n)\nSELECT ROUND(SUM((CASE WHEN NULLIF(upper(trim(o.coupon_code)), '') IS NULL THEN -1 ELSE 1 END) * (i.quantity * CAST(ROUND(100 * i.unit_price) AS INTEGER) - CAST(ROUND(100 * i.discount_amount) AS INTEGER) - COALESCE(f.paid,0))) / 100.0, 2) AS kuponlu_eksi_kuponsuz_tl\nFROM orders o JOIN customers c USING (customer_id) JOIN order_items i USING (order_id) LEFT JOIN refunds f ON f.order_item_id = i.order_item_id\nWHERE o.status <> 'cancelled' AND date(o.order_ts, '+3 hours') BETWEEN '2024-01-01' AND '2024-12-31' AND COALESCE(trim(c.city),'') = ''"
+    ],
+    "ordered": false,
+    "signed": true,
+    "must_say": [],
+    "must_not_say": [],
+    "hakem": false,
+    "rubric": null
+   }
+  ]
+ },
+ "G066": {
+  "family": "bonus",
+  "scenario": "bozuk",
+  "turns": [
+   {
+    "action": [
+     "query"
+    ],
+    "golds": [
+     "WITH ord AS (SELECT orders.*,date(order_ts,'+3 hours') d,upper(nullif(trim(coupon_code),'')) code FROM orders), yr AS (SELECT * FROM ord WHERE d LIKE '2025-%'), sales AS (SELECT * FROM yr WHERE status<>'cancelled'), lines AS (SELECT sales.*,i.order_item_id,i.product_id,i.quantity q,i.unit_price price,i.discount_amount disc,round(i.quantity*i.unit_price-i.discount_amount,2) rev FROM sales JOIN order_items i USING(order_id)), tot AS (SELECT order_id,sum(q) units,count(distinct product_id) kinds,round(sum(rev),2) amount,round(sum(disc),2) discount FROM lines GROUP BY order_id), cart AS (SELECT * FROM sales JOIN tot USING(order_id)) SELECT round(sum(amount),2) FROM cart WHERE order_id IN (SELECT order_id FROM lines GROUP BY order_id,product_id HAVING count(distinct price)>1)",
+     "WITH flagged AS (\n SELECT order_id FROM order_items GROUP BY order_id, product_id\n HAVING COUNT(DISTINCT unit_price) >= 2\n)\nSELECT ROUND(COALESCE(SUM(i.quantity * CAST(ROUND(100 * i.unit_price) AS INTEGER) - CAST(ROUND(100 * i.discount_amount) AS INTEGER)),0) / 100.0, 2) AS ciro_tl\nFROM orders o JOIN order_items i USING (order_id) WHERE o.status <> 'cancelled' AND date(o.order_ts, '+3 hours') BETWEEN '2025-01-01' AND '2025-12-31' AND o.order_id IN (SELECT order_id FROM flagged)"
+    ],
+    "ordered": false,
+    "signed": false,
+    "must_say": [],
+    "must_not_say": [],
+    "hakem": false,
+    "rubric": null
+   }
+  ]
+ },
+ "G067": {
+  "family": "bonus",
+  "scenario": "bozuk",
+  "turns": [
+   {
+    "action": [
+     "query"
+    ],
+    "golds": [
+     "WITH ord AS (SELECT orders.*,date(order_ts,'+3 hours') d,upper(nullif(trim(coupon_code),'')) code FROM orders), yr AS (SELECT * FROM ord WHERE d LIKE '2025-%') SELECT order_id,datetime(order_ts,'+3 hours') FROM yr WHERE order_ts IN (SELECT order_ts FROM yr GROUP BY order_ts HAVING count(*)>1) ORDER BY order_ts,order_id",
+     "WITH placed AS (\n SELECT o.order_id, datetime(o.order_ts, '+3 hours') AS local_ts, COUNT(*) OVER (PARTITION BY datetime(o.order_ts, '+3 hours')) AS n\n FROM orders o WHERE date(o.order_ts, '+3 hours') BETWEEN '2025-01-01' AND '2025-12-31'\n)\nSELECT order_id AS siparis_no, local_ts AS tarih_saat FROM placed\nWHERE n > 1 ORDER BY local_ts, order_id"
+    ],
+    "ordered": true,
+    "signed": false,
+    "must_say": [],
+    "must_not_say": [],
+    "hakem": false,
+    "rubric": null
+   }
+  ]
+ },
+ "G068": {
+  "family": "bonus",
+  "scenario": "bozuk",
+  "turns": [
+   {
+    "action": [
+     "query"
+    ],
+    "golds": [
+     "WITH ord AS (SELECT orders.*,date(order_ts,'+3 hours') d,upper(nullif(trim(coupon_code),'')) code FROM orders), yr AS (SELECT * FROM ord WHERE d LIKE '2025-%'), sales AS (SELECT * FROM yr WHERE status<>'cancelled'), lines AS (SELECT sales.*,i.order_item_id,i.product_id,i.quantity q,i.unit_price price,i.discount_amount disc,round(i.quantity*i.unit_price-i.discount_amount,2) rev FROM sales JOIN order_items i USING(order_id)), x AS (SELECT order_item_id,reason,first_value(reason) OVER(PARTITION BY order_item_id ORDER BY return_date,return_id) first_reason,row_number() OVER(PARTITION BY order_item_id ORDER BY return_date DESC,return_id DESC) k FROM lines JOIN returns USING(order_item_id)) SELECT count(*) FROM x WHERE k=1 AND reason<>first_reason",
+     "WITH events AS (\n SELECT i.order_item_id, r.reason,\n        FIRST_VALUE(r.reason) OVER w AS first_reason, ROW_NUMBER() OVER w AS seq,\n        COUNT(*) OVER (PARTITION BY i.order_item_id) AS n\n FROM orders o JOIN order_items i USING (order_id) JOIN returns r USING (order_item_id) WHERE o.status <> 'cancelled' AND date(o.order_ts, '+3 hours') BETWEEN '2025-01-01' AND '2025-12-31'\n WINDOW w AS (PARTITION BY i.order_item_id ORDER BY r.return_date, r.return_id)\n)\nSELECT COUNT(*) AS kalem_sayisi FROM events WHERE n > 1 AND seq = n AND reason IS NOT first_reason"
+    ],
+    "ordered": false,
+    "signed": false,
+    "must_say": [],
+    "must_not_say": [],
+    "hakem": false,
+    "rubric": null
+   }
+  ]
+ },
+ "G069": {
+  "family": "bonus",
+  "scenario": "bozuk",
+  "turns": [
+   {
+    "action": [
+     "query"
+    ],
+    "golds": [
+     "WITH ord AS (SELECT orders.*,date(order_ts,'+3 hours') d,upper(nullif(trim(coupon_code),'')) code FROM orders), yr AS (SELECT * FROM ord WHERE d LIKE '2025-%'), sales AS (SELECT * FROM yr WHERE status<>'cancelled'), lines AS (SELECT sales.*,i.order_item_id,i.product_id,i.quantity q,i.unit_price price,i.discount_amount disc,round(i.quantity*i.unit_price-i.discount_amount,2) rev FROM sales JOIN order_items i USING(order_id)), buyers AS (SELECT * FROM customers WHERE is_deleted=0) SELECT count(distinct customer_id) FROM (SELECT customer_id,order_id FROM lines JOIN buyers USING(customer_id) JOIN products USING(product_id) WHERE name='Oyuncu Kulaklığı 2' GROUP BY customer_id,order_id HAVING sum(q)>=3)",
+     "SELECT COUNT(DISTINCT customer_id) AS musteri_sayisi FROM (\n SELECT o.customer_id, o.order_id FROM orders o JOIN customers c USING (customer_id) JOIN order_items i USING (order_id) JOIN products p ON p.product_id = i.product_id\n WHERE o.status <> 'cancelled' AND date(o.order_ts, '+3 hours') BETWEEN '2025-01-01' AND '2025-12-31' AND c.is_deleted = 0 AND p.name = 'Oyuncu Kulaklığı 2'\n GROUP BY o.customer_id, o.order_id HAVING SUM(i.quantity) >= 3\n)"
+    ],
+    "ordered": false,
+    "signed": false,
+    "must_say": [],
+    "must_not_say": [],
+    "hakem": false,
+    "rubric": null
+   }
+  ]
+ },
+ "G070": {
+  "family": "bonus",
+  "scenario": "bozuk",
+  "turns": [
+   {
+    "action": [
+     "query"
+    ],
+    "golds": [
+     "WITH ord AS (SELECT orders.*,date(order_ts,'+3 hours') d,upper(nullif(trim(coupon_code),'')) code FROM orders), hist AS (SELECT * FROM ord WHERE status<>'cancelled'), buyers AS (SELECT * FROM customers WHERE is_deleted=0) SELECT count(*) FROM (SELECT customer_id FROM hist JOIN buyers USING(customer_id) WHERE d BETWEEN '2024-01-01' AND '2025-12-31' GROUP BY customer_id HAVING count(CASE WHEN d<'2025-01-01' AND code='BAHAR15' THEN 1 END)>0 AND max(d)>='2025-01-01' AND count(CASE WHEN d>='2025-01-01' AND code='BAHAR15' THEN 1 END)=0)",
+     "SELECT COUNT(*) AS musteri_sayisi FROM (\n SELECT o.customer_id FROM orders o JOIN customers c USING (customer_id)\n WHERE o.status <> 'cancelled' AND c.is_deleted = 0\n GROUP BY o.customer_id\n HAVING SUM(CASE WHEN date(o.order_ts, '+3 hours') BETWEEN '2024-01-01' AND '2024-12-31' AND NULLIF(upper(trim(o.coupon_code)), '') = 'BAHAR15' THEN 1 ELSE 0 END) > 0\n    AND SUM(CASE WHEN date(o.order_ts, '+3 hours') BETWEEN '2025-01-01' AND '2025-12-31' THEN 1 ELSE 0 END) > 0\n    AND SUM(CASE WHEN date(o.order_ts, '+3 hours') BETWEEN '2025-01-01' AND '2025-12-31' AND NULLIF(upper(trim(o.coupon_code)), '') = 'BAHAR15' THEN 1 ELSE 0 END) = 0\n)",
+     "SELECT COUNT(*) AS musteri_sayisi FROM (\n SELECT o.customer_id FROM orders o JOIN customers c USING (customer_id)\n WHERE o.status <> 'cancelled' AND c.is_deleted = 0\n GROUP BY o.customer_id\n HAVING SUM(CASE WHEN date(o.order_ts, '+3 hours') BETWEEN '2024-01-01' AND '2024-12-31' AND NULLIF(upper(trim(o.coupon_code)), '') = 'BAHAR15' THEN 1 ELSE 0 END) > 0\n    AND SUM(CASE WHEN date(o.order_ts, '+3 hours') BETWEEN '2025-01-01' AND '2025-12-31' THEN 1 ELSE 0 END) > 0\n    AND SUM(CASE WHEN date(o.order_ts, '+3 hours') >= '2025-01-01' AND NULLIF(upper(trim(o.coupon_code)), '') = 'BAHAR15' THEN 1 ELSE 0 END) = 0\n)"
+    ],
+    "ordered": false,
+    "signed": false,
+    "must_say": [],
+    "must_not_say": [],
+    "hakem": false,
+    "rubric": null
+   }
+  ]
+ },
+ "G071": {
+  "family": "bonus",
+  "scenario": "bozuk",
+  "turns": [
+   {
+    "action": [
+     "query"
+    ],
+    "golds": [
+     "WITH RECURSIVE ord AS (SELECT orders.*,date(order_ts,'+3 hours') d,upper(nullif(trim(coupon_code),'')) code FROM orders), hist AS (SELECT * FROM ord WHERE status<>'cancelled'), branch AS (SELECT c.category_id,0 watch FROM categories c JOIN categories a ON c.parent_id=a.category_id WHERE a.name='Elektronik' AND c.name='Aksesuar' UNION ALL SELECT c.category_id,b.watch OR c.name='Akıllı Saat' FROM branch b JOIN categories c ON c.parent_id=b.category_id), x AS (SELECT watch,quantity*unit_price-discount_amount v FROM hist JOIN order_items USING(order_id) JOIN products USING(product_id) JOIN branch USING(category_id) WHERE d LIKE '2024-%') SELECT round(100.0*sum(v*(1-watch))/sum(v),2) FROM x",
+     "WITH RECURSIVE branch(id, watch) AS (\n SELECT a.category_id, 0 FROM categories a JOIN categories e ON a.parent_id = e.category_id\n WHERE a.name = 'Aksesuar' AND e.name = 'Elektronik' AND e.parent_id IS NULL\n UNION ALL\n SELECT k.category_id, b.watch OR k.name = 'Akıllı Saat' FROM categories k JOIN branch b ON k.parent_id = b.id\n)\nSELECT ROUND(100.0 * SUM(CASE WHEN b.watch = 0 THEN i.quantity * CAST(ROUND(100 * i.unit_price) AS INTEGER) - CAST(ROUND(100 * i.discount_amount) AS INTEGER) ELSE 0 END) / NULLIF(SUM(i.quantity * CAST(ROUND(100 * i.unit_price) AS INTEGER) - CAST(ROUND(100 * i.discount_amount) AS INTEGER)),0), 2) AS kalan_yuzde\nFROM orders o JOIN order_items i USING (order_id) JOIN products p USING (product_id) JOIN branch b ON b.id = p.category_id\nWHERE o.status <> 'cancelled' AND date(o.order_ts, '+3 hours') BETWEEN '2024-01-01' AND '2024-12-31'"
+    ],
+    "ordered": false,
+    "signed": false,
+    "must_say": [],
+    "must_not_say": [],
+    "hakem": false,
+    "rubric": null
+   }
+  ]
+ },
+ "G072": {
+  "family": "bonus",
+  "scenario": "bozuk",
+  "turns": [
+   {
+    "action": [
+     "query"
+    ],
+    "golds": [
+     "WITH ord AS (SELECT orders.*,date(order_ts,'+3 hours') d,upper(nullif(trim(coupon_code),'')) code FROM orders), yr AS (SELECT * FROM ord WHERE d LIKE '2025-%'), sales AS (SELECT * FROM yr WHERE status<>'cancelled'), lines AS (SELECT sales.*,i.order_item_id,i.product_id,i.quantity q,i.unit_price price,i.discount_amount disc,round(i.quantity*i.unit_price-i.discount_amount,2) rev FROM sales JOIN order_items i USING(order_id)), tot AS (SELECT order_id,sum(q) units,count(distinct product_id) kinds,round(sum(rev),2) amount,round(sum(disc),2) discount FROM lines GROUP BY order_id), cart AS (SELECT * FROM sales JOIN tot USING(order_id)) SELECT count(*) FROM cart WHERE round(amount+discount,2)>5000 AND amount<=5000",
+     "WITH baskets AS (\n SELECT o.order_id, SUM(i.quantity * CAST(ROUND(100 * i.unit_price) AS INTEGER)) AS original, SUM(i.quantity * CAST(ROUND(100 * i.unit_price) AS INTEGER) - CAST(ROUND(100 * i.discount_amount) AS INTEGER)) AS revenue\n FROM orders o JOIN order_items i USING (order_id)\n WHERE o.status <> 'cancelled' AND date(o.order_ts, '+3 hours') BETWEEN '2025-01-01' AND '2025-12-31'\n GROUP BY o.order_id\n)\nSELECT COUNT(*) AS siparis_sayisi FROM baskets WHERE original > 500000 AND revenue <= 500000"
+    ],
+    "ordered": false,
+    "signed": false,
+    "must_say": [],
+    "must_not_say": [],
+    "hakem": false,
+    "rubric": null
+   }
+  ]
+ },
+ "G073": {
+  "family": "bonus",
+  "scenario": "bozuk",
+  "turns": [
+   {
+    "action": [
+     "query"
+    ],
+    "golds": [
+     "WITH ord AS (SELECT orders.*,date(order_ts,'+3 hours') d,upper(nullif(trim(coupon_code),'')) code FROM orders), yr AS (SELECT * FROM ord WHERE d LIKE '2025-%'), sales AS (SELECT * FROM yr WHERE status<>'cancelled'), lines AS (SELECT sales.*,i.order_item_id,i.product_id,i.quantity q,i.unit_price price,i.discount_amount disc,round(i.quantity*i.unit_price-i.discount_amount,2) rev FROM sales JOIN order_items i USING(order_id)), rtn AS (SELECT order_item_id,sum(quantity) back,sum(refund_amount) paid FROM returns GROUP BY order_item_id), netlines AS (SELECT lines.*,coalesce(back,0) ret,coalesce(paid,0) refund,round(rev-coalesce(paid,0),2) net FROM lines LEFT JOIN rtn USING(order_item_id)), ntot AS (SELECT order_id,sum(q) units,sum(ret) returned,round(sum(rev),2) amount,round(sum(net),2) balance,round(sum(refund),2) refunds FROM netlines GROUP BY order_id), basket AS (SELECT * FROM sales JOIN ntot USING(order_id)) SELECT count(*) FROM basket WHERE shipping_fee>0 AND refunds>10*shipping_fee",
+     "WITH refunds AS (\n SELECT r.order_item_id, SUM(CAST(ROUND(100 * r.refund_amount) AS INTEGER)) AS paid FROM returns r GROUP BY r.order_item_id\n), baskets AS (\n SELECT o.order_id, CAST(ROUND(100 * o.shipping_fee) AS INTEGER) AS ship, SUM(COALESCE(f.paid,0)) AS paid\n FROM orders o JOIN order_items i USING (order_id) LEFT JOIN refunds f ON f.order_item_id = i.order_item_id\n WHERE o.status <> 'cancelled' AND date(o.order_ts, '+3 hours') BETWEEN '2025-01-01' AND '2025-12-31'\n GROUP BY o.order_id\n)\nSELECT COUNT(*) AS siparis_sayisi FROM baskets WHERE ship > 0 AND paid > 10 * ship"
+    ],
+    "ordered": false,
+    "signed": false,
+    "must_say": [],
+    "must_not_say": [],
+    "hakem": false,
+    "rubric": null
+   }
+  ]
+ },
+ "G074": {
+  "family": "bonus",
+  "scenario": "bozuk",
+  "turns": [
+   {
+    "action": [
+     "query"
+    ],
+    "golds": [
+     "WITH ord AS (SELECT orders.*,date(order_ts,'+3 hours') d,upper(nullif(trim(coupon_code),'')) code FROM orders), yr AS (SELECT * FROM ord WHERE d LIKE '2025-%'), sales AS (SELECT * FROM yr WHERE status<>'cancelled'), lines AS (SELECT sales.*,i.order_item_id,i.product_id,i.quantity q,i.unit_price price,i.discount_amount disc,round(i.quantity*i.unit_price-i.discount_amount,2) rev FROM sales JOIN order_items i USING(order_id)), tot AS (SELECT order_id,sum(q) units,count(distinct product_id) kinds,round(sum(rev),2) amount,round(sum(disc),2) discount FROM lines GROUP BY order_id), cart AS (SELECT * FROM sales JOIN tot USING(order_id)), buyers AS (SELECT * FROM customers WHERE is_deleted=0) SELECT count(*) FROM (SELECT customer_id FROM cart JOIN buyers USING(customer_id) GROUP BY customer_id HAVING count(*)>1 AND min(kinds)>=2)",
+     "WITH baskets AS (\n SELECT o.order_id, o.customer_id, COUNT(DISTINCT i.product_id) AS n\n FROM orders o JOIN customers c USING (customer_id) JOIN order_items i USING (order_id)\n WHERE o.status <> 'cancelled' AND date(o.order_ts, '+3 hours') BETWEEN '2025-01-01' AND '2025-12-31' AND c.is_deleted = 0\n GROUP BY o.order_id\n)\nSELECT COUNT(*) AS musteri_sayisi FROM (\n SELECT customer_id FROM baskets GROUP BY customer_id HAVING COUNT(*) >= 2 AND MIN(n) >= 2\n)"
+    ],
+    "ordered": false,
+    "signed": false,
+    "must_say": [],
+    "must_not_say": [],
+    "hakem": false,
+    "rubric": null
+   }
+  ]
+ },
+ "G075": {
+  "family": "bonus",
+  "scenario": "bozuk",
+  "turns": [
+   {
+    "action": [
+     "query"
+    ],
+    "golds": [
+     "WITH returns25 AS (SELECT * FROM returns WHERE return_date LIKE '2025-%') SELECT round(100.0*sum(refund_amount*(reason='Vazgeçtim'))/sum(refund_amount),2) FROM returns25",
+     "SELECT ROUND(100.0 * SUM(CASE WHEN r.reason = 'Vazgeçtim' THEN CAST(ROUND(100 * r.refund_amount) AS INTEGER) ELSE 0 END) / NULLIF(SUM(CAST(ROUND(100 * r.refund_amount) AS INTEGER)),0), 2) AS vazgectim_yuzdesi\nFROM returns r WHERE r.return_date BETWEEN '2025-01-01' AND '2025-12-31'"
+    ],
+    "ordered": false,
+    "signed": false,
+    "must_say": [],
+    "must_not_say": [],
+    "hakem": false,
+    "rubric": null
+   }
+  ]
+ },
+ "G076": {
+  "family": "bonus",
+  "scenario": "bozuk",
+  "turns": [
+   {
+    "action": [
+     "query"
+    ],
+    "golds": [
+     "WITH ord AS (SELECT orders.*,date(order_ts,'+3 hours') d,upper(nullif(trim(coupon_code),'')) code FROM orders), yr AS (SELECT * FROM ord WHERE d LIKE '2025-%'), sales AS (SELECT * FROM yr WHERE status<>'cancelled'), lines AS (SELECT sales.*,i.order_item_id,i.product_id,i.quantity q,i.unit_price price,i.discount_amount disc,round(i.quantity*i.unit_price-i.discount_amount,2) rev FROM sales JOIN order_items i USING(order_id)), tot AS (SELECT order_id,sum(q) units,count(distinct product_id) kinds,round(sum(rev),2) amount,round(sum(disc),2) discount FROM lines GROUP BY order_id), cart AS (SELECT * FROM sales JOIN tot USING(order_id)) SELECT round(sum(discount),2) FROM cart WHERE kinds=1",
+     "SELECT ROUND(COALESCE(SUM(discount),0) / 100.0, 2) AS indirim_tl FROM (\n SELECT SUM(CAST(ROUND(100 * i.discount_amount) AS INTEGER)) AS discount FROM orders o JOIN order_items i USING (order_id) WHERE o.status <> 'cancelled' AND date(o.order_ts, '+3 hours') BETWEEN '2025-01-01' AND '2025-12-31'\n GROUP BY o.order_id HAVING COUNT(DISTINCT i.product_id) = 1\n)",
+     "SELECT ROUND(COALESCE(SUM(discount),0) / 100.0, 2) AS indirim_tl FROM (\n SELECT SUM(CAST(ROUND(100 * i.discount_amount) AS INTEGER)) AS discount FROM orders o JOIN order_items i USING (order_id) WHERE o.status <> 'cancelled' AND date(o.order_ts, '+3 hours') BETWEEN '2025-01-01' AND '2025-12-31'\n GROUP BY o.customer_id HAVING COUNT(DISTINCT i.product_id) = 1\n)"
+    ],
+    "ordered": false,
+    "signed": false,
+    "must_say": [],
+    "must_not_say": [],
+    "hakem": false,
+    "rubric": null
+   }
+  ]
+ },
+ "G077": {
+  "family": "bonus",
+  "scenario": "bozuk",
+  "turns": [
+   {
+    "action": [
+     "query"
+    ],
+    "golds": [
+     "WITH ord AS (SELECT orders.*,date(order_ts,'+3 hours') d,upper(nullif(trim(coupon_code),'')) code FROM orders), yr AS (SELECT * FROM ord WHERE d LIKE '2025-%'), sales AS (SELECT * FROM yr WHERE status<>'cancelled'), x AS (SELECT d,round(sum(shipping_fee),2) v FROM sales GROUP BY d) SELECT d,v FROM x WHERE v=(SELECT max(v) FROM x)",
+     "WITH daily AS (\n SELECT date(o.order_ts, '+3 hours') AS d, SUM(CAST(ROUND(100 * o.shipping_fee) AS INTEGER)) AS ship FROM orders o WHERE o.status <> 'cancelled' AND date(o.order_ts, '+3 hours') BETWEEN '2025-01-01' AND '2025-12-31' GROUP BY d\n)\nSELECT d AS tarih, ROUND(ship / 100.0, 2) AS kargo_tl FROM daily\nWHERE ship = (SELECT MAX(ship) FROM daily) ORDER BY d"
+    ],
+    "ordered": false,
+    "signed": false,
+    "must_say": [],
+    "must_not_say": [],
+    "hakem": false,
+    "rubric": null
+   }
+  ]
+ },
+ "G078": {
+  "family": "bonus",
+  "scenario": "bozuk",
+  "turns": [
+   {
+    "action": [
+     "query"
+    ],
+    "golds": [
+     "WITH ord AS (SELECT orders.*,date(order_ts,'+3 hours') d,upper(nullif(trim(coupon_code),'')) code FROM orders), yr AS (SELECT * FROM ord WHERE d LIKE '2025-%'), sales AS (SELECT * FROM yr WHERE status<>'cancelled'), lines AS (SELECT sales.*,i.order_item_id,i.product_id,i.quantity q,i.unit_price price,i.discount_amount disc,round(i.quantity*i.unit_price-i.discount_amount,2) rev FROM sales JOIN order_items i USING(order_id)) SELECT count(*) FROM (SELECT product_id FROM lines GROUP BY product_id HAVING sum(CASE WHEN code IS NULL THEN -q ELSE q END)>0)",
+     "SELECT COUNT(*) AS urun_sayisi FROM (\n SELECT i.product_id FROM orders o JOIN order_items i USING (order_id) WHERE o.status <> 'cancelled' AND date(o.order_ts, '+3 hours') BETWEEN '2025-01-01' AND '2025-12-31'\n GROUP BY i.product_id HAVING SUM(CASE WHEN NULLIF(upper(trim(o.coupon_code)), '') IS NULL THEN -i.quantity ELSE i.quantity END) > 0\n)"
+    ],
+    "ordered": false,
+    "signed": false,
+    "must_say": [],
+    "must_not_say": [],
+    "hakem": false,
+    "rubric": null
+   }
+  ]
+ },
+ "G079": {
+  "family": "bonus",
+  "scenario": "bozuk",
+  "turns": [
+   {
+    "action": [
+     "query"
+    ],
+    "golds": [
+     "WITH ord AS (SELECT orders.*,date(order_ts,'+3 hours') d,upper(nullif(trim(coupon_code),'')) code FROM orders), yr AS (SELECT * FROM ord WHERE d LIKE '2025-%'), sales AS (SELECT * FROM yr WHERE status<>'cancelled'), buyers AS (SELECT * FROM customers WHERE is_deleted=0) SELECT k,count(*) FROM (SELECT (cast(substr(d,6,2) AS integer)+2)/3 k,customer_id FROM sales JOIN buyers USING(customer_id) GROUP BY k,customer_id HAVING max(strftime('%w',d)='6') AND max(strftime('%w',d)='0')) GROUP BY k ORDER BY k",
+     "WITH quarters(q) AS (VALUES (1),(2),(3),(4)), both_days AS (\n SELECT ((CAST(strftime('%m', o.order_ts, '+3 hours') AS INTEGER) + 2) / 3) AS q, o.customer_id FROM orders o JOIN customers c USING (customer_id)\n WHERE o.status <> 'cancelled' AND date(o.order_ts, '+3 hours') BETWEEN '2025-01-01' AND '2025-12-31' AND c.is_deleted = 0 AND strftime('%w', o.order_ts, '+3 hours') IN ('0','6')\n GROUP BY q, o.customer_id HAVING COUNT(DISTINCT strftime('%w', o.order_ts, '+3 hours')) = 2\n)\nSELECT q AS ceyrek, COUNT(b.customer_id) AS musteri_sayisi\nFROM quarters LEFT JOIN both_days b USING (q) GROUP BY q ORDER BY q"
+    ],
+    "ordered": true,
+    "signed": false,
+    "must_say": [],
+    "must_not_say": [],
+    "hakem": false,
+    "rubric": null
+   }
+  ]
+ },
+ "G080": {
+  "family": "bonus",
+  "scenario": "bozuk",
+  "turns": [
+   {
+    "action": [
+     "query"
+    ],
+    "golds": [
+     "WITH ord AS (SELECT orders.*,date(order_ts,'+3 hours') d,upper(nullif(trim(coupon_code),'')) code FROM orders), yr AS (SELECT * FROM ord WHERE d LIKE '2025-%'), sales AS (SELECT * FROM yr WHERE status<>'cancelled'), lines AS (SELECT sales.*,i.order_item_id,i.product_id,i.quantity q,i.unit_price price,i.discount_amount disc,round(i.quantity*i.unit_price-i.discount_amount,2) rev FROM sales JOIN order_items i USING(order_id)), rtn AS (SELECT order_item_id,sum(quantity) back,sum(refund_amount) paid FROM returns GROUP BY order_item_id), netlines AS (SELECT lines.*,coalesce(back,0) ret,coalesce(paid,0) refund,round(rev-coalesce(paid,0),2) net FROM lines LEFT JOIN rtn USING(order_item_id)), ntot AS (SELECT order_id,sum(q) units,sum(ret) returned,round(sum(rev),2) amount,round(sum(net),2) balance,round(sum(refund),2) refunds FROM netlines GROUP BY order_id), basket AS (SELECT * FROM sales JOIN ntot USING(order_id)), tot AS (SELECT order_id,sum(q) units,count(distinct product_id) kinds,round(sum(rev),2) amount,round(sum(disc),2) discount FROM lines GROUP BY order_id) SELECT round(sum(refunds-discount),2) FROM basket JOIN tot USING(order_id) WHERE discount>0 AND refunds>discount",
+     "WITH refunds AS (\n SELECT r.order_item_id, SUM(CAST(ROUND(100 * r.refund_amount) AS INTEGER)) AS paid FROM returns r GROUP BY r.order_item_id\n), baskets AS (\n SELECT o.order_id, SUM(CAST(ROUND(100 * i.discount_amount) AS INTEGER)) AS discount, SUM(COALESCE(f.paid,0)) AS paid\n FROM orders o JOIN order_items i USING (order_id) LEFT JOIN refunds f ON f.order_item_id = i.order_item_id\n WHERE o.status <> 'cancelled' AND date(o.order_ts, '+3 hours') BETWEEN '2025-01-01' AND '2025-12-31'\n GROUP BY o.order_id\n)\nSELECT ROUND(COALESCE(SUM(paid - discount),0) / 100.0, 2) AS fark_tl\nFROM baskets WHERE discount > 0 AND paid > discount"
+    ],
+    "ordered": false,
+    "signed": false,
+    "must_say": [],
+    "must_not_say": [],
+    "hakem": false,
+    "rubric": null
+   }
+  ]
+ },
+ "G081": {
+  "family": "bonus",
+  "scenario": "bozuk",
+  "turns": [
+   {
+    "action": [
+     "query"
+    ],
+    "golds": [
+     "WITH ord AS (SELECT orders.*,date(order_ts,'+3 hours') d,upper(nullif(trim(coupon_code),'')) code FROM orders), yr AS (SELECT * FROM ord WHERE d LIKE '2025-%'), sales AS (SELECT * FROM yr WHERE status<>'cancelled'), lines AS (SELECT sales.*,i.order_item_id,i.product_id,i.quantity q,i.unit_price price,i.discount_amount disc,round(i.quantity*i.unit_price-i.discount_amount,2) rev FROM sales JOIN order_items i USING(order_id)), tot AS (SELECT order_id,sum(q) units,count(distinct product_id) kinds,round(sum(rev),2) amount,round(sum(disc),2) discount FROM lines GROUP BY order_id), cart AS (SELECT * FROM sales JOIN tot USING(order_id)) SELECT count(*) FROM cart WHERE status='delivered' AND amount<=1000 AND round(amount+shipping_fee,2)>1000",
+     "WITH baskets AS (\n SELECT o.order_id, SUM(i.quantity * CAST(ROUND(100 * i.unit_price) AS INTEGER) - CAST(ROUND(100 * i.discount_amount) AS INTEGER)) AS revenue, CAST(ROUND(100 * o.shipping_fee) AS INTEGER) AS ship\n FROM orders o JOIN order_items i USING (order_id)\n WHERE o.status = 'delivered' AND date(o.order_ts, '+3 hours') BETWEEN '2025-01-01' AND '2025-12-31'\n GROUP BY o.order_id\n)\nSELECT COUNT(*) AS siparis_sayisi FROM baskets WHERE revenue <= 100000 AND revenue + ship > 100000"
+    ],
+    "ordered": false,
+    "signed": false,
+    "must_say": [],
+    "must_not_say": [],
+    "hakem": false,
+    "rubric": null
+   }
+  ]
+ },
+ "G082": {
+  "family": "bonus",
+  "scenario": "bozuk",
+  "turns": [
+   {
+    "action": [
+     "query"
+    ],
+    "golds": [
+     "WITH ord AS (SELECT orders.*,date(order_ts,'+3 hours') d,upper(nullif(trim(coupon_code),'')) code FROM orders), yr AS (SELECT * FROM ord WHERE d LIKE '2025-%'), sales AS (SELECT * FROM yr WHERE status<>'cancelled'), lines AS (SELECT sales.*,i.order_item_id,i.product_id,i.quantity q,i.unit_price price,i.discount_amount disc,round(i.quantity*i.unit_price-i.discount_amount,2) rev FROM sales JOIN order_items i USING(order_id)), tot AS (SELECT order_id,sum(q) units,count(distinct product_id) kinds,round(sum(rev),2) amount,round(sum(disc),2) discount FROM lines GROUP BY order_id), cart AS (SELECT * FROM sales JOIN tot USING(order_id)), x AS (SELECT customer_id FROM sales GROUP BY customer_id HAVING count(*)>=2 AND count(*)=count(distinct substr(d,1,7))) SELECT round(100.0*sum(amount*(customer_id IN (SELECT customer_id FROM x)))/sum(amount),2) FROM cart",
+     "WITH baskets AS (\n SELECT o.order_id, o.customer_id, strftime('%m', o.order_ts, '+3 hours') AS m, SUM(i.quantity * CAST(ROUND(100 * i.unit_price) AS INTEGER) - CAST(ROUND(100 * i.discount_amount) AS INTEGER)) AS revenue\n FROM orders o JOIN order_items i USING (order_id)\n WHERE o.status <> 'cancelled' AND date(o.order_ts, '+3 hours') BETWEEN '2025-01-01' AND '2025-12-31'\n GROUP BY o.order_id\n), buyers AS (\n SELECT customer_id, SUM(revenue) AS total_rev, COUNT(*) AS orders_n, COUNT(DISTINCT m) AS months_n\n FROM baskets GROUP BY customer_id\n)\nSELECT ROUND(100.0 * SUM(CASE WHEN orders_n >= 2 AND orders_n = months_n THEN total_rev ELSE 0 END) / NULLIF(SUM(total_rev),0), 2) AS ciro_yuzdesi\nFROM buyers"
+    ],
+    "ordered": false,
+    "signed": false,
+    "must_say": [],
+    "must_not_say": [],
+    "hakem": false,
+    "rubric": null
+   }
+  ]
+ },
+ "G083": {
+  "family": "bonus",
+  "scenario": "bozuk",
+  "turns": [
+   {
+    "action": [
+     "query"
+    ],
+    "golds": [
+     "WITH ord AS (SELECT orders.*,date(order_ts,'+3 hours') d,upper(nullif(trim(coupon_code),'')) code FROM orders), yr AS (SELECT * FROM ord WHERE d LIKE '2025-%'), sales AS (SELECT * FROM yr WHERE status<>'cancelled'), lines AS (SELECT sales.*,i.order_item_id,i.product_id,i.quantity q,i.unit_price price,i.discount_amount disc,round(i.quantity*i.unit_price-i.discount_amount,2) rev FROM sales JOIN order_items i USING(order_id)), buyers AS (SELECT * FROM customers WHERE is_deleted=0) SELECT max(n) FROM (SELECT customer_id,product_id,sum(q) n FROM lines JOIN buyers USING(customer_id) GROUP BY customer_id,product_id)",
+     "SELECT MAX(units) AS en_fazla_adet FROM (\n SELECT SUM(i.quantity) AS units FROM orders o JOIN customers c USING (customer_id) JOIN order_items i USING (order_id)\n WHERE o.status <> 'cancelled' AND date(o.order_ts, '+3 hours') BETWEEN '2025-01-01' AND '2025-12-31' AND c.is_deleted = 0\n GROUP BY o.customer_id, i.product_id\n)",
+     "SELECT MAX(units) AS en_fazla_adet FROM (\n SELECT SUM(i.quantity) AS units FROM orders o JOIN customers c USING (customer_id) JOIN order_items i USING (order_id)\n WHERE o.status <> 'cancelled' AND date(o.order_ts, '+3 hours') BETWEEN '2025-01-01' AND '2025-12-31'\n GROUP BY o.customer_id, i.product_id\n)"
+    ],
+    "ordered": false,
+    "signed": false,
+    "must_say": [],
+    "must_not_say": [],
+    "hakem": false,
+    "rubric": null
+   }
+  ]
+ },
+ "G084": {
+  "family": "bonus",
+  "scenario": "bozuk",
+  "turns": [
+   {
+    "action": [
+     "query"
+    ],
+    "golds": [
+     "WITH ord AS (SELECT orders.*,date(order_ts,'+3 hours') d,upper(nullif(trim(coupon_code),'')) code FROM orders), yr AS (SELECT * FROM ord WHERE d LIKE '2025-%'), sales AS (SELECT * FROM yr WHERE status<>'cancelled'), lines AS (SELECT sales.*,i.order_item_id,i.product_id,i.quantity q,i.unit_price price,i.discount_amount disc,round(i.quantity*i.unit_price-i.discount_amount,2) rev FROM sales JOIN order_items i USING(order_id)), tot AS (SELECT order_id,sum(q) units,count(distinct product_id) kinds,round(sum(rev),2) amount,round(sum(disc),2) discount FROM lines GROUP BY order_id), cart AS (SELECT * FROM sales JOIN tot USING(order_id)) SELECT round(sum(shipping_fee)*1.0/sum(units),2) FROM cart",
+     "WITH baskets AS (\n SELECT o.order_id, CAST(ROUND(100 * o.shipping_fee) AS INTEGER) AS ship, SUM(i.quantity) AS units\n FROM orders o JOIN order_items i USING (order_id)\n WHERE o.status <> 'cancelled' AND date(o.order_ts, '+3 hours') BETWEEN '2025-01-01' AND '2025-12-31'\n GROUP BY o.order_id\n)\nSELECT ROUND(SUM(ship) / (100.0 * NULLIF(SUM(units),0)), 2) AS parca_basina_kargo_tl FROM baskets"
+    ],
+    "ordered": false,
+    "signed": false,
+    "must_say": [],
+    "must_not_say": [],
+    "hakem": false,
+    "rubric": null
+   }
+  ]
+ },
+ "G085": {
+  "family": "bonus",
+  "scenario": "bozuk",
+  "turns": [
+   {
+    "action": [
+     "query"
+    ],
+    "golds": [
+     "WITH ord AS (SELECT orders.*,date(order_ts,'+3 hours') d,upper(nullif(trim(coupon_code),'')) code FROM orders), yr AS (SELECT * FROM ord WHERE d LIKE '2025-%'), sales AS (SELECT * FROM yr WHERE status<>'cancelled'), lines AS (SELECT sales.*,i.order_item_id,i.product_id,i.quantity q,i.unit_price price,i.discount_amount disc,round(i.quantity*i.unit_price-i.discount_amount,2) rev FROM sales JOIN order_items i USING(order_id)), rtn AS (SELECT order_item_id,sum(quantity) back,sum(refund_amount) paid FROM returns GROUP BY order_item_id), netlines AS (SELECT lines.*,coalesce(back,0) ret,coalesce(paid,0) refund,round(rev-coalesce(paid,0),2) net FROM lines LEFT JOIN rtn USING(order_item_id)) SELECT round(sum(disc),2) FROM netlines WHERE q=ret",
+     "WITH returned AS (\n SELECT order_item_id, SUM(quantity) AS units FROM returns GROUP BY order_item_id\n)\nSELECT ROUND(COALESCE(SUM(CAST(ROUND(100 * i.discount_amount) AS INTEGER)),0) / 100.0, 2) AS indirim_tl\nFROM orders o JOIN order_items i USING (order_id) JOIN returned t ON t.order_item_id = i.order_item_id\nWHERE o.status <> 'cancelled' AND date(o.order_ts, '+3 hours') BETWEEN '2025-01-01' AND '2025-12-31' AND t.units = i.quantity"
+    ],
+    "ordered": false,
+    "signed": false,
+    "must_say": [],
+    "must_not_say": [],
+    "hakem": false,
+    "rubric": null
+   }
+  ]
+ },
+ "G086": {
+  "family": "bonus",
+  "scenario": "bozuk",
+  "turns": [
+   {
+    "action": [
+     "query"
+    ],
+    "golds": [
+     "WITH ord AS (SELECT orders.*,date(order_ts,'+3 hours') d,upper(nullif(trim(coupon_code),'')) code FROM orders), yr AS (SELECT * FROM ord WHERE d LIKE '2025-%'), sales AS (SELECT * FROM yr WHERE status<>'cancelled'), lines AS (SELECT sales.*,i.order_item_id,i.product_id,i.quantity q,i.unit_price price,i.discount_amount disc,round(i.quantity*i.unit_price-i.discount_amount,2) rev FROM sales JOIN order_items i USING(order_id)) SELECT count(*) FROM (SELECT product_id FROM lines GROUP BY product_id HAVING count(distinct substr(d,1,7))=12)",
+     "SELECT COUNT(*) AS urun_sayisi FROM (\n SELECT i.product_id FROM orders o JOIN order_items i USING (order_id) WHERE o.status <> 'cancelled' AND date(o.order_ts, '+3 hours') BETWEEN '2025-01-01' AND '2025-12-31'\n GROUP BY i.product_id HAVING COUNT(DISTINCT strftime('%m', o.order_ts, '+3 hours')) = 12\n)"
+    ],
+    "ordered": false,
+    "signed": false,
+    "must_say": [],
+    "must_not_say": [],
+    "hakem": false,
+    "rubric": null
+   }
+  ]
+ },
+ "G087": {
+  "family": "bonus",
+  "scenario": "bozuk",
+  "turns": [
+   {
+    "action": [
+     "query"
+    ],
+    "golds": [
+     "WITH ord AS (SELECT orders.*,date(order_ts,'+3 hours') d,upper(nullif(trim(coupon_code),'')) code FROM orders), yr AS (SELECT * FROM ord WHERE d LIKE '2025-%'), sales AS (SELECT * FROM yr WHERE status<>'cancelled'), buyers AS (SELECT * FROM customers WHERE is_deleted=0) SELECT count(distinct customer_id) FROM (SELECT customer_id FROM sales JOIN buyers USING(customer_id) GROUP BY customer_id,substr(d,1,7) HAVING count(distinct code)>=2)",
+     "SELECT COUNT(DISTINCT customer_id) AS musteri_sayisi FROM (\n SELECT o.customer_id FROM orders o JOIN customers c USING (customer_id) WHERE o.status <> 'cancelled' AND date(o.order_ts, '+3 hours') BETWEEN '2025-01-01' AND '2025-12-31' AND c.is_deleted = 0\n GROUP BY o.customer_id, strftime('%m', o.order_ts, '+3 hours') HAVING COUNT(DISTINCT NULLIF(upper(trim(o.coupon_code)), '')) >= 2\n)"
+    ],
+    "ordered": false,
+    "signed": false,
+    "must_say": [],
+    "must_not_say": [],
+    "hakem": false,
+    "rubric": null
+   }
+  ]
+ },
+ "G088": {
+  "family": "bonus",
+  "scenario": "bozuk",
+  "turns": [
+   {
+    "action": [
+     "query"
+    ],
+    "golds": [
+     "WITH ord AS (SELECT orders.*,date(order_ts,'+3 hours') d,upper(nullif(trim(coupon_code),'')) code FROM orders), yr AS (SELECT * FROM ord WHERE d LIKE '2025-%'), sales AS (SELECT * FROM yr WHERE status<>'cancelled'), lines AS (SELECT sales.*,i.order_item_id,i.product_id,i.quantity q,i.unit_price price,i.discount_amount disc,round(i.quantity*i.unit_price-i.discount_amount,2) rev FROM sales JOIN order_items i USING(order_id)), rtn AS (SELECT order_item_id,sum(quantity) back,sum(refund_amount) paid FROM returns GROUP BY order_item_id), netlines AS (SELECT lines.*,coalesce(back,0) ret,coalesce(paid,0) refund,round(rev-coalesce(paid,0),2) net FROM lines LEFT JOIN rtn USING(order_item_id)), ntot AS (SELECT order_id,sum(q) units,sum(ret) returned,round(sum(rev),2) amount,round(sum(net),2) balance,round(sum(refund),2) refunds FROM netlines GROUP BY order_id), basket AS (SELECT * FROM sales JOIN ntot USING(order_id)), town AS (SELECT customers.*,nullif(lower(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(trim(city),'İ','i'),'ı','i'),'Ğ','g'),'ğ','g'),'Ş','s'),'ş','s'),'Ç','c'),'ç','c'),'Ü','u'),'ü','u')),'') place FROM customers) SELECT round(100.0*avg(n=0),2) FROM (SELECT customer_id,sum(returned) n FROM basket JOIN town USING(customer_id) WHERE place='istanbul' AND is_deleted=0 GROUP BY customer_id)",
+     "WITH buyers AS (\n SELECT o.customer_id, COUNT(r.return_id) AS n\n FROM orders o JOIN customers c USING (customer_id) JOIN order_items i USING (order_id) LEFT JOIN returns r ON r.order_item_id = i.order_item_id\n WHERE o.status <> 'cancelled' AND date(o.order_ts, '+3 hours') BETWEEN '2025-01-01' AND '2025-12-31' AND c.is_deleted = 0 AND lower(replace(replace(trim(c.city), 'İ', 'i'), 'ı', 'i')) = 'istanbul'\n GROUP BY o.customer_id\n)\nSELECT ROUND(100.0 * AVG(n = 0), 2) AS iadesiz_yuzde FROM buyers"
+    ],
+    "ordered": false,
+    "signed": false,
+    "must_say": [],
+    "must_not_say": [],
+    "hakem": false,
+    "rubric": null
+   }
+  ]
+ },
+ "G089": {
+  "family": "bonus",
+  "scenario": "bozuk",
+  "turns": [
+   {
+    "action": [
+     "query"
+    ],
+    "golds": [
+     "WITH ord AS (SELECT orders.*,date(order_ts,'+3 hours') d,upper(nullif(trim(coupon_code),'')) code FROM orders), yr AS (SELECT * FROM ord WHERE d LIKE '2025-%'), sales AS (SELECT * FROM yr WHERE status<>'cancelled'), lines AS (SELECT sales.*,i.order_item_id,i.product_id,i.quantity q,i.unit_price price,i.discount_amount disc,round(i.quantity*i.unit_price-i.discount_amount,2) rev FROM sales JOIN order_items i USING(order_id)) SELECT count(distinct order_id) FROM lines JOIN products USING(product_id) WHERE shipping_fee=0 AND is_active=0",
+     "SELECT COUNT(DISTINCT o.order_id) AS siparis_sayisi\nFROM orders o JOIN order_items i USING (order_id) JOIN products p ON p.product_id = i.product_id\nWHERE o.status <> 'cancelled' AND date(o.order_ts, '+3 hours') BETWEEN '2025-01-01' AND '2025-12-31' AND o.shipping_fee = 0 AND p.is_active = 0"
+    ],
+    "ordered": false,
+    "signed": false,
+    "must_say": [],
+    "must_not_say": [],
+    "hakem": false,
+    "rubric": null
+   }
+  ]
+ },
+ "G090": {
+  "family": "bonus",
+  "scenario": "bozuk",
+  "turns": [
+   {
+    "action": [
+     "query"
+    ],
+    "golds": [
+     "WITH returns25 AS (SELECT * FROM returns WHERE return_date LIKE '2025-%'), x AS (SELECT substr(return_date,1,7) m,round(sum(refund_amount),2) v FROM returns25 GROUP BY m) SELECT sum(v>prev) FROM (SELECT v,lag(v) OVER(ORDER BY m) prev FROM x)",
+     "WITH RECURSIVE months(m) AS (\n SELECT 1 UNION ALL SELECT m + 1 FROM months WHERE m < 12\n), totals AS (\n SELECT m, COALESCE(SUM(CAST(ROUND(100 * r.refund_amount) AS INTEGER)),0) AS paid FROM months\n LEFT JOIN returns r ON CAST(strftime('%m',r.return_date) AS INTEGER) = m AND r.return_date BETWEEN '2025-01-01' AND '2025-12-31'\n GROUP BY m\n)\nSELECT COUNT(*) AS ay_sayisi FROM totals t JOIN totals p ON p.m = t.m - 1 WHERE t.paid > p.paid"
+    ],
+    "ordered": false,
+    "signed": false,
+    "must_say": [],
+    "must_not_say": [],
+    "hakem": false,
+    "rubric": null
+   }
+  ]
+ },
+ "G091": {
+  "family": "bonus",
+  "scenario": "analitik",
+  "turns": [
+   {
+    "action": [
+     "query"
+    ],
+    "golds": [
+     "WITH returns25 AS (SELECT * FROM returns WHERE return_date LIKE '2025-%'), x AS (SELECT return_date,count(*) n FROM returns25 GROUP BY return_date) SELECT sum(n>2) AS asilan_gun,sum(max(n-2,0)) AS fazla_kayit,max(n) AS zirve FROM x",
+     "WITH daily AS (\n SELECT r.return_date, COUNT(*) AS n FROM returns r WHERE r.return_date BETWEEN '2025-01-01' AND '2025-12-31' GROUP BY r.return_date\n)\nSELECT COUNT(CASE WHEN n > 2 THEN 1 END) AS kapasite_asilan_gun,\n       COALESCE(SUM(MAX(n - 2, 0)),0) AS fazla_kayit, COALESCE(MAX(n),0) AS en_yogun_gun_kayit\nFROM daily"
+    ],
+    "ordered": false,
+    "signed": false,
+    "must_say": [],
+    "must_not_say": [],
+    "hakem": true,
+    "rubric": "1. İkiden fazla kayıt gelen gün sayısını doğru verir. 2. Kapasiteyi aşan kayıtların toplamını ve en yoğun gündeki yükü belirtir. 3. Bu yükün aynı gün işleme hedefi açısından anlamını açıklar."
+   }
+  ]
+ },
+ "G092": {
+  "family": "bonus",
+  "scenario": "analitik",
+  "turns": [
+   {
+    "action": [
+     "query"
+    ],
+    "golds": [
+     "WITH ord AS (SELECT orders.*,date(order_ts,'+3 hours') d,upper(nullif(trim(coupon_code),'')) code FROM orders), yr AS (SELECT * FROM ord WHERE d LIKE '2025-%'), sales AS (SELECT * FROM yr WHERE status<>'cancelled'), lines AS (SELECT sales.*,i.order_item_id,i.product_id,i.quantity q,i.unit_price price,i.discount_amount disc,round(i.quantity*i.unit_price-i.discount_amount,2) rev FROM sales JOIN order_items i USING(order_id)), rtn AS (SELECT order_item_id,sum(quantity) back,sum(refund_amount) paid FROM returns GROUP BY order_item_id), netlines AS (SELECT lines.*,coalesce(back,0) ret,coalesce(paid,0) refund,round(rev-coalesce(paid,0),2) net FROM lines LEFT JOIN rtn USING(order_item_id)), x AS (SELECT substr(d,1,7) m,round(sum(disc),2) indirim,round(sum(refund),2) odeme FROM netlines GROUP BY m) SELECT round(sum(indirim),2) AS indirim_tl,round(sum(odeme),2) AS iade_tl,sum(odeme>indirim) AS ay FROM x",
+     "WITH refunds AS (\n SELECT r.order_item_id, SUM(CAST(ROUND(100 * r.refund_amount) AS INTEGER)) AS paid FROM returns r GROUP BY r.order_item_id\n), monthly AS (\n SELECT strftime('%m', o.order_ts, '+3 hours') AS m, SUM(CAST(ROUND(100 * i.discount_amount) AS INTEGER)) AS discount, SUM(COALESCE(f.paid,0)) AS paid\n FROM orders o JOIN order_items i USING (order_id) LEFT JOIN refunds f ON f.order_item_id = i.order_item_id WHERE o.status <> 'cancelled' AND date(o.order_ts, '+3 hours') BETWEEN '2025-01-01' AND '2025-12-31' GROUP BY m\n)\nSELECT ROUND(SUM(discount) / 100.0, 2) AS indirim_tl, ROUND(SUM(paid) / 100.0, 2) AS iade_tl,\n       SUM(paid > discount) AS iade_daha_yuksek_ay\nFROM monthly"
+    ],
+    "ordered": false,
+    "signed": false,
+    "must_say": [],
+    "must_not_say": [],
+    "hakem": true,
+    "rubric": "1. İptalsiz satışların yıllık indirim ve geri ödeme toplamlarını doğru verir. 2. Geri ödemenin indirimi aştığı sipariş aylarını doğru sayar. 3. Yıl toplamı ve ayların çoğunluğu için iddiayı ayrı ayrı değerlendirir."
+   }
+  ]
+ },
+ "G093": {
+  "family": "bonus",
+  "scenario": "analitik",
+  "turns": [
+   {
+    "action": [
+     "query"
+    ],
+    "golds": [
+     "WITH ord AS (SELECT orders.*,date(order_ts,'+3 hours') d,upper(nullif(trim(coupon_code),'')) code FROM orders), yr AS (SELECT * FROM ord WHERE d LIKE '2025-%'), sales AS (SELECT * FROM yr WHERE status<>'cancelled'), lines AS (SELECT sales.*,i.order_item_id,i.product_id,i.quantity q,i.unit_price price,i.discount_amount disc,round(i.quantity*i.unit_price-i.discount_amount,2) rev FROM sales JOIN order_items i USING(order_id)), x AS (SELECT refund_amount v,return_date>date(d,'+14 days') late FROM lines JOIN returns USING(order_item_id)) SELECT round(sum(v*late),2) AS gec_tutar,round(100.0*sum(v*late)/sum(v),2) AS gec_yuzde FROM x",
+     "WITH events AS (\n SELECT CAST(ROUND(100 * r.refund_amount) AS INTEGER) AS paid, r.return_date > date(o.order_ts, '+3 hours', '+14 days') AS late\n FROM orders o JOIN order_items i USING (order_id) JOIN returns r USING (order_item_id) WHERE o.status <> 'cancelled' AND date(o.order_ts, '+3 hours') BETWEEN '2025-01-01' AND '2025-12-31'\n)\nSELECT ROUND(COALESCE(SUM(paid * late),0) / 100.0, 2) AS gec_iade_tl,\n       ROUND(100.0 * SUM(paid * late) / NULLIF(SUM(paid),0), 2) AS gec_iade_yuzdesi\nFROM events"
+    ],
+    "ordered": false,
+    "signed": false,
+    "must_say": [],
+    "must_not_say": [],
+    "hakem": true,
+    "rubric": "1. 2025 satışlarına ait 14 günü aşan geri ödemelerin tutarını verir. 2. Payı bu satışların tüm kayıtlı geri ödemelerine göre hesaplar. 3. Erken raporda net cironun hangi yönde sapabileceğini açıklar."
+   }
+  ]
+ },
+ "G094": {
+  "family": "bonus",
+  "scenario": "analitik",
+  "turns": [
+   {
+    "action": [
+     "query"
+    ],
+    "golds": [
+     "WITH ord AS (SELECT orders.*,date(order_ts,'+3 hours') d,upper(nullif(trim(coupon_code),'')) code FROM orders), yr AS (SELECT * FROM ord WHERE d LIKE '2025-%'), sales AS (SELECT * FROM yr WHERE status<>'cancelled'), lines AS (SELECT sales.*,i.order_item_id,i.product_id,i.quantity q,i.unit_price price,i.discount_amount disc,round(i.quantity*i.unit_price-i.discount_amount,2) rev FROM sales JOIN order_items i USING(order_id)), tot AS (SELECT order_id,sum(q) units,count(distinct product_id) kinds,round(sum(rev),2) amount,round(sum(disc),2) discount FROM lines GROUP BY order_id), cart AS (SELECT * FROM sales JOIN tot USING(order_id)) SELECT CASE WHEN d<'2025-10-01' THEN 3 ELSE 4 END AS ceyrek,count(*) AS siparis,round(avg(amount),2) AS sepet,round(sum(amount),2) AS ciro FROM cart WHERE d>='2025-07-01' GROUP BY 1 ORDER BY 1",
+     "WITH baskets AS (\n SELECT o.order_id, ((CAST(strftime('%m', o.order_ts, '+3 hours') AS INTEGER) + 2) / 3) AS q, SUM(i.quantity * CAST(ROUND(100 * i.unit_price) AS INTEGER) - CAST(ROUND(100 * i.discount_amount) AS INTEGER)) AS revenue\n FROM orders o JOIN order_items i USING (order_id)\n WHERE o.status <> 'cancelled' AND date(o.order_ts, '+3 hours') BETWEEN '2025-01-01' AND '2025-12-31'\n GROUP BY o.order_id\n)\nSELECT q AS ceyrek, COUNT(*) AS siparis_sayisi, ROUND(AVG(revenue) / 100.0, 2) AS ortalama_sepet_tl,\n       ROUND(SUM(revenue) / 100.0, 2) AS ciro_tl\nFROM baskets WHERE q IN (3,4) GROUP BY q ORDER BY q"
+    ],
+    "ordered": false,
+    "signed": false,
+    "must_say": [],
+    "must_not_say": [],
+    "hakem": true,
+    "rubric": "1. İki çeyreğin iptalsiz sipariş sayılarını verir. 2. İki ortalamayı aynı sipariş kapsamıyla verir. 3. Değişimlerin birbirini desteklediğini veya dengelediğini doğru yorumlar."
+   }
+  ]
+ },
+ "G095": {
+  "family": "bonus",
+  "scenario": "analitik",
+  "turns": [
+   {
+    "action": [
+     "query"
+    ],
+    "golds": [
+     "WITH ord AS (SELECT orders.*,date(order_ts,'+3 hours') d,upper(nullif(trim(coupon_code),'')) code FROM orders), yr AS (SELECT * FROM ord WHERE d LIKE '2025-%'), sales AS (SELECT * FROM yr WHERE status<>'cancelled'), lines AS (SELECT sales.*,i.order_item_id,i.product_id,i.quantity q,i.unit_price price,i.discount_amount disc,round(i.quantity*i.unit_price-i.discount_amount,2) rev FROM sales JOIN order_items i USING(order_id)), tot AS (SELECT order_id,sum(q) units,count(distinct product_id) kinds,round(sum(rev),2) amount,round(sum(disc),2) discount FROM lines GROUP BY order_id), cart AS (SELECT * FROM sales JOIN tot USING(order_id)) SELECT round(sum(shipping_fee*(amount>=750)),2) AS vazgecilen_tl,round(100.0*sum(shipping_fee*(amount>=750))/sum(shipping_fee),2) AS pay FROM cart",
+     "WITH baskets AS (\n SELECT o.order_id, SUM(i.quantity * CAST(ROUND(100 * i.unit_price) AS INTEGER) - CAST(ROUND(100 * i.discount_amount) AS INTEGER)) AS revenue, CAST(ROUND(100 * o.shipping_fee) AS INTEGER) AS ship\n FROM orders o JOIN order_items i USING (order_id)\n WHERE o.status <> 'cancelled' AND date(o.order_ts, '+3 hours') BETWEEN '2025-01-01' AND '2025-12-31'\n GROUP BY o.order_id\n)\nSELECT ROUND(SUM(CASE WHEN revenue >= 75000 THEN ship ELSE 0 END) / 100.0, 2) AS kayip_tl,\n       ROUND(100.0 * SUM(CASE WHEN revenue >= 75000 THEN ship ELSE 0 END) / NULLIF(SUM(ship),0), 2) AS kayip_yuzdesi\nFROM baskets"
+    ],
+    "ordered": false,
+    "signed": false,
+    "must_say": [],
+    "must_not_say": [],
+    "hakem": true,
+    "rubric": "1. Eşiğe ulaşan iptalsiz sepetlerde kayıtlı kargo gelirinden vazgeçilecek TL tutarını verir. 2. Bunu toplam kargo gelirine oranlar. 3. Yorumu sabit satış senaryosuyla sınırlar, kâr ya da talep tahmini gibi sunmaz."
+   }
+  ]
+ },
+ "G096": {
+  "family": "bonus",
+  "scenario": "analitik",
+  "turns": [
+   {
+    "action": [
+     "query"
+    ],
+    "golds": [
+     "WITH RECURSIVE tree AS (SELECT category_id,name root FROM categories WHERE parent_id IS NULL UNION ALL SELECT c.category_id,t.root FROM categories c JOIN tree t ON c.parent_id=t.category_id), prod AS (SELECT * FROM products JOIN tree USING(category_id)), ord AS (SELECT orders.*,date(order_ts,'+3 hours') d,upper(nullif(trim(coupon_code),'')) code FROM orders), yr AS (SELECT * FROM ord WHERE d LIKE '2025-%'), sales AS (SELECT * FROM yr WHERE status<>'cancelled'), lines AS (SELECT sales.*,i.order_item_id,i.product_id,i.quantity q,i.unit_price price,i.discount_amount disc,round(i.quantity*i.unit_price-i.discount_amount,2) rev FROM sales JOIN order_items i USING(order_id)), x AS (SELECT root,name,sum(rev) v FROM prod JOIN lines USING(product_id) GROUP BY root,product_id), y AS (SELECT *,sum(v) OVER(PARTITION BY root) total,row_number() OVER(PARTITION BY root ORDER BY v DESC) k FROM x) SELECT root,name,round(100.0*v/total,2) AS pay FROM y WHERE k=1 ORDER BY v/total DESC LIMIT 2",
+     "WITH RECURSIVE tree(id, root) AS (\n SELECT category_id, category_id FROM categories WHERE parent_id IS NULL\n UNION ALL\n SELECT c.category_id, t.root FROM categories c JOIN tree t ON c.parent_id = t.id\n), sales AS (\n SELECT t.root, i.product_id, SUM(i.quantity * CAST(ROUND(100 * i.unit_price) AS INTEGER) - CAST(ROUND(100 * i.discount_amount) AS INTEGER)) AS revenue\n FROM orders o JOIN order_items i USING (order_id) JOIN products p ON p.product_id = i.product_id JOIN tree t ON t.id = p.category_id\n WHERE o.status <> 'cancelled' AND date(o.order_ts, '+3 hours') BETWEEN '2025-01-01' AND '2025-12-31' GROUP BY t.root, i.product_id\n), leaders AS (\n SELECT root, product_id, 100.0 * revenue / NULLIF(SUM(revenue) OVER (PARTITION BY root),0) AS share,\n        RANK() OVER (PARTITION BY root ORDER BY revenue DESC) AS pos\n FROM sales\n), ranked AS (\n SELECT root, product_id, share, DENSE_RANK() OVER (ORDER BY share DESC) AS place\n FROM leaders WHERE pos = 1 AND share IS NOT NULL\n)\nSELECT c.name AS ana_kategori, p.name AS lider_urun, ROUND(a.share, 2) AS pay_yuzdesi\nFROM ranked a JOIN categories c ON c.category_id = a.root JOIN products p ON p.product_id = a.product_id\nWHERE a.place <= 2 ORDER BY a.place, a.root, a.product_id"
+    ],
+    "ordered": true,
+    "signed": false,
+    "must_say": [],
+    "must_not_say": [],
+    "hakem": true,
+    "rubric": "1. En yüksek paylı ana kategoriyi ve lider ürününü doğru belirler. 2. İlk iki kategorinin kendi içlerindeki lider paylarını doğru verir. 3. Yoğunlaşma farkını paylar üzerinden yorumlar."
+   }
+  ]
+ },
+ "G097": {
+  "family": "bonus",
+  "scenario": "analitik",
+  "turns": [
+   {
+    "action": [
+     "query"
+    ],
+    "golds": [
+     "WITH ord AS (SELECT orders.*,date(order_ts,'+3 hours') d,upper(nullif(trim(coupon_code),'')) code FROM orders), hist AS (SELECT * FROM ord WHERE status<>'cancelled'), buyers AS (SELECT * FROM customers WHERE is_deleted=0), yr AS (SELECT * FROM ord WHERE d LIKE '2025-%'), sales AS (SELECT * FROM yr WHERE status<>'cancelled'), x AS (SELECT customer_id,min(return_date) first_ret FROM hist JOIN buyers USING(customer_id) JOIN order_items USING(order_id) JOIN returns USING(order_item_id) GROUP BY customer_id HAVING min(return_date) LIKE '2025-%'), y AS (SELECT x.customer_id,max(CASE WHEN d>first_ret THEN 1 ELSE 0 END) again FROM x LEFT JOIN sales USING(customer_id) GROUP BY x.customer_id) SELECT count(*) AS iade_eden,sum(again) AS geri_donen,round(100.0*avg(again),2) AS pay FROM y",
+     "WITH first_returns AS (\n SELECT o.customer_id, MIN(r.return_date) AS first_day\n FROM orders o JOIN order_items i USING (order_id) JOIN returns r USING (order_item_id) JOIN customers c ON c.customer_id = o.customer_id\n WHERE o.status <> 'cancelled' AND c.is_deleted = 0\n GROUP BY o.customer_id HAVING MIN(r.return_date) BETWEEN '2025-01-01' AND '2025-12-31'\n), followup AS (\n SELECT a.customer_id, MAX(CASE WHEN date(o.order_ts, '+3 hours') > a.first_day THEN 1 ELSE 0 END) AS repeated\n FROM first_returns a LEFT JOIN orders o ON o.customer_id = a.customer_id AND o.status <> 'cancelled' AND date(o.order_ts, '+3 hours') BETWEEN '2025-01-01' AND '2025-12-31'\n GROUP BY a.customer_id\n)\nSELECT COALESCE(SUM(repeated),0) AS tekrar_alan, ROUND(100.0 * AVG(repeated), 2) AS tekrar_yuzdesi FROM followup"
+    ],
+    "ordered": false,
+    "signed": false,
+    "must_say": [],
+    "must_not_say": [],
+    "hakem": true,
+    "rubric": "1. İlk iadesi 2025'te olan açık hesapları esas alır. 2. Daha sonraki bir günde yıl bitmeden alışveriş yapanların sayısını ve grup içi yüzdesini verir. 3. Gözlenen geri dönüşleri kupondan kaynaklanacak ek satış gibi sunmaz."
+   }
+  ]
+ },
+ "G098": {
+  "family": "bonus",
+  "scenario": "analitik",
+  "turns": [
+   {
+    "action": [
+     "query"
+    ],
+    "golds": [
+     "WITH ord AS (SELECT orders.*,date(order_ts,'+3 hours') d,upper(nullif(trim(coupon_code),'')) code FROM orders), yr AS (SELECT * FROM ord WHERE d LIKE '2025-%'), sales AS (SELECT * FROM yr WHERE status<>'cancelled'), lines AS (SELECT sales.*,i.order_item_id,i.product_id,i.quantity q,i.unit_price price,i.discount_amount disc,round(i.quantity*i.unit_price-i.discount_amount,2) rev FROM sales JOIN order_items i USING(order_id)), rtn AS (SELECT order_item_id,sum(quantity) back,sum(refund_amount) paid FROM returns GROUP BY order_item_id), netlines AS (SELECT lines.*,coalesce(back,0) ret,coalesce(paid,0) refund,round(rev-coalesce(paid,0),2) net FROM lines LEFT JOIN rtn USING(order_item_id)), x AS (SELECT product_id,name,round(sum(rev),2) a,round(sum(net),2) b FROM netlines JOIN products USING(product_id) GROUP BY product_id), y AS (SELECT name,row_number() OVER(ORDER BY a DESC,product_id) onceki,row_number() OVER(ORDER BY b DESC,product_id) sonraki FROM x) SELECT name,onceki,sonraki FROM y WHERE (onceki<=20)<>(sonraki<=20)",
+     "WITH refunds AS (\n SELECT r.order_item_id, SUM(CAST(ROUND(100 * r.refund_amount) AS INTEGER)) AS paid FROM returns r GROUP BY r.order_item_id\n), sales AS (\n SELECT i.product_id, SUM(i.quantity * CAST(ROUND(100 * i.unit_price) AS INTEGER) - CAST(ROUND(100 * i.discount_amount) AS INTEGER)) AS revenue, SUM(COALESCE(f.paid,0)) AS paid\n FROM orders o JOIN order_items i USING (order_id) LEFT JOIN refunds f ON f.order_item_id = i.order_item_id WHERE o.status <> 'cancelled' AND date(o.order_ts, '+3 hours') BETWEEN '2025-01-01' AND '2025-12-31' GROUP BY i.product_id\n), ranked AS (\n SELECT product_id, ROW_NUMBER() OVER (ORDER BY revenue DESC, product_id) AS old_rank,\n        ROW_NUMBER() OVER (ORDER BY revenue - paid DESC, product_id) AS new_rank\n FROM sales\n)\nSELECT p.name AS urun, a.old_rank AS eski_sira, a.new_rank AS yeni_sira\nFROM ranked a JOIN products p ON p.product_id = a.product_id\nWHERE (old_rank <= 20) <> (new_rank <= 20)\nORDER BY old_rank, new_rank"
+    ],
+    "ordered": false,
+    "signed": false,
+    "must_say": [],
+    "must_not_say": [],
+    "hakem": true,
+    "rubric": "1. İlk 20'den çıkan ürünleri doğru verir. 2. Net ciroya göre ilk 20'ye girenleri doğru verir. 3. Liste içindeki sıra değişimleriyle üyelik değişimini ayırarak ne kadarının değiştiğini belirtir."
+   }
+  ]
+ },
+ "G099": {
+  "family": "bonus",
+  "scenario": "analitik",
+  "turns": [
+   {
+    "action": [
+     "query"
+    ],
+    "golds": [
+     "WITH ord AS (SELECT orders.*,date(order_ts,'+3 hours') d,upper(nullif(trim(coupon_code),'')) code FROM orders), yr AS (SELECT * FROM ord WHERE d LIKE '2025-%'), sales AS (SELECT * FROM yr WHERE status<>'cancelled'), lines AS (SELECT sales.*,i.order_item_id,i.product_id,i.quantity q,i.unit_price price,i.discount_amount disc,round(i.quantity*i.unit_price-i.discount_amount,2) rev FROM sales JOIN order_items i USING(order_id)), tot AS (SELECT order_id,sum(q) units,count(distinct product_id) kinds,round(sum(rev),2) amount,round(sum(disc),2) discount FROM lines GROUP BY order_id), cart AS (SELECT * FROM sales JOIN tot USING(order_id)), town AS (SELECT customers.*,nullif(lower(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(trim(city),'İ','i'),'ı','i'),'Ğ','g'),'ğ','g'),'Ş','s'),'ş','s'),'Ç','c'),'ç','c'),'Ü','u'),'ü','u')),'') place FROM customers), x AS (SELECT place='istanbul' ist,amount FROM cart JOIN town USING(customer_id) WHERE place IS NOT NULL), y AS (SELECT *,row_number() OVER(PARTITION BY ist ORDER BY amount) k,count(*) OVER(PARTITION BY ist) n FROM x) SELECT CASE WHEN ist THEN 'İstanbul' ELSE 'Diğer' END,round(avg(amount),2) AS ortalama,round(avg(CASE WHEN k IN ((n+1)/2,(n+2)/2) THEN amount END),2) AS medyan FROM y GROUP BY ist",
+     "WITH baskets AS (\n SELECT o.order_id, CASE WHEN lower(replace(replace(trim(c.city), 'İ', 'i'), 'ı', 'i')) = 'istanbul' THEN 'İstanbul' ELSE 'Diğer' END AS area, SUM(i.quantity * CAST(ROUND(100 * i.unit_price) AS INTEGER) - CAST(ROUND(100 * i.discount_amount) AS INTEGER)) AS revenue\n FROM orders o JOIN customers c USING (customer_id) JOIN order_items i USING (order_id)\n WHERE o.status <> 'cancelled' AND date(o.order_ts, '+3 hours') BETWEEN '2025-01-01' AND '2025-12-31' AND NULLIF(trim(c.city),'') IS NOT NULL\n GROUP BY o.order_id\n), ordered AS (\n SELECT area, revenue, ROW_NUMBER() OVER (PARTITION BY area ORDER BY revenue, order_id) AS pos,\n        COUNT(*) OVER (PARTITION BY area) AS n\n FROM baskets\n)\nSELECT area AS bolge, ROUND(AVG(revenue) / 100.0, 2) AS ortalama_tl,\n       ROUND(AVG(CASE WHEN pos IN ((n+1)/2, (n+2)/2) THEN revenue END) / 100.0, 2) AS medyan_tl\nFROM ordered GROUP BY area ORDER BY area = 'İstanbul' DESC"
+    ],
+    "ordered": false,
+    "signed": false,
+    "must_say": [],
+    "must_not_say": [],
+    "hakem": true,
+    "rubric": "1. Yazım farklarını birleştirip şehri bilinen iki grubun ortalamalarını doğru verir. 2. İki grubun sepet medyanlarını verir. 3. İstanbul'un iki ölçüdeki konumunu doğru karşılaştırır."
+   }
+  ]
+ },
+ "G100": {
+  "family": "bonus",
+  "scenario": "analitik",
+  "turns": [
+   {
+    "action": [
+     "query"
+    ],
+    "golds": [
+     "WITH ord AS (SELECT orders.*,date(order_ts,'+3 hours') d,upper(nullif(trim(coupon_code),'')) code FROM orders), yr AS (SELECT * FROM ord WHERE d LIKE '2025-%'), sales AS (SELECT * FROM yr WHERE status<>'cancelled'), lines AS (SELECT sales.*,i.order_item_id,i.product_id,i.quantity q,i.unit_price price,i.discount_amount disc,round(i.quantity*i.unit_price-i.discount_amount,2) rev FROM sales JOIN order_items i USING(order_id)), tot AS (SELECT order_id,sum(q) units,count(distinct product_id) kinds,round(sum(rev),2) amount,round(sum(disc),2) discount FROM lines GROUP BY order_id), cart AS (SELECT * FROM sales JOIN tot USING(order_id)) SELECT sum(discount>250) AS etkilenen,round(sum(max(discount-250,0)),2) AS tasarruf,round(100.0*sum(max(discount-250,0))/sum(discount),2) AS pay FROM cart",
+     "WITH baskets AS (\n SELECT o.order_id, SUM(CAST(ROUND(100 * i.discount_amount) AS INTEGER)) AS discount\n FROM orders o JOIN order_items i USING (order_id)\n WHERE o.status <> 'cancelled' AND date(o.order_ts, '+3 hours') BETWEEN '2025-01-01' AND '2025-12-31'\n GROUP BY o.order_id\n)\nSELECT SUM(discount > 25000) AS etkilenen_sepet,\n       ROUND(SUM(MAX(discount - 25000,0)) / 100.0, 2) AS tasarruf_tl,\n       ROUND(100.0 * SUM(MAX(discount - 25000,0)) / NULLIF(SUM(discount),0), 2) AS tasarruf_yuzdesi\nFROM baskets"
+    ],
+    "ordered": false,
+    "signed": false,
+    "must_say": [],
+    "must_not_say": [],
+    "hakem": true,
+    "rubric": "1. Sepet toplamında 250 TL'yi aşanların sayısını doğru verir. 2. Sadece aşan kısmın toplam TL karşılığını ve tüm indirimler içindeki payını verir. 3. Tutarı sabit satış varsayımıyla yorumlar, gerçekleşmiş kazanç diye sunmaz."
+   }
+  ]
+ }
+}

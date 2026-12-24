@@ -46,18 +46,22 @@ python ask.py --db ecommerce_dev.db --chat
 
 | Komut | Ne yapar? |
 | --- | --- |
-| `/sql`, `/tablo` | Son cevabın sorgusunu ya da bütün satırlarını gösterir |
+| `/sql`, `/tablo` | Son çalışan sorguyu ya da onun bütün satırlarını gösterir |
 | `/gecmis`, `/ac 2`, `/sil 2` | Kayıtlı sohbetleri listeler, açıp sürdürür, siler |
 | `/yeni` | Yeni sohbet başlatır |
 | `/yardim`, `/cikis` | Komutları listeler, çıkar |
 
 Ctrl+C yalnızca o anki soruyu iptal eder. Sohbetler `~/.kuzey-market/sohbetler/` klasöründe düz metin olarak saklanır ve sonuç satırlarını, yani müşteri adlarını da içerir. Dosyalar yalnızca sahibine açıktır, `/sil` dosyayı gerçekten siler. Başka bir klasör için `KUZEY_SOHBET_KLASORU` tanımlayın.
 
-`--question` ile sorulan soruya asistan geri soru sorarsa terminalde cevap yazıp devam edebilirsiniz. Bir betikten çalıştırıldığında beklemez, geri soruyu yazıp biter.
+`--question` ile sorulan soruya asistan geri soru sorarsa terminalde cevap yazıp devam edebilirsiniz. Girdi ya da çıktı terminal değilse (betik, zamanlanmış görev) beklemez, geri soruyu yazıp biter.
 
 ### Süre ve maliyet
 
 `--question` ve sohbet her cevabın süresini ve tahmini maliyetini gösterir. Toplu çalıştırmada bunlar `results.json` dosyasına karışmaz, yanındaki `results.olcum.json` dosyasına yazılır: soru başına saniye, token ve dolar, ayrıca medyan, yüzde 95'lik süre ve toplam. Maliyet OpenAI liste fiyatıyla hesaplanan bir tahmindir.
+
+### Benzer örnek seçimi
+
+`--examples` eklenirse soruya en çok benzeyen, en fazla üç hazır soru-SQL örneği de modele gösterilir. Varsayılan kapalıdır, çünkü ölçümde anlamlı bir doğruluk artışı getirmedi. Ayrıntısı [bonus raporunda](docs/BONUS_RAPORU.md).
 
 ### Model ve erişim
 
@@ -100,6 +104,7 @@ soru ──> catalog.py: gerçek değerler (--db dosyasından okunur)
 | `asistan/catalog.py` | Kategorileri, ürün adlarını, şehir yazımlarını ve tarih aralığını veritabanından okur |
 | `asistan/database.py` | Güvenlik katmanı, SQL'in çalıştığı tek yer |
 | `asistan/llm.py` | OpenAI uyumlu istemci |
+| `asistan/examples.py`, `examples.sql` | Benzer örnek soru-SQL seçimi (`--examples`) |
 | `asistan/chat.py` | Sohbet ekranı ve komutları |
 | `asistan/chat_store.py` | Sohbetleri diske yazar ve okur |
 | `asistan/cost.py` | Soru başına süre, token ve maliyet |
@@ -165,6 +170,8 @@ python eval/run_eval.py --db ecommerce_dev.db eval/ikinci.db --runs 3 --out eval
 ```
 
 1.016 soru ve konuşmayla, üç veritabanında, canlı Worker üzerinden ölçüldü. Sorular arasında bozuk Türkçe, argo, WhatsApp dili, sesle yazdırma ve 3-5 turluk sohbetler var. Düzeltmeler bitene kadar hiç çalıştırılmayan 287 soruda 870 cevabın %98,6'sı doğru. Son kodla yapılan tekrar %98,0 verdi. E-posta sızıntısı ve veritabanında değişiklik olmadı. Bu sayıların sınırları ve hata analizi: [docs/DEGERLENDIRME.md](docs/DEGERLENDIRME.md). Tasarım notu: [docs/TASARIM_NOTU.md](docs/TASARIM_NOTU.md).
+
+Bonuslar (benzer örnek seçimi, tablo seçimi denemesi, süre ve maliyet, sohbet ekranı) ayrıca 100 yeni soruyla ölçüldü: [docs/BONUS_RAPORU.md](docs/BONUS_RAPORU.md).
 
 ## Bilinen eksikler
 

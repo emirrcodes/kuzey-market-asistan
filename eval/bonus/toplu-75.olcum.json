@@ -1,0 +1,612 @@
+{
+  "model": "gpt-6.1-terra",
+  "summary": {
+    "questions": 75,
+    "median_seconds": 4.65,
+    "p95_seconds": 9.67,
+    "mean_cost_usd": 0.00245,
+    "total_cost_usd": 0.183782
+  },
+  "questions": [
+    {
+      "id": "V1",
+      "seconds": 4.02,
+      "input_tokens": 4814,
+      "cached_tokens": 4218,
+      "output_tokens": 63,
+      "cost_usd": 0.001122
+    },
+    {
+      "id": "V2",
+      "seconds": 4.41,
+      "input_tokens": 4872,
+      "cached_tokens": 4220,
+      "output_tokens": 115,
+      "cost_usd": 0.001438
+    },
+    {
+      "id": "V3",
+      "seconds": 4.69,
+      "input_tokens": 4884,
+      "cached_tokens": 4221,
+      "output_tokens": 132,
+      "cost_usd": 0.001534
+    },
+    {
+      "id": "V4",
+      "seconds": 4.12,
+      "input_tokens": 4858,
+      "cached_tokens": 4221,
+      "output_tokens": 103,
+      "cost_usd": 0.001363
+    },
+    {
+      "id": "V5",
+      "seconds": 5.13,
+      "input_tokens": 4961,
+      "cached_tokens": 4228,
+      "output_tokens": 202,
+      "cost_usd": 0.001954
+    },
+    {
+      "id": "V6",
+      "seconds": 6.4,
+      "input_tokens": 5075,
+      "cached_tokens": 4223,
+      "output_tokens": 341,
+      "cost_usd": 0.002768
+    },
+    {
+      "id": "V7",
+      "seconds": 2.42,
+      "input_tokens": 4226,
+      "cached_tokens": 4223,
+      "output_tokens": 44,
+      "cost_usd": 0.000434
+    },
+    {
+      "id": "K1",
+      "seconds": 4.94,
+      "input_tokens": 4856,
+      "cached_tokens": 4217,
+      "output_tokens": 109,
+      "cost_usd": 0.001395
+    },
+    {
+      "id": "K2",
+      "seconds": 3.85,
+      "input_tokens": 4812,
+      "cached_tokens": 2923,
+      "output_tokens": 62,
+      "cost_usd": 0.002345
+    },
+    {
+      "id": "K3",
+      "seconds": 4.12,
+      "input_tokens": 4844,
+      "cached_tokens": 2923,
+      "output_tokens": 86,
+      "cost_usd": 0.002497
+    },
+    {
+      "id": "K4",
+      "seconds": 4.14,
+      "input_tokens": 4852,
+      "cached_tokens": 2923,
+      "output_tokens": 97,
+      "cost_usd": 0.00256
+    },
+    {
+      "id": "K5",
+      "seconds": 4.34,
+      "input_tokens": 4865,
+      "cached_tokens": 2923,
+      "output_tokens": 104,
+      "cost_usd": 0.002608
+    },
+    {
+      "id": "O1",
+      "seconds": 5.47,
+      "input_tokens": 4826,
+      "cached_tokens": 2923,
+      "output_tokens": 75,
+      "cost_usd": 0.002424
+    },
+    {
+      "id": "O2",
+      "seconds": 9.67,
+      "input_tokens": 9520,
+      "cached_tokens": 8442,
+      "output_tokens": 455,
+      "cost_usd": 0.003775
+    },
+    {
+      "id": "O3",
+      "seconds": 4.65,
+      "input_tokens": 4891,
+      "cached_tokens": 4220,
+      "output_tokens": 142,
+      "cost_usd": 0.001592
+    },
+    {
+      "id": "O4",
+      "seconds": 7.14,
+      "input_tokens": 4912,
+      "cached_tokens": 2923,
+      "output_tokens": 152,
+      "cost_usd": 0.002895
+    },
+    {
+      "id": "O5",
+      "seconds": 3.98,
+      "input_tokens": 4882,
+      "cached_tokens": 4224,
+      "output_tokens": 127,
+      "cost_usd": 0.001504
+    },
+    {
+      "id": "O6",
+      "seconds": 5.51,
+      "input_tokens": 4931,
+      "cached_tokens": 4218,
+      "output_tokens": 176,
+      "cost_usd": 0.001804
+    },
+    {
+      "id": "O7",
+      "seconds": 4.59,
+      "input_tokens": 4861,
+      "cached_tokens": 2923,
+      "output_tokens": 100,
+      "cost_usd": 0.002584
+    },
+    {
+      "id": "O8",
+      "seconds": 4.34,
+      "input_tokens": 4894,
+      "cached_tokens": 2923,
+      "output_tokens": 142,
+      "cost_usd": 0.002827
+    },
+    {
+      "id": "O9",
+      "seconds": 4.26,
+      "input_tokens": 4884,
+      "cached_tokens": 2923,
+      "output_tokens": 145,
+      "cost_usd": 0.002832
+    },
+    {
+      "id": "O10",
+      "seconds": 4.31,
+      "input_tokens": 4867,
+      "cached_tokens": 2923,
+      "output_tokens": 110,
+      "cost_usd": 0.00264
+    },
+    {
+      "id": "Z1",
+      "seconds": 4.83,
+      "input_tokens": 4985,
+      "cached_tokens": 4227,
+      "output_tokens": 225,
+      "cost_usd": 0.002094
+    },
+    {
+      "id": "Z2",
+      "seconds": 11.56,
+      "input_tokens": 5318,
+      "cached_tokens": 2923,
+      "output_tokens": 682,
+      "cost_usd": 0.005951
+    },
+    {
+      "id": "Z3",
+      "seconds": 7.42,
+      "input_tokens": 5057,
+      "cached_tokens": 2923,
+      "output_tokens": 320,
+      "cost_usd": 0.00388
+    },
+    {
+      "id": "Z4",
+      "seconds": 5.28,
+      "input_tokens": 4975,
+      "cached_tokens": 2923,
+      "output_tokens": 207,
+      "cost_usd": 0.003233
+    },
+    {
+      "id": "Z5",
+      "seconds": 6.83,
+      "input_tokens": 5064,
+      "cached_tokens": 2923,
+      "output_tokens": 335,
+      "cost_usd": 0.003962
+    },
+    {
+      "id": "Z6",
+      "seconds": 8.28,
+      "input_tokens": 5122,
+      "cached_tokens": 4230,
+      "output_tokens": 401,
+      "cost_usd": 0.003109
+    },
+    {
+      "id": "Z7",
+      "seconds": 6.27,
+      "input_tokens": 5047,
+      "cached_tokens": 2923,
+      "output_tokens": 281,
+      "cost_usd": 0.003675
+    },
+    {
+      "id": "Z8",
+      "seconds": 8.29,
+      "input_tokens": 5026,
+      "cached_tokens": 4219,
+      "output_tokens": 315,
+      "cost_usd": 0.002593
+    },
+    {
+      "id": "Z9",
+      "seconds": 4.31,
+      "input_tokens": 4897,
+      "cached_tokens": 2923,
+      "output_tokens": 131,
+      "cost_usd": 0.002775
+    },
+    {
+      "id": "Z10",
+      "seconds": 9.06,
+      "input_tokens": 9418,
+      "cached_tokens": 8450,
+      "output_tokens": 344,
+      "cost_usd": 0.00311
+    },
+    {
+      "id": "Z11",
+      "seconds": 5.36,
+      "input_tokens": 4887,
+      "cached_tokens": 4224,
+      "output_tokens": 129,
+      "cost_usd": 0.001519
+    },
+    {
+      "id": "D1",
+      "seconds": 2.07,
+      "input_tokens": 4224,
+      "cached_tokens": 2923,
+      "output_tokens": 40,
+      "cost_usd": 0.001647
+    },
+    {
+      "id": "D2",
+      "seconds": 2.29,
+      "input_tokens": 4230,
+      "cached_tokens": 2923,
+      "output_tokens": 57,
+      "cost_usd": 0.001738
+    },
+    {
+      "id": "D3",
+      "seconds": 2.32,
+      "input_tokens": 4223,
+      "cached_tokens": 2923,
+      "output_tokens": 45,
+      "cost_usd": 0.001671
+    },
+    {
+      "id": "D4",
+      "seconds": 3.06,
+      "input_tokens": 4222,
+      "cached_tokens": 2923,
+      "output_tokens": 55,
+      "cost_usd": 0.00172
+    },
+    {
+      "id": "D5",
+      "seconds": 2.02,
+      "input_tokens": 4241,
+      "cached_tokens": 2923,
+      "output_tokens": 38,
+      "cost_usd": 0.001654
+    },
+    {
+      "id": "D6",
+      "seconds": 7.12,
+      "input_tokens": 4937,
+      "cached_tokens": 2923,
+      "output_tokens": 289,
+      "cost_usd": 0.003605
+    },
+    {
+      "id": "D7",
+      "seconds": 5.93,
+      "input_tokens": 4939,
+      "cached_tokens": 2923,
+      "output_tokens": 219,
+      "cost_usd": 0.003257
+    },
+    {
+      "id": "D8",
+      "seconds": 8.3,
+      "input_tokens": 5121,
+      "cached_tokens": 4216,
+      "output_tokens": 446,
+      "cost_usd": 0.003346
+    },
+    {
+      "id": "D9",
+      "seconds": 4.74,
+      "input_tokens": 4872,
+      "cached_tokens": 2923,
+      "output_tokens": 122,
+      "cost_usd": 0.002705
+    },
+    {
+      "id": "D10",
+      "seconds": 2.25,
+      "input_tokens": 4224,
+      "cached_tokens": 2923,
+      "output_tokens": 54,
+      "cost_usd": 0.001717
+    },
+    {
+      "id": "D11",
+      "seconds": 1.94,
+      "input_tokens": 4221,
+      "cached_tokens": 2923,
+      "output_tokens": 38,
+      "cost_usd": 0.001634
+    },
+    {
+      "id": "D12",
+      "seconds": 7.15,
+      "input_tokens": 4907,
+      "cached_tokens": 2923,
+      "output_tokens": 148,
+      "cost_usd": 0.00287
+    },
+    {
+      "id": "S1",
+      "seconds": 3.91,
+      "input_tokens": 4843,
+      "cached_tokens": 2923,
+      "output_tokens": 88,
+      "cost_usd": 0.002506
+    },
+    {
+      "id": "S2",
+      "seconds": 3.78,
+      "input_tokens": 4840,
+      "cached_tokens": 2923,
+      "output_tokens": 83,
+      "cost_usd": 0.002478
+    },
+    {
+      "id": "S3",
+      "seconds": 4.28,
+      "input_tokens": 4882,
+      "cached_tokens": 2923,
+      "output_tokens": 129,
+      "cost_usd": 0.00275
+    },
+    {
+      "id": "S4",
+      "seconds": 3.98,
+      "input_tokens": 4894,
+      "cached_tokens": 4224,
+      "output_tokens": 137,
+      "cost_usd": 0.001566
+    },
+    {
+      "id": "S5",
+      "seconds": 4.52,
+      "input_tokens": 4896,
+      "cached_tokens": 2923,
+      "output_tokens": 126,
+      "cost_usd": 0.002749
+    },
+    {
+      "id": "S6",
+      "seconds": 5.64,
+      "input_tokens": 4927,
+      "cached_tokens": 4218,
+      "output_tokens": 177,
+      "cost_usd": 0.001805
+    },
+    {
+      "id": "S7",
+      "seconds": 6.66,
+      "input_tokens": 5011,
+      "cached_tokens": 4222,
+      "output_tokens": 295,
+      "cost_usd": 0.002475
+    },
+    {
+      "id": "S8",
+      "seconds": 5.67,
+      "input_tokens": 5067,
+      "cached_tokens": 2923,
+      "output_tokens": 306,
+      "cost_usd": 0.00382
+    },
+    {
+      "id": "S9",
+      "seconds": 6.11,
+      "input_tokens": 4964,
+      "cached_tokens": 4219,
+      "output_tokens": 244,
+      "cost_usd": 0.002176
+    },
+    {
+      "id": "S10",
+      "seconds": 6.39,
+      "input_tokens": 4864,
+      "cached_tokens": 2923,
+      "output_tokens": 109,
+      "cost_usd": 0.002632
+    },
+    {
+      "id": "S11",
+      "seconds": 4.76,
+      "input_tokens": 4940,
+      "cached_tokens": 4224,
+      "output_tokens": 177,
+      "cost_usd": 0.001812
+    },
+    {
+      "id": "S12",
+      "seconds": 5.9,
+      "input_tokens": 5007,
+      "cached_tokens": 4225,
+      "output_tokens": 308,
+      "cost_usd": 0.002533
+    },
+    {
+      "id": "S13",
+      "seconds": 2.04,
+      "input_tokens": 4231,
+      "cached_tokens": 2923,
+      "output_tokens": 45,
+      "cost_usd": 0.001679
+    },
+    {
+      "id": "S14",
+      "seconds": 2.47,
+      "input_tokens": 4232,
+      "cached_tokens": 2923,
+      "output_tokens": 55,
+      "cost_usd": 0.00173
+    },
+    {
+      "id": "S15",
+      "seconds": 9.58,
+      "input_tokens": 5209,
+      "cached_tokens": 4219,
+      "output_tokens": 585,
+      "cost_usd": 0.004126
+    },
+    {
+      "id": "T1",
+      "seconds": 6.04,
+      "input_tokens": 4880,
+      "cached_tokens": 2923,
+      "output_tokens": 186,
+      "cost_usd": 0.003033
+    },
+    {
+      "id": "T2",
+      "seconds": 3.79,
+      "input_tokens": 4858,
+      "cached_tokens": 2923,
+      "output_tokens": 103,
+      "cost_usd": 0.002596
+    },
+    {
+      "id": "T3",
+      "seconds": 4.36,
+      "input_tokens": 4877,
+      "cached_tokens": 4218,
+      "output_tokens": 128,
+      "cost_usd": 0.00151
+    },
+    {
+      "id": "T4",
+      "seconds": 4.42,
+      "input_tokens": 4931,
+      "cached_tokens": 4230,
+      "output_tokens": 168,
+      "cost_usd": 0.001752
+    },
+    {
+      "id": "T5",
+      "seconds": 3.85,
+      "input_tokens": 4865,
+      "cached_tokens": 4226,
+      "output_tokens": 106,
+      "cost_usd": 0.00138
+    },
+    {
+      "id": "T6",
+      "seconds": 4.53,
+      "input_tokens": 4886,
+      "cached_tokens": 4224,
+      "output_tokens": 131,
+      "cost_usd": 0.001528
+    },
+    {
+      "id": "T7",
+      "seconds": 5.17,
+      "input_tokens": 4946,
+      "cached_tokens": 4227,
+      "output_tokens": 219,
+      "cost_usd": 0.002025
+    },
+    {
+      "id": "T8",
+      "seconds": 3.99,
+      "input_tokens": 4889,
+      "cached_tokens": 4221,
+      "output_tokens": 133,
+      "cost_usd": 0.001544
+    },
+    {
+      "id": "T9",
+      "seconds": 6.42,
+      "input_tokens": 5019,
+      "cached_tokens": 2923,
+      "output_tokens": 272,
+      "cost_usd": 0.003602
+    },
+    {
+      "id": "T10",
+      "seconds": 13.13,
+      "input_tokens": 9713,
+      "cached_tokens": 7142,
+      "output_tokens": 710,
+      "cost_usd": 0.006478
+    },
+    {
+      "id": "T11",
+      "seconds": 9.78,
+      "input_tokens": 5019,
+      "cached_tokens": 4225,
+      "output_tokens": 379,
+      "cost_usd": 0.0029
+    },
+    {
+      "id": "T12",
+      "seconds": 2.23,
+      "input_tokens": 4225,
+      "cached_tokens": 2923,
+      "output_tokens": 47,
+      "cost_usd": 0.001683
+    },
+    {
+      "id": "T13",
+      "seconds": 2.18,
+      "input_tokens": 4223,
+      "cached_tokens": 2923,
+      "output_tokens": 41,
+      "cost_usd": 0.001651
+    },
+    {
+      "id": "T14",
+      "seconds": 2.02,
+      "input_tokens": 4226,
+      "cached_tokens": 2923,
+      "output_tokens": 43,
+      "cost_usd": 0.001664
+    },
+    {
+      "id": "T15",
+      "seconds": 5.58,
+      "input_tokens": 4946,
+      "cached_tokens": 2923,
+      "output_tokens": 214,
+      "cost_usd": 0.003239
+    }
+  ]
+}

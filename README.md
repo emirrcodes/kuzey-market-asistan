@@ -25,7 +25,7 @@ python ask.py --db ecommerce_dev.db --batch questions.json --out results.json
 
 `ecommerce_dev.db` case dosyasıdır, repoda yoktur. Veritabanının yolunu `--db` ile verin.
 
-`results.json` her soru için `id`, `question`, `sql`, `rows` ve `answer` alanlarını içerir. Netleştirme sorusunda ve reddedilen isteklerde `sql` ile `rows` `null` olur. Bir sorunun hatası diğerlerini durdurmaz, dosya her sorudan sonra yazılır.
+`results.json` her soru için `id`, `question`, `sql`, `rows` ve `answer` alanlarını içerir. Netleştirme sorusunda ve reddedilen isteklerde `sql` ile `rows` `null` olur. Bir sorunun hatası diğerlerini durdurmaz, dosya her sorudan sonra yazılır. Aynı adda eski bir sonuç dosyası varsa `results.json.onceki` adıyla saklanır.
 
 ### Model ve erişim
 
@@ -81,7 +81,7 @@ Koruma prompt'a bırakılmadı. Model ne yazarsa yazsın aşağıdakiler geçerl
 4. **SQLite authorizer.** Okuma dışındaki her işlem, sistem tabloları ve `customers.email` sorgu başlamadan reddedilir.
 5. **Sessiz hatalar.** SQLite'ın hatasız çalıştırdığı ama sonucu kesin yanlış olan üç yazım (`ORDER BY 'Ciro'`, `WHERE 1 = 0`, tanımlanıp kullanılmayan `WITH`) çalıştırılmaz, düzeltmesi için modele geri gönderilir.
 6. **Sınırlar.** 10 saniye, 500 satır, sonuç başına 1 milyon karakter ve SQLite için 256 MB ek bellek. Kesilen sonuç cevapta söylenir.
-7. **Metin maskesi.** Açıklama gibi serbest metinlerde geçen e-posta adresleri kopyada ve cevapta gizlenir.
+7. **Metin maskesi.** Açıklama gibi serbest metinlerde geçen e-posta adresleri kopyada ve cevapta gizlenir. Kullanıcının soruya yazdığı adres de modele gönderilmeden gizlenir.
 
 2. madde bir testin sonucudur. SQLite, `NATURAL FULL JOIN` ile birleştirilen sütunları authorizer'a sormuyor ve e-postalar okunabiliyordu. Veriyi kopyadan çıkarmak bu tür açıkların tamamını kapatır.
 
@@ -136,5 +136,5 @@ python eval/run_eval.py --db ecommerce_dev.db eval/ikinci.db --runs 3 --out eval
 - Üretilen SQL çalışıyor ama soruyu yanlış anlıyorsa sistem bunu fark etmez. Yalnızca SQL hataları düzeltilir.
 - `ask.py` tek soruluktur. Konuşma hafızası kodda hazırdır ama henüz bir sohbet arayüzü yoktur. Komut satırında netleştirme sorusundan sonra soru baştan, daha açık yazılmalıdır.
 - Veritabanı belleğe kopyalanır. Bu boyutta sorun değildir, çok büyük dosyalarda uygun olmaz.
-- Şema, ürün ve şehir adları ile sorgu sonuçları (müşteri adları dahil) OpenAI'ye gider. E-postalar gitmez.
+- Şema, ürün ve şehir adları ile sorgu sonuçları (müşteri adları dahil) OpenAI'ye gider. E-postalar gitmez, soruya yazılan adres de gitmez.
 - E-posta içeriğine dayanan sayımlar da ("kaç müşteri Gmail kullanıyor?") yapılamaz. Serbest metindeki adresler sorgudan önce gizlendiği için "açıklamasında @ geçen ürünler" gibi aramalar da onları bulamaz.

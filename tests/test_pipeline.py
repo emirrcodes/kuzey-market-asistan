@@ -65,6 +65,15 @@ def test_email_is_masked_in_the_answer(db_path):
     assert "@" not in Assistant(db_path, llm).ask("?").answer
 
 
+def test_email_in_the_question_never_reaches_the_model(db_path):
+    question = "ali@ornek-posta.com adresli müşteri kim?"
+    llm = FakeLLM(query("SELECT 1"), {"answer": "1"}, query("SELECT 1"), {"answer": "1"})
+    assistant = Assistant(db_path, llm)
+    history = remember([], question, assistant.ask(question))
+    assistant.ask(question, history)
+    assert len(llm.calls) == 4 and "ali@" not in json.dumps(llm.calls)
+
+
 def test_truncation_is_stated(db_path):
     llm = FakeLLM(query("SELECT a.order_id FROM orders a, orders b"), {"answer": "Liste"})
     result = Assistant(db_path, llm).ask("?")
@@ -78,7 +87,12 @@ def test_wrong_number_in_the_answer_is_replaced(db_path):
 
 @pytest.mark.parametrize("sql, text, accepted", [
     ("SELECT 0 AS adet", "Bu dönemde kayıt bulunamadı.", True),
+    ("SELECT 0 AS adet", "Bu dönem için veri mevcut değil.", True),
+    ("SELECT 0 AS adet", "Bu üründen hiç satılmamış.", True),
+    ("SELECT 0 AS adet", "İptal edilen sipariş bulunmamaktadır.", True),
     ("SELECT 0 AS adet", "999 sipariş verildi.", False),
+    ("SELECT 0 AS adet", "999 sipariş bulundu.", False),
+    ("SELECT 0 AS adet", "999 sipariş bulunmaktadır.", False),
     ("SELECT -7.06 AS oran", "Ciro %7,06 azaldı.", True),
     ("SELECT -7.06 AS oran", "Ciro %7,06 arttı.", False),
     ("SELECT 1 AS adet", "  ", False),
@@ -149,6 +163,16 @@ def test_temporary_file_never_hits_another_file(db_path, tmp_path):
     ask.save([], str(tmp_path / "out"))
     assert neighbour.read_text("utf-8") == "veri" and (tmp_path / "out").read_text("utf-8") == "[]"
     assert sorted(path.name for path in tmp_path.iterdir()) == ["out", "out.tmp"]
+
+
+def test_previous_results_are_kept(tmp_path):
+    out = tmp_path / "results.json"
+    ask.prepare_output(str(out))
+    assert [path.name for path in tmp_path.iterdir()] == ["results.json"]
+    out.write_text("eski sonuç", "utf-8")
+    ask.prepare_output(str(out))
+    ask.prepare_output(str(out))  # ilk koşu başlamadan kesildi, ikincisi yedeği boş dosyayla ezmemeli
+    assert (tmp_path / "results.json.onceki").read_text("utf-8") == "eski sonuç" and out.read_text("utf-8") == "[]"
 
 
 def test_empty_or_broken_orders_do_not_crash(tmp_path):

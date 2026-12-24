@@ -13,6 +13,8 @@ from .prompts import ANSWER_SCHEMA, PLAN_SCHEMA, REPAIR_PROMPT, answer_messages,
 MAX_ATTEMPTS = 3  # ilk sorgu + en fazla 2 düzeltme
 MAX_ROWS_IN_PROMPT = 50
 MAX_CHECKED_ROWS = 15  # daha uzun listeleri cevap zaten özetler
+# Sıfırın sözle anlatımı. "bulunamadı" ve "bulunmuyor" sayılır, "bulundu" ve "bulunmaktadır" sayılmaz.
+ZERO_WORDS = re.compile(r"\byok|bulunam|bulunmuyor|bulunma(?!k)|\bhiç|sıfır|mevcut değil")
 
 
 @dataclass
@@ -33,6 +35,7 @@ class Assistant:
     def ask(self, question: str, history: list[dict] | None = None) -> Result:
         """history: aynı konuşmanın önceki mesajları, `remember` ile biriktirilir."""
         history = history or []
+        question = mask_emails(question)  # kullanıcının yazdığı adres de modele gitmez
         messages = plan_messages(self.catalog, question, sqlite3.sqlite_version, history)
         errors = []
         for _ in range(MAX_ATTEMPTS):
@@ -99,7 +102,7 @@ def remember(history: list[dict], question: str, result: Result) -> list[dict]:
     SQL de eklenir: "peki nisan?" denince model önceki sorguyu tahmin etmez, görüp değiştirir.
     """
     answer = f"{result.answer}\n\nÇalıştırılan SQL:\n{result.sql}" if result.sql else result.answer
-    return [*history, {"role": "user", "content": f"Soru: {question}"}, {"role": "assistant", "content": answer}]
+    return [*history, {"role": "user", "content": f"Soru: {mask_emails(question)}"}, {"role": "assistant", "content": answer}]
 
 
 def numbers_match(result: QueryResult, text: str) -> bool:
@@ -108,7 +111,7 @@ def numbers_match(result: QueryResult, text: str) -> bool:
         return True
     written = {float(number.replace(".", "").replace(",", ".")) for number in re.findall(r"\d[\d.]*(?:,\d+)?", text)}
     values = [value for row in result.rows for value in row if isinstance(value, (int, float))]
-    if 0 in values and re.search(r"yok|bulun|hiç|sıfır", text.lower()):
+    if 0 in values and ZERO_WORDS.search(text.lower()):
         written.add(0.0)  # "kayıt bulunamadı" da doğru bir anlatımdır
     if min(values, default=0) < 0 and not re.search(r"[-−]\s?%?\d|azal|düş|geril", text.lower()):
         return False

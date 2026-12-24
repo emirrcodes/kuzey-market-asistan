@@ -4,5 +4,5 @@ __pycache__/
 .env*
 !.env.example
 *.db
-results*.json
+results*.json*
 .DS_Store

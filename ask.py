@@ -8,6 +8,7 @@ Toplu:     python ask.py --db ecommerce_dev.db --batch questions.json --out resu
 import argparse
 import json
 import os
+import shutil
 import sqlite3
 import sys
 import tempfile
@@ -22,7 +23,7 @@ def main() -> int:
         assistant = Assistant(args.db, LLM())
         questions = load_questions(args.batch) if args.batch else None
         if args.out:
-            save([], args.out)  # yazılamayan bir yol, ilk soruya para harcanmadan anlaşılsın
+            prepare_output(args.out)
     except (LLMError, OSError, ValueError, sqlite3.Error) as error:
         print(f"Hata: {error}", file=sys.stderr)
         return 1
@@ -83,6 +84,13 @@ def ask_batch(assistant: Assistant, questions: list[dict], out_path: str) -> int
         save(records, out_path)  # yarıda kalırsa biten sorular kaybolmaz
         print(f"[{number}/{len(questions)}] {item['id']}", file=sys.stderr)
     return 0
+
+
+def prepare_output(path: str) -> None:
+    """Yazılamayan bir yol, ilk soruya para harcanmadan anlaşılır. Önceki sonuç dosyası silinmez, saklanır."""
+    if os.path.exists(path) and os.path.getsize(path) > 2:  # başlamadan kesilmiş koşunun boş listesi değilse
+        shutil.copyfile(path, f"{path}.onceki")
+    save([], path)
 
 
 def save(records: list[dict], path: str) -> None:

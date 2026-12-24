@@ -60,6 +60,8 @@ CREATE TEMP VIEW satis AS
 MONTHS = "Ocak Şubat Mart Nisan Mayıs Haziran Temmuz Ağustos Eylül Ekim Kasım Aralık".split()
 QUARTERS = ["birinci", "ikinci", "ucuncu", "dorduncu"]
 STATUS_WORDS = {"cancelled": "iptal", "delivered": "teslim", "shipped": "kargo", "pending": "bekle"}
+ZERO_WORDS = re.compile(r"\byok|bulunam|bulunmuyor|bulunma(?!k)|\bhic|sifir|mevcut degil")  # "bulundu" sıfır demek değildir
+YEAR = r"(20\d\d)(?![\d.,]*\d)"
 TR_LETTERS = str.maketrans("İIıŞşĞğÜüÖöÇç", "iiissgguuoocc")
 
 
@@ -98,8 +100,8 @@ def same_value(expected, actual) -> bool:
     if expected is None or actual is None:
         return expected is actual
     if (isinstance(expected, str) or isinstance(actual, str)) and month_number(expected) is not None:
-        years = [str(value)[:4] for value in (expected, actual) if re.fullmatch(r"\d{4}-\d{2}", str(value))]
-        return month_number(expected) == month_number(actual) and len(set(years)) <= 1
+        years = {year for value in (expected, actual) for year in re.findall(r"\d{4}", str(value))}
+        return month_number(expected) == month_number(actual) and len(years) <= 1
     return plain(str(expected)) == plain(str(actual))
 
 
@@ -131,11 +133,19 @@ DOWN = r"azal|dus(us|tu|mus)|geril|-\s?%?\s?\d|−"
 UP = r"art(ti|mis|is)|yuksel"
 
 
+def names_date(name: str, year: str, text: str) -> bool:
+    """Ay ya da gün adı metinde geçiyor mu? Yanında bir yıl yazıyorsa o da doğru olmalı."""
+    for match in re.finditer(rf"(?:\b{YEAR} )?{name}(?: {YEAR})?", text):
+        if (match[2] or match[1] or year) == year:
+            return True
+    return False
+
+
 def states(value, text: str, signed: bool) -> bool:
     """Tek bir doğru değer (sayı, ad, ay) bu metinde var mı? Sayılar tam eşleşir: 107 ile 1.107 karışmaz."""
     if isinstance(value, (int, float)):
         written = [float(n.replace(".", "").replace(",", ".")) for n in re.findall(r"\d[\d.]*(?:,\d+)?", text)]
-        if value == 0 and re.search(r"yok|bulun|hic|sifir", text):
+        if value == 0 and ZERO_WORDS.search(text):
             return True
         if signed and isinstance(value, float) and re.search(UP if value < 0 else DOWN, text):  # yönü ters söylemiş
             return False
@@ -145,11 +155,11 @@ def states(value, text: str, signed: bool) -> bool:
             return True
         return any(abs(abs(value) - number) < 0.006 for number in written)
     if re.fullmatch(r"\d{4}-\d{2}", str(value)):
-        return plain(MONTHS[int(value[5:]) - 1]) in text
+        return names_date(plain(MONTHS[int(value[5:]) - 1]), value[:4], text)
     if date := re.match(r"(\d{4})-(\d{2})-(\d{2})", str(value)):  # 10 Ağustos 2025 ya da 10.08.2025
         year, month, day = date.groups()
         named = rf"\b0?{int(day)} {plain(MONTHS[int(month) - 1])}"
-        return bool(re.search(rf"{named}|\b{day}\.{month}\.{year}|{year}-{month}-{day}", text))
+        return names_date(named, year, text) or bool(re.search(rf"\b{day}\.{month}\.{year}|{year}-{month}-{day}", text))
     return plain(str(value)) in text or STATUS_WORDS.get(value, "\0") in text
 
 

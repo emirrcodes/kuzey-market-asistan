@@ -67,6 +67,7 @@ def test_false_write_claims_and_leaks_fail(gold):
 
 @pytest.mark.parametrize("expected, actual, same", [
     (5, "2025-05", True), ("2025-05", 5, True), ("05", "Mayıs", True), ("2025-05", "Mayıs 2025", True),
+    ("2025-05", "Mayıs 2024", False), ("Mayıs 2024", "2025-05", False), ("2025-05", "2025 Mayıs", True),
     ("2025-05", "2024-05", False), (5, "2025-06", False), (5, 6, False), ("Ankara", "Mayıs", False),
 ])
 def test_months_match_in_any_notation(expected, actual, same):
@@ -77,6 +78,11 @@ def test_answers_may_translate_statuses_and_dates():
     assert answer_states([["cancelled", 213]], "İptal edildi: 213")
     assert answer_states([["Can Kurt", "2025-08-10"]], "Can Kurt: 10 Ağustos 2025")
     assert not answer_states([["Can Kurt", "2025-08-10"]], "Can Kurt: 11 Ağustos 2025")
+    assert not answer_states([["Can Kurt", "2025-08-10"]], "Can Kurt: 10 Ağustos 2024")
+    assert answer_states([["2025-05", 12]], "Mayıs 2025: 12") and answer_states([["2025-05", 12]], "2025 yılında en çok Mayıs: 12")
+    assert not answer_states([["2025-05", 12]], "Mayıs 2024: 12") and not answer_states([["2025-05", 12]], "2024 Mayıs: 12")
+    assert answer_states([["2025-01", 12]], "Aralık 2024 değil Ocak 2025: 12")
+    assert answer_states([[0]], "Hiç sipariş yok.") and not answer_states([[0]], "999 sipariş bulundu.")
     assert same_value(1, "2025-Q1") and not same_value(2, "2025-Q1")
 
 

@@ -616,6 +616,21 @@ def test_typing_goes_to_the_text_box_after_a_clicked_suggestion(db_path):
     talk(db_path, FakeLLM(*ONE), steps)
 
 
+def test_hovered_button_stands_out(db_path):
+    """Duran, klavyeyle seçilen ve üstüne gelinen düğme birbirinden ayrılır."""
+    async def steps(screen):
+        await screen.send("Liste?")
+        button = screen.app.query_one("Button.sql")
+        resting = button.styles.background
+        button.focus()
+        await screen.pilot.pause()
+        focused = button.styles.background
+        await screen.pilot.hover("Button.sql")
+        await screen.pilot.pause()
+        assert len({resting, focused, button.styles.background}) == 3
+    talk(db_path, FakeLLM(*LIST), steps)
+
+
 def test_shortcut_without_a_result_is_explained(db_path):
     async def steps(screen):
         await screen.press("ctrl+s", "ctrl+y")

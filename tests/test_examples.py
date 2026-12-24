@@ -24,7 +24,7 @@ def test_pool_has_no_test_or_sample_question():
     def plain(text):
         return "".join(char for char in text.lower() if char.isalnum())
     asked = {plain(item.get("question") or "") for name in ("questions", "holdout", "holdout2", "human_test_questions_v1",
-             "buyuk/acik_sorular", "buyuk/kapali_sorular") for item in json.loads((ROOT / f"eval/{name}.json").read_text("utf-8"))}
+             "buyuk/acik_sorular", "buyuk/kapali_sorular", "bonus/sorular") for item in json.loads((ROOT / f"eval/{name}.json").read_text("utf-8"))}
     assert not asked & {plain(example.question) for example in POOL.examples}
 
 

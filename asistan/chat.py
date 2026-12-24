@@ -26,8 +26,8 @@ from .output import clean
 from .pipeline import Assistant, format_number
 
 COMMANDS = {
-    "/sql": "son cevabın SQL sorgusunu gösterir",
-    "/tablo": "son cevabın bütün satırlarını tablo olarak gösterir",
+    "/sql": "son çalışan SQL sorgusunu gösterir",
+    "/tablo": "son sorgunun bütün satırlarını tablo olarak gösterir",
     "/yeni": "yeni bir sohbet başlatır",
     "/gecmis": "kayıtlı sohbetleri listeler",
     "/ac": "listedeki bir sohbeti açar ve sürdürür: /ac 2",

@@ -62,11 +62,11 @@ def group_spellings(cities: list[str]) -> dict[str, list[str]]:
     """
     groups = defaultdict(list)
     for city in cities:
-        groups[_fold(city)].append(city)
+        groups[fold(city)].append(city)
     return {_display_name(spellings): spellings for key, spellings in groups.items() if key}
 
 
-def _fold(text: str) -> str:
+def fold(text: str) -> str:
     decomposed = unicodedata.normalize("NFKD", text.strip().replace("ı", "i"))
     return "".join(char for char in decomposed if not unicodedata.combining(char)).lower()
 

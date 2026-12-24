@@ -120,6 +120,8 @@ def run_select(
         raise QueryError("Sorgu bellek sınırını aştı.") from error
     except (sqlite3.Error, sqlite3.Warning) as error:
         if "interrupted" in str(error):
+            if time.monotonic() <= deadline:  # süre dolmadı, kullanıcı Ctrl+C'ye bastı. SQLite bunu kendi hatasına çevirir
+                raise KeyboardInterrupt from error
             raise QueryError(f"Sorgu {timeout} saniyelik süre sınırını aştı.") from error
         raise QueryError(str(error)) from error
     finally:

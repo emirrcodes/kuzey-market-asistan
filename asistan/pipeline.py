@@ -23,6 +23,7 @@ class Result:
     action: str
     sql: str | None = None
     rows: list[list] | None = None
+    columns: list[str] | None = None
     errors: list[str] = field(default_factory=list)  # başarısız denemelerin hataları
 
 
@@ -32,18 +33,20 @@ class Assistant:
         self.catalog = read_catalog(db_path)
         self.conn = open_guarded(db_path)
 
-    def ask(self, question: str, history: list[dict] | None = None) -> Result:
-        """history: aynı konuşmanın önceki mesajları, `remember` ile biriktirilir."""
+    def ask(self, question: str, history: list[dict] | None = None, on_step=lambda step: None) -> Result:
+        """history: aynı konuşmanın önceki mesajları, `remember` ile biriktirilir. on_step: ekranda gösterilecek aşama."""
         history = history or []
         question = mask_emails(question)  # kullanıcının yazdığı adres de modele gitmez
         messages = plan_messages(self.catalog, question, sqlite3.sqlite_version, history)
         errors = []
-        for _ in range(MAX_ATTEMPTS):
+        for attempt in range(MAX_ATTEMPTS):
+            on_step("Sorgu düzeltiliyor" if attempt else "Sorgu yazılıyor")
             plan = self.llm.complete(messages, PLAN_SCHEMA)
             if plan["action"] != "query":
                 message = plan["message"] or "Bu soruyu cevaplayamıyorum."
                 return Result(mask_emails(message), plan["action"], errors=errors)
             sql = (plan["sql"] or "").strip()
+            on_step("Sorgu çalışıyor")
             try:
                 result = run_select(self.conn, sql)
             except QueryError as error:
@@ -53,7 +56,8 @@ class Assistant:
                     {"role": "user", "content": REPAIR_PROMPT.format(error=error)},
                 ]
                 continue
-            return Result(self._answer(question, sql, result, plan, history), "query", sql, result.rows, errors)
+            on_step("Cevap yazılıyor")
+            return Result(self._answer(question, sql, result, plan, history), "query", sql, result.rows, result.columns, errors)
         return Result(
             f"Bu soru için çalışan bir sorgu üretemedim ({MAX_ATTEMPTS} deneme). Soruyu farklı ifade edebilir misiniz?",
             "failed", errors=errors)

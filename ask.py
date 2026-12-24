@@ -3,6 +3,7 @@
 
 Tek soru:  python ask.py --db ecommerce_dev.db --question "Mart ayında kaç sipariş verildi?"
 Toplu:     python ask.py --db ecommerce_dev.db --batch questions.json --out results.json
+Sohbet:    python ask.py --db ecommerce_dev.db --chat
 """
 
 import argparse
@@ -15,7 +16,7 @@ import sys
 from asistan.cost import Meter, describe, summarize
 from asistan.files import save
 from asistan.llm import LLM, LLMError
-from asistan.pipeline import Assistant
+from asistan.pipeline import Assistant, remember
 
 
 def main() -> int:
@@ -28,6 +29,9 @@ def main() -> int:
     except (LLMError, OSError, ValueError, sqlite3.Error) as error:
         print(f"Hata: {error}", file=sys.stderr)
         return 1
+    if args.chat:
+        from asistan.chat import Chat  # rich ve prompt_toolkit yalnızca sohbette gerekir
+        return Chat(assistant, args.db).run()
     if questions is None:
         return ask_one(assistant, args.question)
     return ask_batch(assistant, questions, args.out)
@@ -39,15 +43,22 @@ def parse_args() -> argparse.Namespace:
     mode = parser.add_mutually_exclusive_group(required=True)
     mode.add_argument("--question", help="Tek soru")
     mode.add_argument("--batch", help="id ve question alanları olan soru listesi (JSON)")
+    mode.add_argument("--chat", action="store_true", help="Sohbet ekranı")
     parser.add_argument("--out", help="Toplu çalıştırmada sonuç dosyası")
     args = parser.parse_args()
     if bool(args.batch) != bool(args.out):
         parser.error("--batch ve --out birlikte kullanılır")
+    if args.chat and not interactive():
+        parser.error("--chat bir terminal ister. Betikten sormak için --question ya da --batch kullanın")
     for target in (args.out, measurement_path(args.out)) if args.out else ():
         for source in (args.db, args.batch):  # girdi dosyasının üzerine sonuç yazılmasın
             if os.path.exists(target) and os.path.exists(source) and os.path.samefile(source, target):
                 parser.error(f"--out girdi dosyasını gösteriyor: {source}")
     return args
+
+
+def interactive() -> bool:
+    return sys.stdin.isatty() and sys.stdout.isatty()
 
 
 def measurement_path(out_path: str) -> str:
@@ -66,17 +77,28 @@ def load_questions(path: str) -> list[dict]:
 
 
 def ask_one(assistant: Assistant, question: str) -> int:
-    meter = Meter(assistant.llm)
-    try:
-        result = assistant.ask(question)
-    except LLMError as error:
-        print(f"Hata: {error}", file=sys.stderr)
-        return 1
-    print(result.answer)
-    if result.sql:
-        print(f"\nSQL:\n{result.sql}")
-    print(f"\n{describe(meter.read())}", file=sys.stderr)
-    return 0
+    """Asistan geri soru sorarsa terminaldeki kullanıcı cevaplayıp sürdürebilir. Betikten çalışınca beklemez, biter."""
+    history = []
+    while True:
+        meter = Meter(assistant.llm)
+        try:
+            result = assistant.ask(question, history)
+        except LLMError as error:
+            print(f"Hata: {error}", file=sys.stderr)
+            return 1
+        print(result.answer)
+        if result.sql:
+            print(f"\nSQL:\n{result.sql}")
+        print(f"\n{describe(meter.read())}", file=sys.stderr)
+        if result.action != "clarify" or not interactive():
+            return 0
+        history = remember(history, question, result)
+        try:
+            question = input("\nYanıtınız (boş bırakırsanız biter): ").strip()
+        except (EOFError, KeyboardInterrupt):
+            return 0
+        if not question:
+            return 0
 
 
 def ask_batch(assistant: Assistant, questions: list[dict], out_path: str) -> int:

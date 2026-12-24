@@ -1,6 +1,7 @@
 """Güvenlik katmanı: modelden ne gelirse gelsin veritabanı değişmez ve e-posta okunmaz."""
 
 import hashlib
+import signal
 import sqlite3
 import time
 from pathlib import Path
@@ -128,6 +129,20 @@ def test_long_query_is_stopped(conn):
         run_select(conn, endless, timeout=0.3)
     assert time.monotonic() - started < 3
     assert run_select(conn, "SELECT 1").rows == [[1]]  # bağlantı kullanılabilir kalır
+
+
+@pytest.mark.skipif(not hasattr(signal, "setitimer"), reason="yalnızca macOS ve Linux")
+def test_ctrl_c_during_a_query_is_not_reported_as_a_timeout(conn):
+    def press_ctrl_c(*_):
+        raise KeyboardInterrupt
+    previous = signal.signal(signal.SIGALRM, press_ctrl_c)
+    signal.setitimer(signal.ITIMER_REAL, 0.2)
+    try:
+        with pytest.raises(KeyboardInterrupt):
+            run_select(conn, "SELECT COUNT(*) FROM order_items a, order_items b, order_items c", timeout=5)
+    finally:
+        signal.signal(signal.SIGALRM, previous)
+    assert run_select(conn, "SELECT 1").rows == [[1]]  # bağlantı kullanılmaya devam eder
 
 
 def test_row_limit(conn):

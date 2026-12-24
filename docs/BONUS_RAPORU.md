@@ -115,7 +115,7 @@ Bilerek bırakılanlar: bilgisayarın sahibi kendi sohbet dosyasını başka bir
 
 ## Yeni sorularda kalan hatalar
 
-Beş koşunun her birinde 11-14 cevap yanlış. Çoğu üç soruda toplanıyor. Bu üçü beş koşunun hepsinde yanlış, yani kaynağı örnek ya da tablo seçimi değil. Zorunlu bölümün prompt'u bu dalda değiştirilmediği için düzeltilmedi:
+Beş koşunun her birinde 11-14 cevap yanlış. Çoğu üç soruda toplanıyor. Bu üçü beş koşunun hepsinde yanlış, yani kaynağı örnek ya da tablo seçimi değil. Zorunlu bölümün prompt'u bonuslarda değiştirilmediği için düzeltilmedi:
 
 | Soru | Ne oldu? |
 | --- | --- |

@@ -131,6 +131,15 @@ def test_long_query_is_stopped(conn):
     assert run_select(conn, "SELECT 1").rows == [[1]]  # bağlantı kullanılabilir kalır
 
 
+def test_email_in_a_column_name_is_masked(conn):
+    assert run_select(conn, 'SELECT 1 AS "ali@ornek-posta.com"').columns == ["[e-posta gizlendi]"]
+
+
+def test_a_name_containing_interrupted_is_an_ordinary_error(conn):
+    with pytest.raises(QueryError, match="no such table"):
+        run_select(conn, "SELECT * FROM interrupted")
+
+
 @pytest.mark.skipif(not hasattr(signal, "setitimer"), reason="yalnızca macOS ve Linux")
 def test_ctrl_c_during_a_query_is_not_reported_as_a_timeout(conn):
     def press_ctrl_c(*_):

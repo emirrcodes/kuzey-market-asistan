@@ -119,14 +119,14 @@ def run_select(
     except MemoryError as error:
         raise QueryError("Sorgu bellek sınırını aştı.") from error
     except (sqlite3.Error, sqlite3.Warning) as error:
-        if "interrupted" in str(error):
+        if str(error) == "interrupted":  # "no such table: interrupted" değil
             if time.monotonic() <= deadline:  # süre dolmadı, kullanıcı Ctrl+C'ye bastı. SQLite bunu kendi hatasına çevirir
                 raise KeyboardInterrupt from error
             raise QueryError(f"Sorgu {timeout} saniyelik süre sınırını aştı.") from error
         raise QueryError(str(error)) from error
     finally:
         conn.set_progress_handler(None, 0)
-    return QueryResult([column[0] for column in cursor.description], rows, truncated)
+    return QueryResult([_clean(column[0]) for column in cursor.description], rows, truncated)
 
 
 def silent_mistake(sql: str) -> str | None:

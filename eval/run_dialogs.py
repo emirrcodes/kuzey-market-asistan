@@ -19,7 +19,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
-from asistan.files import save  # noqa: E402
+from asistan.output import save  # noqa: E402
 from asistan.llm import LLM  # noqa: E402
 from asistan.pipeline import Assistant, remember  # noqa: E402
 

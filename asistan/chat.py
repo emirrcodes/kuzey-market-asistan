@@ -1,17 +1,16 @@
-"""Sohbet arayüzü: python ask.py --db ecommerce_dev.db --chat
+"""Sohbet ekranı: python ask.py --db ecommerce_dev.db --chat
 
 Yalnızca ekran ve komutlar buradadır. Soru cevaplama pipeline.py, kayıt chat_store.py içindedir.
 """
 
 import re
-import unicodedata
 from datetime import datetime
+from itertools import groupby
 from pathlib import Path
 
 from prompt_toolkit import PromptSession
 from prompt_toolkit.completion import Completer, Completion
 from rich.console import Console
-from rich.markdown import Markdown
 from rich.measure import Measurement
 from rich.padding import Padding
 from rich.panel import Panel
@@ -20,9 +19,10 @@ from rich.table import Table
 from rich.text import Text
 
 from .catalog import fold
-from .chat_store import ChatStore, history_of
+from .chat_store import Chat, ChatStore
 from .cost import Meter, describe
 from .llm import LLMError
+from .output import clean
 from .pipeline import Assistant, format_number
 
 COMMANDS = {
@@ -54,31 +54,28 @@ def terminal_reader():
     return lambda prompt: session.prompt([("bold ansicyan", prompt)])
 
 
-class Chat:
+class ChatScreen:
     def __init__(self, assistant: Assistant, db_path: str, console: Console | None = None, read=None):
         self.assistant, self.db_name = assistant, Path(db_path).name
         self.console, self.read = console or Console(highlight=False), read or terminal_reader()
         self.store = ChatStore(db_path)
-        self.chat = self.store.new()
-        self.listed: list[dict] = []  # ekranda görünen liste. Numaralar hep buna göredir, arada sıra değişse de kaymaz
+        self.chat = Chat()
+        self.listed: list[Chat] = []  # ekrandaki liste. Numaralar hep buna göredir, arada sıra değişse de kaymaz
 
     def run(self) -> int:
         self.show_welcome()
         while True:
             try:
                 text = self.read("\n› ").strip()
+                if text.startswith("/"):
+                    if self.command(text) == "exit":
+                        break
+                elif text:
+                    self.ask(text)
             except KeyboardInterrupt:
                 self.note("Çıkmak için /cikis yazın ya da Ctrl+D'ye basın.")
-                continue
             except EOFError:
                 break
-            if not text:
-                continue
-            if text.startswith("/"):
-                if self.command(text) == "exit":
-                    break
-            else:
-                self.ask(text)
         self.note("Görüşmek üzere.")
         return 0
 
@@ -86,20 +83,18 @@ class Chat:
         meter = Meter(self.assistant.llm)
         try:
             with self.console.status("Soru inceleniyor…", spinner="dots") as status:
-                result = self.assistant.ask(question, history_of(self.chat), lambda step: status.update(f"{step}…"))
+                result = self.assistant.ask(question, self.chat.history(), lambda step: status.update(f"{step}…"))
         except KeyboardInterrupt:  # program değil, yalnızca bu soru durur
             self.note("Soru iptal edildi.")
             return
         except LLMError as error:
             self.error(str(error))
             return
-        measurement = meter.read()
         try:
-            turn = self.store.add(self.chat, question, result, measurement)
+            self.store.add(self.chat, question, result, meter.read())
         except OSError as error:
-            turn = self.chat["turns"][-1]
-            self.error(f"Sohbet diske yazılamadı, bu oturumda sürüyor: {error}")
-        self.show_turn(turn)
+            self.error(f"Sohbet diske yazılamadı, yalnızca bu pencerede sürüyor: {error}")
+        self.show_turn(self.chat.turns[-1])
 
     # Komutlar
 
@@ -109,9 +104,9 @@ class Chat:
             case "/sql":
                 self.show_sql()
             case "/tablo":
-                self.show_table()
+                self.show_rows()
             case "/yeni":
-                self.chat = self.store.new()
+                self.chat = Chat()
                 self.note("Yeni sohbet. Önceki konuşma artık hatırlanmıyor, /gecmis ile dönebilirsiniz.")
             case "/gecmis":
                 self.show_chats()
@@ -128,49 +123,55 @@ class Chat:
         return None
 
     def open_chat(self, number: str) -> None:
-        if chat := self.pick(number, "/ac"):
-            self.chat = chat
-            turns = chat["turns"]
-            self.note(f"“{chat['title']}” açıldı, {len(turns)} soru hatırlanıyor.")
-            for turn in turns[-TURNS_SHOWN_ON_OPEN:]:
-                self.console.print(Text(f"\n› {clean(turn['question'])}", style="cyan"))
-                self.show_turn(turn)
+        if not (picked := self.pick(number, "/ac")):
+            return
+        if not (chat := self.store.load(picked.id)):  # liste eskimiş olabilir, dosyanın son hali okunur
+            self.error("Bu sohbet artık yok, silinmiş olabilir.")
+            return
+        self.chat = chat
+        self.note(f"“{chat.title}” açıldı, {len(chat.turns)} soru hatırlanıyor.")
+        for turn in chat.turns[-TURNS_SHOWN_ON_OPEN:]:
+            self.console.print(Text(f"\n› {clean(turn['question'])}", style="cyan"))
+            self.show_turn(turn)
 
     def delete_chat(self, number: str) -> None:
         if not (chat := self.pick(number, "/sil")):
             return
         try:
-            answer = self.read(f"“{clean(chat['title'])}” kalıcı olarak silinsin mi? (e/h) ")
+            answer = self.read(f"“{clean(chat.title)}” kalıcı olarak silinsin mi? (e/h) ")
         except (KeyboardInterrupt, EOFError):
             answer = ""
         if fold(answer) not in ("e", "evet"):
             self.note("Silinmedi.")
             return
-        self.store.delete(chat)
+        try:
+            self.store.delete(chat.id)
+        except OSError as error:
+            self.error(f"Silinemedi: {error}")
+            return
         self.listed = []
-        if chat["id"] == self.chat["id"]:
-            self.chat = self.store.new()
+        if chat.id == self.chat.id:
+            self.chat = Chat()
         self.note("Sohbet silindi.")
 
-    def pick(self, number: str, command: str) -> dict | None:
+    def pick(self, number: str, command: str) -> Chat | None:
         if not self.listed:
             self.show_chats()
             if self.listed:
                 self.note(f"Numarayla seçin, örneğin {command} 1")
             return None
-        if number.strip().isdecimal() and 1 <= int(number) <= len(self.listed):
-            return self.listed[int(number) - 1]
-        self.error(f"1 ile {len(self.listed)} arasında bir numara yazın, örneğin {command} 1")
-        return None
+        chat = {str(i): chat for i, chat in enumerate(self.listed, start=1)}.get(number.strip())
+        if not chat:
+            self.error(f"1 ile {len(self.listed)} arasında bir numara yazın, örneğin {command} 1")
+        return chat
 
     # Ekran
 
     def show_welcome(self) -> None:
-        catalog = self.assistant.catalog
+        catalog, saved = self.assistant.catalog, len(self.store.all())
         lines = [Text("Sorunuzu Türkçe yazın. Önceki sorulara gönderme yapabilirsiniz: “peki nisan?”"),
-                 Text(f"{self.db_name} · siparişler {day(catalog.first_order)} – {day(catalog.last_order)}", style="dim")]
-        saved = len(self.store.all())
-        lines.append(Text("/yardim komutları gösterir" + (f" · /gecmis: {saved} kayıtlı sohbet" if saved else ""), style="dim"))
+                 Text(f"{self.db_name} · siparişler {day(catalog.first_order)} – {day(catalog.last_order)}", style="dim"),
+                 Text("/yardim komutları gösterir" + (f" · /gecmis: {saved} kayıtlı sohbet" if saved else ""), style="dim")]
         self.console.print(Panel(Text("\n").join(lines), title="[bold]Kuzey Market Veri Asistanı[/]",
                                  title_align="left", border_style="cyan", padding=(1, 2), expand=False))
 
@@ -178,52 +179,52 @@ class Chat:
         table = Table.grid(padding=(0, 3))
         for name, help_text in COMMANDS.items():
             table.add_row(Text(name, style="cyan"), help_text)
-        self.console.print(Padding(table, (1, 2, 0, 2)))
+        self.show(table)
 
     def show_turn(self, turn: dict) -> None:
-        body, _, assumption = clean(turn["answer"]).partition("\nVarsayım: ")
-        self.console.print(Padding(self.formatted(body), (1, 2, 0, 2)))
+        body, _, assumption = clean(turn["answer"]).replace("**", "").partition("\nVarsayım: ")
+        for is_table, lines in groupby(body.split("\n"), lambda line: line.strip().startswith("|")):
+            lines = list(lines)
+            cells = [[cell.strip() for cell in line.strip().strip("|").split("|")] for line in lines]
+            if is_table and len({len(row) for row in cells}) == 1:  # model tabloyu | ad | değer | biçiminde yazar
+                self.show_table(cells[0], [row for row in cells[1:] if not re.fullmatch(r"[-: ]*", "".join(row))])
+            else:
+                self.show(Text(re.sub(r"^- ", "• ", "\n".join(lines).strip("\n"), flags=re.MULTILINE)))
         if assumption:
-            self.console.print(Padding(Text(f"Varsayım: {assumption}", style="italic dim"), (1, 2, 0, 2)))
-        footer = describe(turn)
-        if turn["sql"]:
-            rows = len(turn["rows"])
-            footer += f" · /sql · /tablo ({rows} satır)" if rows else " · /sql"
-        self.console.print(Padding(Text(footer, style="dim"), (1, 2, 0, 2)))
-
-    def formatted(self, body: str) -> Markdown | Text:
-        """Listeleri ve tabloları biçimler. Dar ekranda tablo sayıları "3.038.0…" diye kesecekse metni olduğu gibi verir."""
-        # Markdown tek satır sonunu yok sayar, iki boşluk onu korur. Bağlantılar adresiyle görünür, tıklanabilir yapılmaz.
-        markdown = Markdown(body.replace("\n", "  \n"), hyperlinks=False)
-        with self.console.capture() as shown:
-            self.console.print(Padding(markdown, (0, 2)))
-        return markdown if shown.get().count("…") <= body.count("…") else Text(body)
+            self.show(Text(f"Varsayım: {assumption}", style="italic dim"))
+        rows = turn["rows"] or []
+        self.note(describe(turn) + (" · /sql" if turn["sql"] else "") + (f" · /tablo ({len(rows)} satır)" if rows else ""))
 
     def show_sql(self) -> None:
         if turn := self.last_query():
-            self.console.print(Padding(Syntax(break_lines(clean(turn["sql"])), "sql", word_wrap=True, background_color="default"), (1, 2, 0, 2)))
+            sql = break_lines(clean(turn["sql"]))
+            # ansi_dark terminalin kendi renklerini kullanır, açık temada da okunur
+            self.show(Syntax(sql, "sql", theme="ansi_dark", word_wrap=True, background_color="default"))
 
-    def show_table(self) -> None:
+    def show_rows(self) -> None:
         if not (turn := self.last_query()):
             return
-        if not turn["rows"]:
+        if turn["rows"]:
+            self.show_table([clean(name) for name in turn["columns"]],
+                            [["yok" if value is None else clean(str(format_number(value))) for value in row] for row in turn["rows"]])
+        else:
             self.note("Son sorgu hiç satır döndürmedi.")
-            return
-        names = [clean(name) for name in turn["columns"]]
-        rows = [["yok" if value is None else clean(str(format_number(value))) for value in row] for row in turn["rows"]]
+
+    def show_table(self, names: list[str], rows: list[list[str]]) -> None:
         table = Table(header_style="bold", border_style="dim")
-        for index, name in enumerate(names):
-            numeric = all(isinstance(row[index], (int, float, type(None))) for row in turn["rows"])
-            table.add_column(Text(name), justify="right" if numeric else "left", no_wrap=numeric, overflow="fold")
+        for name, values in zip(names, zip(*rows) if rows else [()] * len(names)):
+            numeric = all(re.fullmatch(r"-?%?\d[\d.,]*( TL)?|yok", value) for value in values)
+            table.add_column(Text(name), justify="right" if numeric else "left", no_wrap=numeric, overflow="fold",
+                             min_width=max(map(len, [name, *values])) if numeric else None)
         for row in rows:
             table.add_row(*map(Text, row))
         if Measurement.get(self.console, self.console.options.update(width=1000), table).minimum > self.console.width - 4:
             # Sığmayan tablo sayıları bölerdi, bu yüzden her satır alt alta yazılır.
             table = Text("\n\n".join("\n".join(f"{name}: {value}" for name, value in zip(names, row)) for row in rows))
-        self.console.print(Padding(table, (1, 2, 0, 2)))
+        self.show(table)
 
     def last_query(self) -> dict | None:
-        for turn in reversed(self.chat["turns"]):
+        for turn in reversed(self.chat.turns):
             if turn["sql"]:
                 return turn
         self.note("Bu sohbette henüz bir sorgu çalışmadı.")
@@ -236,21 +237,19 @@ class Chat:
             return
         table = Table.grid(padding=(0, 3))
         for number, chat in enumerate(self.listed, start=1):
-            current = " (açık)" if chat["id"] == self.chat["id"] else ""
-            table.add_row(Text(str(number), style="cyan"), Text(clean(chat["title"]) + current),
-                          Text(f"{len(chat['turns'])} soru · {day(chat['updated'], with_time=True)}", style="dim"))
-        self.console.print(Padding(table, (1, 2, 0, 2)))
+            current = " (açık)" if chat.id == self.chat.id else ""
+            table.add_row(Text(str(number), style="cyan"), Text(clean(chat.title) + current),
+                          Text(f"{len(chat.turns)} soru · {day(chat.turns[-1]['time'], with_time=True)}", style="dim"))
+        self.show(table)
 
     def note(self, text: str) -> None:
-        self.console.print(Padding(Text(clean(text), style="dim"), (1, 2, 0, 2)))
+        self.show(Text(clean(text), style="dim"))
 
     def error(self, text: str) -> None:
-        self.console.print(Padding(Text(clean(text), style="red"), (1, 2, 0, 2)))
+        self.show(Text(clean(text), style="red"))
 
-
-def clean(text: str) -> str:
-    """Terminali yöneten görünmez karakterleri atar. Veritabanındaki bir metin ekranı silemez, renk ya da başlık değiştiremez."""
-    return "".join(char for char in text.replace("\t", " ") if char == "\n" or unicodedata.category(char) not in ("Cc", "Cf"))
+    def show(self, content) -> None:
+        self.console.print(Padding(content, (1, 2, 0, 2)))
 
 
 def break_lines(sql: str) -> str:

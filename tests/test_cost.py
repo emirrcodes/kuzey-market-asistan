@@ -60,11 +60,12 @@ def test_unwritable_measurement_file_does_not_stop_the_batch(db_path, tmp_path):
     llm = CountingLLM(*[query("SELECT 1"), {"answer": "1"}] * 2)
     out = tmp_path / "results.json"
     assert ask.ask_batch(Assistant(db_path, llm), [{"id": 1, "question": "a"}, {"id": 2, "question": "b"}], str(out)) == 0
-    assert len(json.loads(out.read_text("utf-8"))) == 2
+    assert len(json.loads(out.read_text("utf-8"))) == 2 and not list(tmp_path.glob("*.tmp"))
 
 
-def test_measurement_file_never_overwrites_the_questions(db_path, tmp_path, monkeypatch, capsys):
-    questions = tmp_path / "results.olcum.json"
+@pytest.mark.parametrize("name", ["results.json", "results.olcum.json", "results.json.onceki"])
+def test_no_output_file_overwrites_the_questions(db_path, tmp_path, monkeypatch, capsys, name):
+    questions = tmp_path / name
     questions.write_text('[{"id": 1, "question": "a"}]', "utf-8")
     monkeypatch.setattr("sys.argv", ["ask.py", "--db", db_path, "--batch", str(questions), "--out", str(tmp_path / "results.json")])
     with pytest.raises(SystemExit):

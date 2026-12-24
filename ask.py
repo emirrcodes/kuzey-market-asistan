@@ -9,32 +9,33 @@ Sohbet:    python ask.py --db ecommerce_dev.db --chat
 import argparse
 import json
 import os
-import shutil
 import sqlite3
 import sys
 
 from asistan.cost import Meter, describe, summarize
-from asistan.files import save
 from asistan.llm import LLM, LLMError
+from asistan.output import clean, save
 from asistan.pipeline import Assistant, remember
 
 
 def main() -> int:
+    for stream in (sys.stdout, sys.stderr):
+        if stream is not None:
+            stream.reconfigure(errors="replace")  # "ç" basamayan bir terminal programı durdurmasın
     args = parse_args()
     try:
         assistant = Assistant(args.db, LLM())
-        questions = load_questions(args.batch) if args.batch else None
-        if args.out:
-            prepare_output(args.out)
+        if args.chat:
+            from asistan.chat import ChatScreen  # rich ve prompt_toolkit yalnızca sohbette gerekir
+            return ChatScreen(assistant, args.db).run()
+        if args.question is not None:
+            return ask_one(assistant, args.question)
+        questions = load_questions(args.batch)
+        prepare_output(args.out)
+        return ask_batch(assistant, questions, args.out)
     except (LLMError, OSError, ValueError, sqlite3.Error) as error:
         print(f"Hata: {error}", file=sys.stderr)
         return 1
-    if args.chat:
-        from asistan.chat import Chat  # rich ve prompt_toolkit yalnızca sohbette gerekir
-        return Chat(assistant, args.db).run()
-    if questions is None:
-        return ask_one(assistant, args.question)
-    return ask_batch(assistant, questions, args.out)
 
 
 def parse_args() -> argparse.Namespace:
@@ -50,7 +51,7 @@ def parse_args() -> argparse.Namespace:
         parser.error("--batch ve --out birlikte kullanılır")
     if args.chat and not interactive():
         parser.error("--chat bir terminal ister. Betikten sormak için --question ya da --batch kullanın")
-    for target in (args.out, measurement_path(args.out)) if args.out else ():
+    for target in (args.out, backup_path(args.out), measurement_path(args.out)) if args.out else ():
         for source in (args.db, args.batch):  # girdi dosyasının üzerine sonuç yazılmasın
             if os.path.exists(target) and os.path.exists(source) and os.path.samefile(source, target):
                 parser.error(f"--out girdi dosyasını gösteriyor: {source}")
@@ -58,7 +59,12 @@ def parse_args() -> argparse.Namespace:
 
 
 def interactive() -> bool:
-    return sys.stdin.isatty() and sys.stdout.isatty()
+    """Karşıda cevap yazabilecek biri var mı? Zamanlanmış görevlerde stdin hiç olmayabilir."""
+    return all(stream is not None and stream.isatty() for stream in (sys.stdin, sys.stdout))
+
+
+def backup_path(out_path: str) -> str:
+    return f"{out_path}.onceki"
 
 
 def measurement_path(out_path: str) -> str:
@@ -81,14 +87,10 @@ def ask_one(assistant: Assistant, question: str) -> int:
     history = []
     while True:
         meter = Meter(assistant.llm)
-        try:
-            result = assistant.ask(question, history)
-        except LLMError as error:
-            print(f"Hata: {error}", file=sys.stderr)
-            return 1
-        print(result.answer)
+        result = assistant.ask(question, history)
+        print(clean(result.answer))
         if result.sql:
-            print(f"\nSQL:\n{result.sql}")
+            print(f"\nSQL:\n{clean(result.sql)}")
         print(f"\n{describe(meter.read())}", file=sys.stderr)
         if result.action != "clarify" or not interactive():
             return 0
@@ -129,7 +131,7 @@ def save_measurements(model: str, measurements: list[dict], out_path: str) -> No
 def prepare_output(path: str) -> None:
     """Yazılamayan bir yol, ilk soruya para harcanmadan anlaşılır. Önceki sonuç dosyası silinmez, saklanır."""
     if os.path.exists(path) and os.path.getsize(path) > 2:  # başlamadan kesilmiş koşunun boş listesi değilse
-        shutil.copyfile(path, f"{path}.onceki")
+        os.replace(path, backup_path(path))
     save([], path)
 
 

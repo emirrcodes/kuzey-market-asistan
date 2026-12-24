@@ -4,7 +4,7 @@ SQL bilmeyen çalışanların bir SQLite veritabanına Türkçe soru sormasını
 
 ## Kurulum
 
-Python 3.10 veya üzeri gerekir. Tek bağımlılık `openai` paketidir.
+Python 3.10 veya üzeri gerekir. Soru cevaplamak için yalnızca `openai` paketi kullanılır. `rich` ve `prompt_toolkit` sohbet ekranı içindir, diğer kullanımlarda yüklenmez.
 
 ```bash
 python3 -m venv .venv
@@ -21,11 +21,43 @@ python ask.py --db ecommerce_dev.db --question "Mart ayında kaç sipariş veril
 
 # Toplu çalıştırma
 python ask.py --db ecommerce_dev.db --batch questions.json --out results.json
+
+# Sohbet
+python ask.py --db ecommerce_dev.db --chat
 ```
 
 `ecommerce_dev.db` case dosyasıdır, repoda yoktur. Veritabanının yolunu `--db` ile verin.
 
 `results.json` her soru için `id`, `question`, `sql`, `rows` ve `answer` alanlarını içerir. Netleştirme sorusunda ve reddedilen isteklerde `sql` ile `rows` `null` olur. Bir sorunun hatası diğerlerini durdurmaz, dosya her sorudan sonra yazılır. Aynı adda eski bir sonuç dosyası varsa `results.json.onceki` adıyla saklanır.
+
+### Sohbet ekranı
+
+```text
+› Mart ayında kaç sipariş verildi?
+
+  Mart 2025'te 199 sipariş verildi.
+
+  Varsayım: Mart ayı 2025 yılına aittir. İptal edilen siparişler dahildir.
+
+  4,9 sn · 0,0029 $ · /sql · /tablo (1 satır)
+
+› peki nisan?
+```
+
+| Komut | Ne yapar? |
+| --- | --- |
+| `/sql`, `/tablo` | Son cevabın sorgusunu ya da bütün satırlarını gösterir |
+| `/gecmis`, `/ac 2`, `/sil 2` | Kayıtlı sohbetleri listeler, açıp sürdürür, siler |
+| `/yeni` | Yeni sohbet başlatır |
+| `/yardim`, `/cikis` | Komutları listeler, çıkar |
+
+Ctrl+C yalnızca o anki soruyu iptal eder. Sohbetler `~/.kuzey-market/sohbetler/` klasöründe düz metin olarak saklanır ve sonuç satırlarını, yani müşteri adlarını da içerir. Dosyalar yalnızca sahibine açıktır, `/sil` dosyayı gerçekten siler. Başka bir klasör için `KUZEY_SOHBET_KLASORU` tanımlayın.
+
+`--question` ile sorulan soruya asistan geri soru sorarsa terminalde cevap yazıp devam edebilirsiniz. Bir betikten çalıştırıldığında beklemez, geri soruyu yazıp biter.
+
+### Süre ve maliyet
+
+`--question` ve sohbet her cevabın süresini ve tahmini maliyetini gösterir. Toplu çalıştırmada bunlar `results.json` dosyasına karışmaz, yanındaki `results.olcum.json` dosyasına yazılır: soru başına saniye, token ve dolar, ayrıca medyan, yüzde 95'lik süre ve toplam. Maliyet OpenAI liste fiyatıyla hesaplanan bir tahmindir.
 
 ### Model ve erişim
 
@@ -68,6 +100,10 @@ soru ──> catalog.py: gerçek değerler (--db dosyasından okunur)
 | `asistan/catalog.py` | Kategorileri, ürün adlarını, şehir yazımlarını ve tarih aralığını veritabanından okur |
 | `asistan/database.py` | Güvenlik katmanı, SQL'in çalıştığı tek yer |
 | `asistan/llm.py` | OpenAI uyumlu istemci |
+| `asistan/chat.py` | Sohbet ekranı ve komutları |
+| `asistan/chat_store.py` | Sohbetleri diske yazar ve okur |
+| `asistan/cost.py` | Soru başına süre, token ve maliyet |
+| `asistan/output.py` | Dosyaya ve terminale güvenli yazma |
 | `eval/` | Test soruları, ölçüm aracı, ikinci veritabanı üreticisi |
 | `tests/` | API çağırmayan testler |
 
@@ -104,7 +140,7 @@ Case'teki iş kurallarına ek olarak şu varsayımlar yapılır ve cevabın sonu
 
 ## Konuşma hafızası
 
-`Assistant.ask(soru, gecmis)` önceki mesajları alır, `remember` geçmişi bir tur uzatır. "Peki nisan?" ya da "iptalleri de kat" gibi devam soruları böyle çalışır. `ask.py` case'teki gibi tek soruluktur, geçmiş göndermez. Hafıza bir sohbet arayüzü için hazırdır ve 80 konuşmayla ölçüldü.
+`Assistant.ask(soru, gecmis)` önceki mesajları alır, `remember` geçmişi bir tur uzatır. "Peki nisan?" ya da "iptalleri de kat" gibi devam soruları böyle çalışır. Sohbet ekranı bunu kullanır. `--batch` soruları birbirinden bağımsızdır, geçmiş göndermez. Hafıza 80 konuşmayla ölçüldü.
 
 - **Geçmiş bizde durur.** OpenAI'nin sohbet saklama özelliği kullanılmaz. Her istekte önceki mesajları kullanıcı ve asistan mesajları olarak kendimiz göndeririz. Neyin gittiği, ne kadar saklanacağı ve sağlayıcı değiştirmek bizim kontrolümüzde kalır.
 - **Asistanın eski cevabına SQL'i de eklenir.** Model önceki sorguyu tahmin etmez, görüp yalnızca istenen kısmı değiştirir.
@@ -134,7 +170,7 @@ python eval/run_eval.py --db ecommerce_dev.db eval/ikinci.db --runs 3 --out eval
 
 - 1-5 numaralı iş kuralları modele talimat olarak verilir, kodla zorlanmaz. Doğru uygulandığını ölçüm gösterir. E-posta ve salt okuma kuralları kodla zorlanır.
 - Üretilen SQL çalışıyor ama soruyu yanlış anlıyorsa sistem bunu fark etmez. Yalnızca SQL hataları düzeltilir.
-- `ask.py` tek soruluktur. Konuşma hafızası kodda hazırdır ama henüz bir sohbet arayüzü yoktur. Komut satırında netleştirme sorusundan sonra soru baştan, daha açık yazılmalıdır.
+- Kayıtlı sohbetler şifrelenmez, yalnızca dosya izniyle korunur.
 - Veritabanı belleğe kopyalanır. Bu boyutta sorun değildir, çok büyük dosyalarda uygun olmaz.
 - Şema, ürün ve şehir adları ile sorgu sonuçları (müşteri adları dahil) OpenAI'ye gider. E-postalar gitmez, soruya yazılan adres de gitmez.
 - E-posta içeriğine dayanan sayımlar da ("kaç müşteri Gmail kullanıyor?") yapılamaz. Serbest metindeki adresler sorgudan önce gizlendiği için "açıklamasında @ geçen ürünler" gibi aramalar da onları bulamaz.

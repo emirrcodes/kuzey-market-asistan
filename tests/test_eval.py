@@ -4,8 +4,11 @@ import json
 from pathlib import Path
 
 import pytest
+import run_eval
 from run_eval import Gold, answer_states, judge, same_value
+from test_pipeline import FakeLLM, query
 
+from asistan import cost
 from asistan.pipeline import Result
 
 EVAL = Path(__file__).resolve().parent.parent / "eval"
@@ -93,3 +96,19 @@ def test_shared_values_and_quarters():
     assert answer_states([[2, 9.01]], "İptal oranı %9,01 ile ikinci çeyrekte en yüksekti.")
     assert answer_states([[5, -21.38], [6, 1.68]], "- Mayıs: %-21,38\n- Haziran: %1,68", signed=True)
     assert not answer_states([[5, -21.38], [6, 1.68]], "- Mayıs: %21,38 arttı\n- Haziran: %1,68", signed=True)
+
+
+def test_unknown_price_is_not_reported_as_free(db_path, monkeypatch):
+    llm = FakeLLM(query("SELECT 59"), {"answer": "59 ürün var."})
+    llm.model = "bilinmeyen-model"
+    monkeypatch.setattr(run_eval, "LLM", lambda: llm)
+    record = run_eval.run_one(db_path, ITEMS["V1"], 1)
+    summary = run_eval.summarize([record])
+    assert record["cost_usd"] is summary["soru_basina_dolar"] is summary["toplam_dolar"] is None
+
+
+def test_summary_uses_the_same_percentile_as_the_application():
+    records = [{"db": "a", "id": n, "level": "kolay", "problems": [], "seconds": n, "cost_usd": 0.002} for n in range(1, 101)]
+    summary, app = run_eval.summarize(records), cost.summarize(records)
+    assert (summary["sure_p95_sn"], summary["sure_medyan_sn"]) == (app["p95_seconds"], app["median_seconds"]) == (95, 50.5)
+    assert (summary["soru_basina_dolar"], summary["toplam_dolar"]) == (0.002, 0.2)

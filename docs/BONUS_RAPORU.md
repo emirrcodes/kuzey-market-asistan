@@ -10,7 +10,7 @@
 | İlgili tablo seçimi | Denendi, **koda alınmadı** | %94,4. Doğruluk ve maliyet iyileşmedi, süre yalnızca %4 kısaldı |
 | Süre ve tahmini maliyet | Yapıldı | 4,7 sn medyan, soru başına 0,0024 $ |
 | Sohbet ekranı | Yapıldı, kayıtlı geçmişiyle | Gerçek terminalde ve Worker üzerinden denendi |
-| Testler | 134'ten 286'ya çıktı | Koda bilerek konan 95 hatanın 95'ini yakalıyor. Sohbet ekranında ilk denemede kaçan 10'u için test eklendi |
+| Testler | 134'ten 289'a çıktı | Koda bilerek konan 95 hatanın 95'ini yakalıyor. Sohbet ekranında ilk denemede kaçan 10'u için test eklendi |
 
 Varsayılan ayarlarla modele giden metin, zorunlu bölümde ölçülen kodla **birebir aynıdır**. 100 soru ve birer devam sorusu üç veritabanında iki kodla da hazırlandı, 1.200 isteğin özeti eşit çıktı. Bu yüzden önceki raporun sayıları bu kod için de geçerlidir. Son kodla, temiz kurulumda, eski 75 soru yeniden soruldu: 75'te 75 doğru.
 

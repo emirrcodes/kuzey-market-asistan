@@ -11,7 +11,6 @@ import hashlib
 import json
 import re
 import sqlite3
-import statistics
 import sys
 import time
 from collections import defaultdict
@@ -22,7 +21,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
-from asistan.cost import cost_usd  # noqa: E402
+from asistan.cost import cost_usd, summarize as summarize_cost  # noqa: E402
 from asistan.llm import LLM  # noqa: E402
 from asistan.pipeline import Assistant  # noqa: E402
 
@@ -221,7 +220,8 @@ def run_one(db_path: str, item: dict, run: int) -> dict:
         except Exception as error:
             record |= {"action": "error", "problems": [f"hata: {error}"]}
         record["seconds"] = round(time.monotonic() - started, 2)
-    record["cost_usd"] = round(cost_usd(llm.model, llm.usage) or 0, 6)
+    cost = cost_usd(llm.model, llm.usage)
+    record["cost_usd"] = None if cost is None else round(cost, 6)
     return record | {"usage": llm.usage}
 
 
@@ -233,16 +233,16 @@ def summarize(records: list[dict]) -> dict:
     for record in records:
         by_db_level[(record["db"], record["level"])].append(record)
         by_question[(record["db"], record["id"])].append(record)
-    seconds = [record["seconds"] for record in records]
+    measured = summarize_cost(records)
     return {
         "toplam": rate(records),
         "seviye": {f"{db} / {level}": rate(items) for (db, level), items in sorted(by_db_level.items())},
         "her_calistirmada_dogru_soru": f"{sum(all(not r['problems'] for r in g) for g in by_question.values())}/{len(by_question)}",
         "duzeltme_gereken_calistirma": sum(bool(record.get("sql_errors")) for record in records),
-        "sure_medyan_sn": round(statistics.median(seconds), 2),
-        "sure_p95_sn": sorted(seconds)[int(len(seconds) * 0.95)],
-        "soru_basina_dolar": round(sum(record["cost_usd"] for record in records) / len(records), 5),
-        "toplam_dolar": round(sum(record["cost_usd"] for record in records), 4),
+        "sure_medyan_sn": measured["median_seconds"],
+        "sure_p95_sn": measured["p95_seconds"],
+        "soru_basina_dolar": measured["mean_cost_usd"],
+        "toplam_dolar": measured["total_cost_usd"],
     }
 
 

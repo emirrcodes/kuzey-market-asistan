@@ -108,6 +108,7 @@ def ask_one(assistant: Assistant, question: str) -> int:
 
 def ask_batch(assistant: Assistant, questions: list[dict], out_path: str) -> int:
     records, measurements = [], []
+    save_measurements(assistant.llm.model, measurements, out_path)  # önceki koşunun ölçümü yeni sonucun yanında kalmasın
     for number, item in enumerate(questions, start=1):
         record = {"id": item["id"], "question": item["question"], "sql": None, "rows": None}
         meter = Meter(assistant.llm)

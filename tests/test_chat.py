@@ -521,7 +521,8 @@ def test_files_are_private_and_hold_no_email(db_path, folder):
 def test_broken_chat_file_is_skipped_not_deleted(db_path, folder):
     say(db_path, "Mart cirosu?")
     turn = json.loads(next(folder.iterdir()).read_text("utf-8"))
-    broken = ["{yarım", "[]", "5", '{"time": "2026-01-01"}', json.dumps(turn | {"time": "dün"}), json.dumps(turn | {"time": 5})]
+    broken = ["{yarım", "[]", "5", '{"time": "2026-01-01"}', json.dumps(turn | {"time": "dün"}), json.dumps(turn | {"time": 5}),
+              *(json.dumps(turn | {name: value}) for name, value in (("question", None), ("answer", 5), ("rows", "x"), ("seconds", None)))]
     for number, text in enumerate(broken):
         (folder / f"bozuk{number}.jsonl").write_text(text, "utf-8")
 

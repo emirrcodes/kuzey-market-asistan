@@ -19,7 +19,9 @@ from .pipeline import Result, remember
 
 DEFAULT_FOLDER = "~/.kuzey-market/sohbetler"
 TITLE_LENGTH = 60
-FIELDS = {"db", "time", "question", "action", "answer", "sql", "columns", "rows", "seconds", "cost_usd"}
+NOTHING = type(None)
+FIELDS = {"db": str, "time": str, "question": str, "action": str, "answer": str, "sql": (str, NOTHING),
+          "columns": (list, NOTHING), "rows": (list, NOTHING), "seconds": (int, float), "cost_usd": (int, float, NOTHING)}
 
 
 @dataclass
@@ -65,7 +67,8 @@ class ChatStore:
                     datetime.fromisoformat(turn["time"])
                 except (ValueError, TypeError, KeyError):
                     continue
-                if FIELDS <= turn.keys() and turn["db"] == self.db:
+                complete = all(isinstance(turn.get(name, ...), kind) for name, kind in FIELDS.items())
+                if complete and turn["db"] == self.db:
                     turns.append(turn)
         except OSError:
             return None

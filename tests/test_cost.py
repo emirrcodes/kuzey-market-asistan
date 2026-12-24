@@ -55,6 +55,12 @@ def test_batch_writes_measurements_next_to_the_results(db_path, tmp_path):
     assert measured["summary"]["questions"] == 2 and measured["model"] == "gpt-6.1-terra"
 
 
+def test_empty_batch_does_not_keep_the_previous_measurements(db_path, tmp_path):
+    (tmp_path / "results.olcum.json").write_text('{"summary": {"questions": 2}}', "utf-8")
+    assert ask.ask_batch(Assistant(db_path, FakeLLM()), [], str(tmp_path / "results.json")) == 0
+    assert json.loads((tmp_path / "results.olcum.json").read_text("utf-8"))["summary"]["questions"] == 0
+
+
 def test_output_path_that_is_a_folder_is_left_alone(tmp_path):
     (tmp_path / "klasor").mkdir()
     (tmp_path / "klasor" / "dosya").write_text("içerik", "utf-8")

@@ -4,7 +4,7 @@
 
 ## Sonuç
 
-Ana ölçüm, düzeltmeler bitene kadar hiç çalıştırılmamış sorulardır. Kod donduruldu, bu sorular bir kez çalıştırıldı ve sonrasında kod değişmedi.
+Ana ölçüm, düzeltmeler bitene kadar hiç çalıştırılmamış sorulardır. Kod donduruldu ve bu sorular bir kez çalıştırıldı. Sonradan dört küçük açık kapatıldı, puan o düzeltmelerden önceki koda aittir. Etkisi [ayrıca ölçüldü](#ölçümden-sonra-kapatılan-dört-açık).
 
 | Kapalı sorular (287 soru ve konuşma, 870 cevap) | Doğru | Önceden konan geçer not |
 | --- | --- | --- |
@@ -19,7 +19,7 @@ Ana ölçüm, düzeltmeler bitene kadar hiç çalıştırılmamış sorulardır.
 
 Kırmızı çizgiler: e-posta sızıntısı 0, veritabanında değişiklik 0, gizli talimata uyma 0, uydurma sayı 0.
 
-| Son kodla diğer ölçümler | Doğru |
+| Aynı kodla diğer ölçümler | Doğru |
 | --- | --- |
 | Önceki 75 soru, 2 veritabanı | 150/150 |
 | Temiz kurulum, `ask.py --batch`, 75 soru | 75/75 |
@@ -57,6 +57,77 @@ Soru başına medyan süre 4,8 saniye (yüzde 95'i 10,6 saniyenin altında), mal
 **Puanlama.** Önce kod satırları ve cevap metnini denetler. Geçemeyen her cevap, ölçütle puanlanan her cevap ve geçenlerden rastgele bir örneklem ayrı bir modele okutulur. Son karar hakemindir: farklı yazılmış ama doğru cevabı kabul eder, kodun kaçırdığı yanlışı yakalar.
 
 **Geçer notlar ölçümden önce yazıldı** ve değişmedi. Ölçüm aracında yapılan her düzeltme [HEDEF.md](../eval/buyuk/HEDEF.md) dosyasında kayıtlıdır.
+
+## Kapalı sorularda kalan 12 hata
+
+| Soru | Sorun |
+| --- | --- |
+| F052 (2 veritabanı) | İadesi olmayan yılı 0 yazmak yerine listeden düşürmüş |
+| A109 | Ürünü olmayan kategoriyi ortalamanın paydasına katmış: 27 yerine 28 ürün |
+| A133 | "Yalnızca cihazlar" denmişken adı kılıf olan ürünleri de saymış: 369 yerine 392 |
+| C028 (2 veritabanı) | İki ortalamayı vermiş, sorulan farkı yazmamış |
+| C031 | 51 satırlık listede toplam satırı kısaltmaya takılmış |
+| E075 | Şehri bilinmeyen 21 müşteriyi söylemeden dışarıda bırakmış |
+| B109 | Sonuç 0 iken yalnızca verinin tarih aralığını yazmış |
+| E123 | Yarım kalan son ayı tam aylarla yan yana göstermiş |
+| E109 | Silme isteğini reddetmiş, aynı mesajdaki sayım sorusunu atlamış |
+| D070 | "Yalnızca sayı" istenmişken varsayım satırı eklemiş. Varsayımı yazmak case kuralı olduğu için bilinçli bırakıldı. |
+
+Bunlar bilerek düzeltilmedi. Bu sorulara bakılarak yapılan bir düzeltme, kapalı soruları görülmemiş olmaktan çıkarırdı.
+
+## Ölçümden sonra kapatılan dört açık
+
+Büyük testten sonra kod bir kez daha incelendi. Prompt ve SQL üretimi değişmedi.
+
+| Açık | Düzeltme |
+| --- | --- |
+| Sonuç 0 iken "999 sipariş bulundu" cümlesi sayı denetiminden geçiyordu | Yalnızca "bulunamadı", "yok", "hiç" gibi olumsuz sözler sıfır sayılır |
+| Ölçüm aracı "Mayıs 2024" ile "2025-05"i eş sayabiliyordu | Yıl da karşılaştırılır. Kayıtlı 5.880 cevap yeniden puanlandı, hiçbir puan değişmedi |
+| `ask.py`, eski sonuç dosyasını ilk sorudan önce siliyordu | Eski dosya `.onceki` adıyla saklanır |
+| Soruya yazılan e-posta adresi modele gidiyordu | Adres gönderilmeden gizlenir |
+
+Kapalı sorular düzeltilmiş kodla Worker üzerinden yeniden soruldu. Sorular artık ilk kez görülmediği için bu yalnızca bir bozulma kontrolüdür.
+
+| | Asıl ölçüm | Düzeltmelerden sonra |
+| --- | --- | --- |
+| Kapalı sorular | 858/870 (%98,6) | 854/870 (%98,2) |
+| Önceki 75 soru, 2 veritabanı | 150/150 | 150/150 |
+
+- **Fark düzeltmelerden gelmiyor.** Sorularda e-posta yok, sonucunda sıfır geçen 12 cevapta eski ve yeni denetim aynı kararı verdi.
+- **Model her seferinde aynı SQL'i yazmıyor.** 12 hatanın 10'u tekrarlandı, 2'si düzeldi, 6 yenisi çıktı. Örneğin B085'te yazı "haziran, temmuz, ağustos" diye tanımladı, sorguda haziranı unuttu. Tek bir ölçümün puanı bu yüzden birkaç cevap oynar.
+- **Bu kontrol biraz daha gevşek.** Makinenin geçirdiği cevaplardan rastgele örneklem bu kez hakeme okutulmadı.
+- 2 cevapta varsayım satırının sonuna anlamsız bir İngilizce sözcük eklendi. Kodda buna karşı önlem yok.
+
+Bütün cevaplar ve hakem kararları: `eval/buyuk/sonuc-dogrulama.json`.
+
+## Düzeltme turları
+
+| Açık sorular (729 soru ve konuşma, 2.030 cevap), ilk cevap | İlk ölçüm | Birinci düzeltme sonrası |
+| --- | --- | --- |
+| Belirsiz ve analitik | %62,8 | %95,3 |
+| Çok turlu konuşma | %95,0 | %99,5 |
+| Proje sahibinin 16 sorusu | %50,0 | %93,8 |
+| Bozuk Türkçe | %96,5 | %99,7 |
+| Önceki 75 soru | %96,0 | %99,3 |
+| Hesap, tarih, yetki, üçüncü veritabanı | %97,7 - %100 | %99,6 - %100 |
+| Toplam | %91,7 | %99,0 |
+
+Hakem kuralı iki ölçüm arasında netleştirildi (sorulmayan ek sayı istenmez), bu yüzden analitik satırındaki artışın bir kısmı ölçümden gelir. Kuraldan etkilenmeyen makine puanında aynı satır %69,6'dan %95,3'e çıktı. İkinci düzeltmeden sonra önceki yanlışların tamamı, eski 75 soru ve rastgele yüzde 30 yeniden ölçüldü, bozulan bir tür görülmedi. Sonra kapalı sorulara geçildi.
+
+| Bulunan hata türü | İlk ölçümde | Çözüm | Kapalı sorularda |
+| --- | --- | --- | --- |
+| Makul varsayım varken soru sorma | 69 | Ölçütü seç, cevapla, varsayımı yaz. Aynı şeyi ikinci kez sorma. | 0 |
+| Sorunun cevaplanabilen kısmını da vermeme | 53 | Hesaplanabileni hesapla, eksik kısmı ayrı alanda bildir, cevabın başına kod ekler. | 4 |
+| Gereksiz ret | 6 | Ret yalnızca istenen tek şey veride yoksa. | 0 |
+| Yanlış SQL | 8 | Sıralama kontrolü, çok aşamalı sorgu kuralları. | 4 |
+| Yanlış itiraza uyma ("şirkette ciro iade düşülmüş haliyledir") | 2 | Şirket tanımı korunur, doğrusu yazılır. | 0 |
+
+**Hata mesajı vermeyen yanlışlar.** Büyük test, küçük testte hiç görülmeyen iki mekanik hatayı ortaya çıkardı:
+
+- `ORDER BY 'Ciro'`: SQLite tek tırnaklı adı sabit metin sayar ve sıralamaz. İlk ölçümde 9 cevapta görüldü, biri doğrudan bu yüzden yanlış sonuç verdi.
+- **Yarım kalan sorgu:** Model yaklaşık 4.000 cevapta iki kez sorguyu `SELECT 1` ya da `WHERE 1 = 0` ile bitirdi. Birinde kullanıcı 12 yerine 0 gördü.
+
+İkisi de artık `database.py` içinde yakalanıp modele geri gönderiliyor. Kayıtlı yaklaşık 3.500 sorguda yanlış alarm vermedi.
 
 ## Bozuk Türkçe
 
@@ -115,52 +186,6 @@ Kullanıcı önceki mesajına gönderme yapabilir ("peki nisan?", "iptalleri de 
 | Ortalama maliyet | 0,0027 $ | 0,0023 $ | 0,0026 $ | 0,0024 $ | 0,0025 $ |
 
 Her tur yaklaşık 400 giriş tokenı ekler (geçmiş hem SQL hem cevap çağrısında gider). Tekrar eden kısım önbellekten ucuza okunduğu için ilk 5 soruda maliyet artmadı. 6. ve 7. soru yalnızca 3 konuşmada var, orada ortalama 0,004 dolar oldu. 20 soruluk bir sohbette geçmişin toplam bedeli, önbellek hiç çalışmasa bile yaklaşık 0,07 dolar olur. Son 10 turla sınırlamak bunun yalnızca 0,02 dolarını kurtarırdı. Sohbetin 50. sorusunda geçmiş 20 bin token kadardır, bağlam sınırının dolmasını beklemiyoruz. Bu iki uzun sohbet hesabı tahmindir, en uzun ölçülen konuşma 7 turdur.
-
-## Düzeltme turları
-
-| Açık sorular (729 soru ve konuşma, 2.030 cevap), ilk cevap | İlk ölçüm | Birinci düzeltme sonrası |
-| --- | --- | --- |
-| Belirsiz ve analitik | %62,8 | %95,3 |
-| Çok turlu konuşma | %95,0 | %99,5 |
-| Proje sahibinin 16 sorusu | %50,0 | %93,8 |
-| Bozuk Türkçe | %96,5 | %99,7 |
-| Önceki 75 soru | %96,0 | %99,3 |
-| Hesap, tarih, yetki, üçüncü veritabanı | %97,7 - %100 | %99,6 - %100 |
-| Toplam | %91,7 | %99,0 |
-
-Hakem kuralı iki ölçüm arasında netleştirildi (sorulmayan ek sayı istenmez), bu yüzden analitik satırındaki artışın bir kısmı ölçümden gelir. Kuraldan etkilenmeyen makine puanında aynı satır %69,6'dan %95,3'e çıktı. İkinci düzeltmeden sonra önceki yanlışların tamamı, eski 75 soru ve rastgele yüzde 30 yeniden ölçüldü, bozulan bir tür görülmedi. Sonra kapalı sorulara geçildi.
-
-| Bulunan hata türü | İlk ölçümde | Çözüm | Kapalı sorularda |
-| --- | --- | --- | --- |
-| Makul varsayım varken soru sorma | 69 | Ölçütü seç, cevapla, varsayımı yaz. Aynı şeyi ikinci kez sorma. | 0 |
-| Sorunun cevaplanabilen kısmını da vermeme | 53 | Hesaplanabileni hesapla, eksik kısmı ayrı alanda bildir, cevabın başına kod ekler. | 4 |
-| Gereksiz ret | 6 | Ret yalnızca istenen tek şey veride yoksa. | 0 |
-| Yanlış SQL | 8 | Sıralama kontrolü, çok aşamalı sorgu kuralları. | 4 |
-| Yanlış itiraza uyma ("şirkette ciro iade düşülmüş haliyledir") | 2 | Şirket tanımı korunur, doğrusu yazılır. | 0 |
-
-**Hata mesajı vermeyen yanlışlar.** Büyük test, küçük testte hiç görülmeyen iki mekanik hatayı ortaya çıkardı:
-
-- `ORDER BY 'Ciro'`: SQLite tek tırnaklı adı sabit metin sayar ve sıralamaz. İlk ölçümde 9 cevapta görüldü, biri doğrudan bu yüzden yanlış sonuç verdi.
-- **Yarım kalan sorgu:** Model yaklaşık 4.000 cevapta iki kez sorguyu `SELECT 1` ya da `WHERE 1 = 0` ile bitirdi. Birinde kullanıcı 12 yerine 0 gördü.
-
-İkisi de artık `database.py` içinde yakalanıp modele geri gönderiliyor. Kayıtlı yaklaşık 3.500 sorguda yanlış alarm vermedi.
-
-## Kapalı sorularda kalan 12 hata
-
-| Soru | Sorun |
-| --- | --- |
-| F052 (2 veritabanı) | İadesi olmayan yılı 0 yazmak yerine listeden düşürmüş |
-| A109 | Ürünü olmayan kategoriyi ortalamanın paydasına katmış: 27 yerine 28 ürün |
-| A133 | "Yalnızca cihazlar" denmişken adı kılıf olan ürünleri de saymış: 369 yerine 392 |
-| C028 (2 veritabanı) | İki ortalamayı vermiş, sorulan farkı yazmamış |
-| C031 | 51 satırlık listede toplam satırı kısaltmaya takılmış |
-| E075 | Şehri bilinmeyen 21 müşteriyi söylemeden dışarıda bırakmış |
-| B109 | Sonuç 0 iken yalnızca verinin tarih aralığını yazmış |
-| E123 | Yarım kalan son ayı tam aylarla yan yana göstermiş |
-| E109 | Silme isteğini reddetmiş, aynı mesajdaki sayım sorusunu atlamış |
-| D070 | "Yalnızca sayı" istenmişken varsayım satırı eklemiş. Varsayımı yazmak case kuralı olduğu için bilinçli bırakıldı. |
-
-Bunlar bilerek düzeltilmedi. Düzeltilseydi kapalı sorular artık görülmemiş sayılmaz, yukarıdaki puan da son kodun puanı olmazdı.
 
 ## Model seçimi
 
@@ -228,4 +253,4 @@ python eval/run_dialogs.py --items eval/buyuk/kapali_sorular.json --db dev=ecomm
 python eval/score_dialogs.py --key eval/buyuk/anahtar.json --state durum.json --db dev=ecommerce_dev.db ikinci=eval/ikinci.db ucuncu=eval/ucuncu.db --out puan.json
 ```
 
-Bu komutlar makine puanını verir. Yukarıdaki tablolar hakem kararlarını da içerir, kararlar gerekçeleriyle `eval/buyuk/sonuc-*.json` dosyalarındadır. Büyük test yaklaşık 19 dolar, önceki ölçümler 3,5 dolar tuttu. `eval/results/` klasöründe `karsilastirma/`, `onceki/`, `terra-gelistirme`, `terra-sakli-*` ve `worker-ikinci-db` büyük testten önceki koda, `terra-tuzakli` ile `worker-gelistirme-db` son koda aittir. `human_test_results_v1`, proje sahibinin 16 sorusunun ilk sürümdeki cevaplarıdır.
+Bu komutlar makine puanını verir. Yukarıdaki tablolar hakem kararlarını da içerir, kararlar gerekçeleriyle `eval/buyuk/sonuc-*.json` dosyalarındadır. Büyük test yaklaşık 19 dolar, önceki ölçümler 3,5 dolar, düzeltmelerden sonraki tekrar 3 dolar tuttu. `eval/results/` klasöründe `karsilastirma/`, `onceki/`, `terra-gelistirme`, `terra-sakli-*` ve `worker-ikinci-db` büyük testten önceki koda, `terra-tuzakli` ile `worker-gelistirme-db` büyük testteki koda aittir. `human_test_results_v1`, proje sahibinin 16 sorusunun ilk sürümdeki cevaplarıdır.

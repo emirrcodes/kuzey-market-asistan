@@ -41,3 +41,4 @@ Geçer notlar değişmedi. Aşağıdakiler ölçümün kendisindeki düzeltmeler
 
 **Ölçüm bittikten sonra**
 - Küfürlü ya da kaba 5 soru (4 açık, 1 kapalı) repodaki dosyalardan çıkarıldı. Puanlar değişmedi, çıkarılan 10 cevabın hepsi son ölçümde doğruydu.
+- Ay ve tarih karşılaştırması yılı da denetler, "bulundu" artık sıfır anlatımı sayılmaz. Kayıtlı bütün cevaplar yeniden puanlandı, hiçbir puan değişmedi.

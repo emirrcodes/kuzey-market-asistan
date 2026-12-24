@@ -1,264 +1,406 @@
 """Sohbet ekranı: python ask.py --db ecommerce_dev.db --chat
 
-Yalnızca ekran ve komutlar buradadır. Soru cevaplama pipeline.py, kayıt chat_store.py içindedir.
+Tam ekran çalışır, kapanınca terminal eski haline döner. Ekranın parçaları chat_widgets.py, renkler ve yerleşim
+chat.tcss, soru cevaplama pipeline.py, kayıt chat_store.py içindedir.
 """
 
-import re
-from datetime import datetime
-from itertools import groupby
+import copy
+import os
+import shutil
+import subprocess
+import threading
+import time
 from pathlib import Path
 
-from prompt_toolkit import PromptSession
-from prompt_toolkit.completion import Completer, Completion
-from rich.console import Console
-from rich.measure import Measurement
-from rich.padding import Padding
-from rich.panel import Panel
-from rich.syntax import Syntax
-from rich.table import Table
-from rich.text import Text
+from textual.app import App, ComposeResult
+from textual.binding import Binding
+from textual.containers import Horizontal, Vertical
+from textual.content import Content
+from textual.events import Resize
+from textual.message import Message
+from textual.theme import Theme
+from textual.widgets import Footer, OptionList, Static
 
 from .catalog import fold
 from .chat_store import Chat, ChatStore
-from .cost import Meter, describe
-from .llm import LLMError
+from .chat_widgets import (SUGGESTIONS, Answer, ChatList, Composer, Conversation, Dialog, Question, Thinking, Welcome, as_text,
+                           break_lines, one_line)
+from .cost import Meter
+from .database import open_guarded
 from .output import clean
-from .pipeline import Assistant, format_number
+from .pipeline import Assistant
 
 COMMANDS = {
-    "/sql": "son çalışan SQL sorgusunu gösterir",
-    "/tablo": "son sorgunun bütün satırlarını tablo olarak gösterir",
     "/yeni": "yeni bir sohbet başlatır",
-    "/gecmis": "kayıtlı sohbetleri listeler",
-    "/ac": "listedeki bir sohbeti açar ve sürdürür: /ac 2",
-    "/sil": "listedeki bir sohbeti siler: /sil 2",
-    "/yardim": "bu listeyi gösterir",
-    "/cikis": "çıkar (Ctrl+D de olur)",
+    "/gecmis": "kayıtlı sohbetlere geçer",
+    "/sil": "açık olan sohbeti siler",
+    "/sql": "son SQL sorgusunu açar ya da kapatır",
+    "/tablo": "son sorgunun bütün satırlarını açar ya da kapatır",
+    "/kopyala": "son cevabı kopyalar. /kopyala sql, /kopyala tablo da olur",
+    "/yardim": "komutları ve kısayolları gösterir",
+    "/cikis": "çıkar",
 }
-TURNS_SHOWN_ON_OPEN = 3
-SQL_LINE_STARTS = r"(?:FROM|WHERE|GROUP BY|HAVING|ORDER BY|LIMIT|UNION|(?:LEFT |INNER |CROSS )?JOIN)\b"
+SHORTCUTS = {
+    "Enter": "soruyu gönderir",
+    "Ctrl+J": "yeni satıra geçer",
+    "Ctrl+S": "SQL'i açar ya da kapatır",
+    "Ctrl+T": "tabloyu açar ya da kapatır",
+    "Ctrl+Y": "son cevabı kopyalar",
+    "↑ ↓": "bu sohbetteki önceki soruları getirir",
+    "Esc": "süren soruyu iptal eder",
+    "PgUp PgDn": "konuşmayı kaydırır",
+    "Tab": "düğmeler ve sohbetler arasında gezer",
+    "Ctrl+C": "seçili metni kopyalar, iki kez basılırsa çıkar",
+}
+TURNS_SHOWN_ON_OPEN = 30
+WIDE_ENOUGH_FOR_LIST = 100  # sütun
+TALL_ENOUGH_FOR_HEADER = 18  # satır
+CHAT_ACTIONS = {"new_chat", "toggle_list", "toggle_part", "copy_last", "scroll_page", "cancel", "back"}  # pencere açıkken çalışmaz
+THEME = Theme(
+    # Yüzey renkleri bilerek griye yakındır: 256 renkli terminalde (macOS Terminal) en yakın renk maviye kaçmaz.
+    name="kuzey", primary="#5eead4", secondary="#7dd3fc", accent="#c4b5fd", success="#86efac", warning="#fbbf24", error="#f87171",
+    foreground="#e4e6ea", background="#111214", surface="#17191c", panel="#212428",
+    variables={"border": "#5eead4", "border-blurred": "#3a3e44", "footer-key-foreground": "#5eead4", "footer-background": "#111214",
+               "muted": "#9298a0"},
+)
 
 
-class CommandCompleter(Completer):
-    def get_completions(self, document, _event):
-        typed = document.text_before_cursor
-        if typed.startswith("/") and " " not in typed:
-            for name, help_text in COMMANDS.items():
-                if name.startswith(fold(typed)):
-                    yield Completion(name, start_position=-len(typed), display_meta=help_text)
+class Cancelled(Exception):
+    """Kullanıcı soruyu iptal etti."""
 
 
-def terminal_reader():
-    """Yukarı ok önceki soruları getirir, çok satırlı yapıştırma tek soru sayılır, / komutları tamamlar."""
-    session = PromptSession(completer=CommandCompleter())
-    return lambda prompt: session.prompt([("bold ansicyan", prompt)])
+class ChatApp(App):
+    CSS_PATH = "chat.tcss"
+    ENABLE_COMMAND_PALETTE = False
+    BINDINGS = [
+        Binding("ctrl+n", "new_chat", "Yeni", priority=True),
+        Binding("ctrl+b", "toggle_list", "Sohbetler", priority=True),
+        Binding("escape", "cancel", "İptal", priority=True),  # yalnızca cevap beklenirken, check_action
+        Binding("ctrl+q", "quit", "Çık", priority=True),
+        Binding("escape", "back", show=False),
+        Binding("ctrl+s", "toggle_part('sql')", show=False, priority=True),
+        Binding("ctrl+t", "toggle_part('table')", show=False, priority=True),
+        Binding("ctrl+y", "copy_last", show=False, priority=True),
+        Binding("ctrl+c", "interrupt", show=False),
+        Binding("pageup", "scroll_page(-1)", show=False, priority=True),
+        Binding("pagedown", "scroll_page(1)", show=False, priority=True),
+    ]
 
+    class Step(Message):
+        def __init__(self, thinking: Thinking, step: str):
+            super().__init__()
+            self.thinking, self.step = thinking, step
 
-class ChatScreen:
-    def __init__(self, assistant: Assistant, db_path: str, console: Console | None = None, read=None):
-        self.assistant, self.db_name = assistant, Path(db_path).name
-        self.console, self.read = console or Console(highlight=False), read or terminal_reader()
+    class Finished(Message):
+        def __init__(self, thinking: Thinking, question: str, outcome, measurement: dict):
+            super().__init__()
+            self.thinking, self.question, self.outcome, self.measurement = thinking, question, outcome, measurement
+
+    def __init__(self, assistant: Assistant, db_path: str):
+        super().__init__()
+        self.register_theme(THEME)
+        self.theme = THEME.name
+        self.assistant, self.db_path = assistant, db_path
         self.store = ChatStore(db_path)
         self.chat = Chat()
-        self.listed: list[Chat] = []  # ekrandaki liste. Numaralar hep buna göredir, arada sıra değişse de kaymaz
+        self.thinking: Thinking | None = None  # cevabı beklenen soru
+        self.running = assistant  # o soruyu cevaplayan kopya
+        self.interrupted_at = 0.0
+        self.narrow: bool | None = None
 
-    def run(self) -> int:
-        self.show_welcome()
-        while True:
+    def compose(self) -> ComposeResult:
+        with Horizontal(id="header"):
+            yield Static("◆ Kuzey Market", id="name")
+            yield Static(Content(one_line(Path(self.db_path).name)), id="data")
+        with Horizontal(id="main"):
+            with Vertical(id="sidebar"):
+                yield ChatList(id="chats")
+            with Vertical(id="page"):
+                yield Conversation()
+                yield OptionList(id="menu")
+                yield Composer(COMMANDS)
+        yield Footer(compact=True)
+
+    async def on_mount(self) -> None:
+        self.query_one("#menu").can_focus = False
+        self.query_one("#menu").display = False
+        await self.show_chat(self.chat)
+
+    # Soru sorma. Cevap ayrı bir iş parçacığında beklenir, ekran donmaz.
+
+    async def ask(self, question: str) -> None:
+        self.thinking = Thinking()
+        self.refresh_bindings()
+        with self.batch_update():
+            await self.query(Welcome).remove()
+            await self.query_one(Conversation).mount(Question(question), self.thinking)
+            self.scroll_to_question()
+            self.query_one(Composer).focus()  # öneriye tıklanmışsa odak onunla birlikte kaybolur
+        self.running = assistant = copy.copy(self.assistant)  # ayrı sayaç: iptal edilen sorunun geç gelen tokenları sonrakine yazılmaz
+        assistant.llm = copy.copy(assistant.llm)
+        assistant.llm.usage = dict(assistant.llm.usage)
+        # daemon: cevap beklenirken çıkılırsa program ağ isteğinin bitmesini beklemez
+        threading.Thread(target=self.wait_for_answer, args=(assistant, self.thinking, question, self.chat.history()), daemon=True).start()
+
+    def wait_for_answer(self, assistant: Assistant, thinking: Thinking, question: str, history: list[dict]) -> None:
+        def on_step(step: str) -> None:
+            if thinking is not self.thinking:
+                raise Cancelled
+            self.post_message(self.Step(thinking, step))
+
+        try:
+            assistant.conn = open_guarded(self.db_path)  # her soruya ayrı bağlantı: iptal edilip geç duran sorgu sonrakini bekletmez
+            meter = Meter(assistant.llm)
+            finished = self.Finished(thinking, question, assistant.ask(question, history, on_step), meter.read())
+        except (Exception, KeyboardInterrupt) as error:  # iş parçacığı sessizce ölürse ekran sonsuza kadar bekler
+            finished = self.Finished(thinking, question, error, {})
+        self.post_message(finished)
+
+    def on_chat_app_step(self, event: Step) -> None:
+        event.thinking.step = event.step
+
+    async def on_chat_app_finished(self, event: Finished) -> None:
+        if event.thinking is not self.thinking:
+            return  # bu soru iptal edildi
+        with self.batch_update():
+            await self.stop_waiting()
+            if isinstance(event.outcome, BaseException):
+                await self.say(str(event.outcome) or type(event.outcome).__name__, "error")
+                return
             try:
-                text = self.read("\n› ").strip()
-                if text.startswith("/"):
-                    if self.command(text) == "exit":
-                        break
-                elif text:
-                    self.ask(text)
-            except KeyboardInterrupt:
-                self.note("Çıkmak için /cikis yazın ya da Ctrl+D'ye basın.")
-            except EOFError:
-                break
-        self.note("Görüşmek üzere.")
-        return 0
+                self.store.add(self.chat, event.question, event.outcome, event.measurement)
+            except OSError as error:
+                await self.say(f"Sohbet diske yazılamadı, yalnızca bu pencerede sürüyor: {error}", "error")
+            conversation = self.query_one(Conversation)
+            await conversation.mount(Answer(self.chat.turns[-1]))
+            if not conversation.moved_by_user:  # beklerken yukarı çıkıp okuyorsa yeri değişmesin
+                self.scroll_to_question()
+            self.refresh_chats()
 
-    def ask(self, question: str) -> None:
-        meter = Meter(self.assistant.llm)
-        try:
-            with self.console.status("Soru inceleniyor…", spinner="dots") as status:
-                result = self.assistant.ask(question, self.chat.history(), lambda step: status.update(f"{step}…"))
-        except KeyboardInterrupt:  # program değil, yalnızca bu soru durur
-            self.note("Soru iptal edildi.")
-            return
-        except LLMError as error:
-            self.error(str(error))
-            return
-        try:
-            self.store.add(self.chat, question, result, meter.read())
-        except OSError as error:
-            self.error(f"Sohbet diske yazılamadı, yalnızca bu pencerede sürüyor: {error}")
-        self.show_turn(self.chat.turns[-1])
+    async def stop_waiting(self) -> None:
+        thinking, self.thinking = self.thinking, None
+        self.refresh_bindings()
+        await thinking.remove()
 
-    # Komutlar
+    # Olaylar
 
-    def command(self, text: str) -> str | None:
+    async def on_composer_submitted(self, event: Composer.Submitted) -> None:
+        composer = self.query_one(Composer)
+        if event.text.startswith("/"):
+            await self.command(event.text)
+        elif not self.busy():
+            composer.set_past([*composer.past, event.text])
+            await self.ask(event.text)
+        elif not composer.text:  # erken gönderilen soru kutuya geri konur
+            composer.replace_text(event.text)
+
+    async def on_option_list_option_selected(self, event: OptionList.OptionSelected) -> None:
+        if event.option_list.id == "menu":
+            self.query_one(Composer).pick(event.option.id, run=True)
+        elif event.option_list.id == "suggestions":
+            self.query_one(Composer).pick(SUGGESTIONS[event.option_index], run=True)
+        elif not self.busy():
+            await self.open_chat(event.option.id)
+
+    async def command(self, text: str) -> None:
         name, _, argument = text.partition(" ")
         match fold(name):  # /geçmiş, /GECMIS ve /gecmis aynıdır
-            case "/sql":
-                self.show_sql()
-            case "/tablo":
-                self.show_rows()
             case "/yeni":
-                self.chat = Chat()
-                self.note("Yeni sohbet. Önceki konuşma artık hatırlanmıyor, /gecmis ile dönebilirsiniz.")
+                await self.action_new_chat()
             case "/gecmis":
-                self.show_chats()
-            case "/ac":
-                self.open_chat(argument)
+                self.show_list(True)
+                self.query_one(ChatList).focus()
             case "/sil":
-                self.delete_chat(argument)
+                self.delete_chat(self.store.load(self.chat.id) or self.chat)  # başlık diskteki halinden, başka pencere değiştirmiş olabilir
+            case "/sql":
+                await self.action_toggle_part("sql")
+            case "/tablo":
+                await self.action_toggle_part("table")
+            case "/kopyala":
+                self.copy(self.last_turn(), fold(argument))
             case "/yardim":
                 self.show_help()
             case "/cikis":
-                return "exit"
+                self.exit()
             case _:
-                self.error(f"{name} diye bir komut yok. /yardim komutları listeler.")
-        return None
+                self.tell(f"{name} diye bir komut yok. / yazınca komutlar listelenir.", "warning")
 
-    def open_chat(self, number: str) -> None:
-        if not (picked := self.pick(number, "/ac")):
-            return
-        if not (chat := self.store.load(picked.id)):  # liste eskimiş olabilir, dosyanın son hali okunur
-            self.error("Bu sohbet artık yok, silinmiş olabilir.")
-            return
+    # Sohbetler
+
+    async def show_chat(self, chat: Chat) -> None:
         self.chat = chat
-        self.note(f"“{chat.title}” açıldı, {len(chat.turns)} soru hatırlanıyor.")
-        for turn in chat.turns[-TURNS_SHOWN_ON_OPEN:]:
-            self.console.print(Text(f"\n› {clean(turn['question'])}", style="cyan"))
-            self.show_turn(turn)
+        conversation = self.query_one(Conversation)
+        with self.batch_update():
+            await conversation.remove_children()
+            if not chat.turns:
+                await conversation.mount(Welcome())
+            if hidden := len(chat.turns[:-TURNS_SHOWN_ON_OPEN]):
+                await self.say(f"Baştaki {hidden} soru ekranda yok ama hatırlanıyor.", "note")
+            shown = chat.turns[-TURNS_SHOWN_ON_OPEN:]
+            await conversation.mount(*(part for turn in shown for part in (Question(turn["question"]), Answer(turn))))
+            self.scroll_to_end()
+            if self.narrow:
+                self.show_list(False)
+            self.query_one(Composer).set_past([turn["question"] for turn in chat.turns])
+            self.query_one(Composer).focus()
+            self.refresh_chats()
 
-    def delete_chat(self, number: str) -> None:
-        if not (chat := self.pick(number, "/sil")):
+    async def open_chat(self, chat_id: str) -> None:
+        if chat := self.store.load(chat_id):
+            await self.show_chat(chat)
+        else:
+            self.tell("Bu sohbet artık yok, silinmiş olabilir.", "warning")
+            self.refresh_chats()
+
+    def delete_chat(self, chat: Chat | None) -> None:
+        if self.busy() or isinstance(self.screen, Dialog):
             return
-        try:
-            answer = self.read(f"“{clean(chat.title)}” kalıcı olarak silinsin mi? (e/h) ")
-        except (KeyboardInterrupt, EOFError):
-            answer = ""
-        if fold(answer) not in ("e", "evet"):
-            self.note("Silinmedi.")
+        if not chat or not chat.turns:
+            self.tell("Bu sohbet henüz boş, silinecek bir şey yok.")
             return
-        try:
-            self.store.delete(chat.id)
-        except OSError as error:
-            self.error(f"Silinemedi: {error}")
+
+        async def answered(confirmed: bool | None) -> None:
+            if not confirmed:
+                return
+            now = self.store.load(chat.id)
+            if now and now != chat:
+                self.tell("Bu sohbet başka pencerede değişti, silinmedi.", "warning")
+                return
+            try:
+                self.store.delete(chat.id)
+            except OSError as error:
+                self.tell(f"Silinemedi: {error}", "error")
+                return
+            if chat.id == self.chat.id:
+                await self.show_chat(Chat())
+            else:
+                self.refresh_chats()
+
+        self.push_screen(Dialog("Sohbeti sil", Content(f"“{clean(chat.title)}” kalıcı olarak silinsin mi?"), confirm="Sil"), answered)
+
+    def on_chat_list_delete(self, event: ChatList.Delete) -> None:
+        self.delete_chat(self.store.load(event.chat_id))
+
+    def refresh_chats(self) -> None:
+        self.query_one(ChatList).fill(self.store.all(), self.chat.id)
+
+    # Kısayollar
+
+    async def action_new_chat(self) -> None:
+        if not self.busy():
+            await self.show_chat(Chat())
+
+    def action_toggle_list(self) -> None:
+        self.show_list(not self.query_one("#sidebar").display)
+
+    def show_list(self, visible: bool) -> None:
+        sidebar = self.query_one("#sidebar")
+        if not visible and sidebar.has_focus_within:
+            self.query_one(Composer).focus()
+        sidebar.display = visible
+        if visible and self.narrow:  # yazı kutusunu örter
+            self.query_one(ChatList).focus()
+
+    def on_resize(self, event: Resize) -> None:
+        """Sohbet listesi geniş terminalde yanda durur, dar terminalde kapanır ve istenince konuşmanın üstüne açılır."""
+        self.screen_stack[0].set_class(event.size.height < TALL_ENOUGH_FOR_HEADER, "-short")
+        narrow = event.size.width < WIDE_ENOUGH_FOR_LIST
+        if narrow != self.narrow:
+            self.narrow = narrow
+            self.screen_stack[0].set_class(narrow, "-narrow")
+            self.show_list(not narrow)
+
+    async def action_toggle_part(self, name: str) -> None:
+        """Son sorgunun SQL'ini ya da tablosunu açar, açıksa kapatır."""
+        queried = [answer for answer in self.query(Answer) if answer.turn["sql"]]
+        if queried and queried[-1].query(f"Button.{name}"):
+            await queried[-1].toggle(name)
+        else:
+            self.tell("Son cevabın gösterilecek bir tablosu yok." if queried else "Bu sohbette henüz bir sorgu çalışmadı.")
+
+    def action_copy_last(self) -> None:
+        self.copy(self.last_turn(), "")
+
+    def check_action(self, action: str, parameters: tuple) -> bool:
+        if action in CHAT_ACTIONS and isinstance(self.screen, Dialog):
+            return False
+        return action != "cancel" or self.thinking is not None and not self.query_one("#menu").display
+
+    async def action_cancel(self) -> None:
+        self.running.conn.interrupt()  # çalışan sorgu varsa durur
+        with self.batch_update():
+            await self.stop_waiting()
+            await self.say("Soru iptal edildi.", "note")
+
+    def action_back(self) -> None:
+        if self.narrow:
+            self.show_list(False)
+        self.query_one(Composer).focus()
+
+    async def action_interrupt(self) -> None:
+        if self.thinking:
+            await self.action_cancel()
+        elif time.monotonic() - self.interrupted_at < 2:
+            self.exit()
+        else:
+            self.interrupted_at = time.monotonic()
+            self.query_one(Composer).text = ""
+            self.tell("Çıkmak için Ctrl+C'ye bir daha basın.")
+
+    def action_scroll_page(self, direction: int) -> None:
+        conversation = self.query_one(Conversation)
+        conversation.scroll_relative(y=direction * max(1, conversation.size.height - 2))
+
+    # Yardımcılar
+
+    def busy(self) -> bool:
+        if self.thinking:
+            self.tell("Önce bu cevap gelsin ya da Esc ile iptal edin.")
+        return self.thinking is not None
+
+    def last_turn(self) -> dict | None:
+        return self.chat.turns[-1] if self.chat.turns else None
+
+    def copy(self, turn: dict | None, part: str) -> None:
+        """part: boşsa cevap, 'sql' ya da 'tablo'. Tablo sekmeyle ayrılır, Excel'e doğrudan yapışır."""
+        if not turn or part in ("sql", "tablo") and not turn["sql"]:
+            self.tell("Kopyalanacak bir şey yok.")
             return
-        self.listed = []
-        if chat.id == self.chat.id:
-            self.chat = Chat()
-        self.note("Sohbet silindi.")
+        if part == "sql":
+            text = break_lines(clean(turn["sql"]))
+        elif part == "tablo":
+            text = "\n".join("\t".join(map(one_line, row)) for row in [turn["columns"], *as_text(turn["rows"])])
+        else:
+            text = clean(turn["answer"])
+        self.copy_to_clipboard(text)
+        self.tell({"sql": "SQL kopyalandı.", "tablo": "Tablo kopyalandı."}.get(part, "Cevap kopyalandı."))
 
-    def pick(self, number: str, command: str) -> Chat | None:
-        if not self.listed:
-            self.show_chats()
-            if self.listed:
-                self.note(f"Numarayla seçin, örneğin {command} 1")
-            return None
-        chat = {str(i): chat for i, chat in enumerate(self.listed, start=1)}.get(number.strip())
-        if not chat:
-            self.error(f"1 ile {len(self.listed)} arasında bir numara yazın, örneğin {command} 1")
-        return chat
-
-    # Ekran
-
-    def show_welcome(self) -> None:
-        catalog, saved = self.assistant.catalog, len(self.store.all())
-        lines = [Text("Sorunuzu Türkçe yazın. Önceki sorulara gönderme yapabilirsiniz: “peki nisan?”"),
-                 Text(f"{self.db_name} · siparişler {day(catalog.first_order)} – {day(catalog.last_order)}", style="dim"),
-                 Text("/yardim komutları gösterir" + (f" · /gecmis: {saved} kayıtlı sohbet" if saved else ""), style="dim")]
-        self.console.print(Panel(Text("\n").join(lines), title="[bold]Kuzey Market Veri Asistanı[/]",
-                                 title_align="left", border_style="cyan", padding=(1, 2), expand=False))
+    def copy_to_clipboard(self, text: str) -> None:
+        super().copy_to_clipboard(text)
+        if shutil.which("pbcopy"):  # macOS Terminal, Textual'ın kullandığı kopyalama kodunu tanımaz
+            try:
+                subprocess.run(["pbcopy"], input=text.encode("utf-8", "replace"), env={**os.environ, "LC_ALL": "en_US.UTF-8"}, timeout=2)
+            except (OSError, subprocess.TimeoutExpired):
+                pass  # terminalin kendi yolu (OSC 52) zaten denendi
 
     def show_help(self) -> None:
-        table = Table.grid(padding=(0, 3))
-        for name, help_text in COMMANDS.items():
-            table.add_row(Text(name, style="cyan"), help_text)
-        self.show(table)
+        rows = [*COMMANDS.items(), ("", ""), *SHORTCUTS.items()]
+        text = Content("\n").join(Content.assemble((f"{name:<12}", "$primary"), help_text) for name, help_text in rows)
+        self.push_screen(Dialog("Komutlar ve kısayollar", text))
 
-    def show_turn(self, turn: dict) -> None:
-        body, _, assumption = clean(turn["answer"]).replace("**", "").partition("\nVarsayım: ")
-        for is_table, lines in groupby(body.split("\n"), lambda line: line.strip().startswith("|")):
-            lines = list(lines)
-            cells = [[cell.strip() for cell in line.strip().strip("|").split("|")] for line in lines]
-            if is_table and len(cells) > 2 and len({len(row) for row in cells}) == 1:  # model tabloyu | ad | değer | biçiminde yazar
-                self.show_table(cells[0], [row for row in cells[1:] if not re.fullmatch(r"[-: ]*", "".join(row))])
-            else:
-                self.show(Text(re.sub(r"^- ", "• ", "\n".join(lines).strip("\n"), flags=re.MULTILINE)))
-        if assumption:
-            self.show(Text(f"Varsayım: {assumption}", style="italic dim"))
-        rows = turn["rows"] or []
-        self.note(describe(turn) + (" · /sql" if turn["sql"] else "") + (f" · /tablo ({len(rows)} satır)" if rows else ""))
+    async def say(self, text: str, kind: str) -> None:
+        """Konuşmanın içine yazar: 'note' ya da 'error'."""
+        await self.query_one(Conversation).mount(Static(Content(clean(text)), classes=kind))
+        self.scroll_to_end()
 
-    def show_sql(self) -> None:
-        if turn := self.last_query():
-            sql = break_lines(clean(turn["sql"]))
-            # ansi_dark terminalin kendi renklerini kullanır, açık temada da okunur
-            self.show(Syntax(sql, "sql", theme="ansi_dark", word_wrap=True, background_color="default"))
+    def scroll_to_question(self) -> None:
+        """Son soruyu en üste getirir. Ekrana sığmayan cevap sonundan değil başından okunur."""
+        question = self.query(Question).last()
+        self.query_one(Conversation).show(lambda regions, view: regions[question].y)
 
-    def show_rows(self) -> None:
-        if not (turn := self.last_query()):
-            return
-        if turn["rows"]:
-            self.show_table([clean(name) for name in turn["columns"]],
-                            [["yok" if value is None else clean(str(format_number(value))) for value in row] for row in turn["rows"]])
-        else:
-            self.note("Son sorgu hiç satır döndürmedi.")
+    def scroll_to_end(self) -> None:
+        self.query_one(Conversation).show(lambda regions, view: float("inf"))
 
-    def show_table(self, names: list[str], rows: list[list[str]]) -> None:
-        table = Table(header_style="bold", border_style="dim")
-        for name, values in zip(names, zip(*rows) if rows else [()] * len(names)):
-            numeric = all(re.fullmatch(r"-?%?\d[\d.,]*( TL)?|yok", value) for value in values)
-            table.add_column(Text(name), justify="right" if numeric else "left", no_wrap=numeric, overflow="fold",
-                             min_width=max(map(len, [name, *values])) if numeric else None)
-        for row in rows:
-            table.add_row(*map(Text, row))
-        if Measurement.get(self.console, self.console.options.update(width=1000), table).minimum > self.console.width - 4:
-            # Sığmayan tablo sayıları bölerdi, bu yüzden her satır alt alta yazılır.
-            table = Text("\n\n".join("\n".join(f"{name}: {value}" for name, value in zip(names, row)) for row in rows))
-        self.show(table)
-
-    def last_query(self) -> dict | None:
-        for turn in reversed(self.chat.turns):
-            if turn["sql"]:
-                return turn
-        self.note("Bu sohbette henüz bir sorgu çalışmadı.")
-        return None
-
-    def show_chats(self) -> None:
-        self.listed = self.store.all()
-        if not self.listed:
-            self.note("Bu veritabanıyla kayıtlı sohbet yok.")
-            return
-        table = Table.grid(padding=(0, 3))
-        for number, chat in enumerate(self.listed, start=1):
-            current = " (açık)" if chat.id == self.chat.id else ""
-            table.add_row(Text(str(number), style="cyan"), Text(clean(chat.title) + current),
-                          Text(f"{len(chat.turns)} soru · {day(chat.turns[-1]['time'], with_time=True)}", style="dim"))
-        self.show(table)
-
-    def note(self, text: str) -> None:
-        self.show(Text(clean(text), style="dim"))
-
-    def error(self, text: str) -> None:
-        self.show(Text(clean(text), style="red"))
-
-    def show(self, content) -> None:
-        self.console.print(Padding(content, (1, 2, 0, 2)))
-
-
-def break_lines(sql: str) -> str:
-    """Tek satırlık sorguyu okunur satırlara böler. Tırnak içindeki metne dokunmaz."""
-    return re.sub(rf"""('[^']*'|"[^"]*")|\s+(?={SQL_LINE_STARTS})""", lambda match: match[1] or "\n", sql)
-
-
-def day(timestamp: str, with_time: bool = False) -> str:
-    try:
-        return datetime.fromisoformat(timestamp).strftime("%d.%m.%Y %H:%M" if with_time else "%d.%m.%Y")
-    except ValueError:  # siparişi olmayan veritabanında tarih "yok" gelir
-        return timestamp
+    def tell(self, text: str, severity: str = "information") -> None:
+        """Köşede kısa süre görünen bildirim."""
+        self.notify(clean(text), severity=severity, timeout=4, markup=False)

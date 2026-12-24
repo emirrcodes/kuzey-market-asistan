@@ -62,9 +62,10 @@ class ChatStore:
             for line in self._path(chat_id).read_text("utf-8", errors="replace").split("\n"):
                 try:
                     turn = json.loads(line)
-                except ValueError:
+                    datetime.fromisoformat(turn["time"])
+                except (ValueError, TypeError, KeyError):
                     continue
-                if isinstance(turn, dict) and FIELDS <= turn.keys() and turn["db"] == self.db:
+                if FIELDS <= turn.keys() and turn["db"] == self.db:
                     turns.append(turn)
         except OSError:
             return None

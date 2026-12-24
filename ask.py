@@ -26,8 +26,10 @@ def main() -> int:
     try:
         assistant = Assistant(args.db, LLM(), args.examples)
         if args.chat:
-            from asistan.chat import ChatScreen  # rich ve prompt_toolkit yalnızca sohbette gerekir
-            return ChatScreen(assistant, args.db).run()
+            from asistan.chat import ChatApp  # textual yalnızca sohbette gerekir
+            app = ChatApp(assistant, args.db)
+            app.run()
+            return app.return_code or 0
         if args.question is not None:
             return ask_one(assistant, args.question)
         questions = load_questions(args.batch)

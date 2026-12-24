@@ -4,7 +4,7 @@ SQL bilmeyen çalışanların bir SQLite veritabanına Türkçe soru sormasını
 
 ## Kurulum
 
-Python 3.10 veya üzeri gerekir. Soru cevaplamak için yalnızca `openai` paketi kullanılır. `rich` ve `prompt_toolkit` sohbet ekranı içindir, diğer kullanımlarda yüklenmez.
+Python 3.11 veya üzeri gerekir. Soru cevaplamak için yalnızca `openai` paketi kullanılır. `textual` ve `rich` sohbet ekranı içindir, diğer kullanımlarda yüklenmez.
 
 ```bash
 python3 -m venv .venv
@@ -32,32 +32,27 @@ python ask.py --db ecommerce_dev.db --chat
 
 ### Sohbet ekranı
 
-```text
-› Mart ayında kaç sipariş verildi?
+![Sohbet ekranı](docs/sohbet.svg)
 
-  Mart 2025'te 199 sipariş verildi.
+Tam ekran açılır, kapanınca terminal eski haline döner. SQL ve tablo cevabın altındaki düğmelerle açılır, sorunun süresi ve maliyeti SQL'in altında yazar. Solda kayıtlı sohbetler durur. Klavye ve fareyle kullanılır.
 
-  Varsayım: Mart ayı 2025 yılına aittir. İptal edilen siparişler dahildir.
+| Komut | Kısayol | Ne yapar? |
+| --- | --- | --- |
+| `/yeni` | Ctrl+N | Yeni sohbet başlatır |
+| `/gecmis` | Ctrl+B listeyi gizler ya da gösterir | Kayıtlı sohbetlere geçer. Enter açar, `d` siler |
+| `/sil` | | Açık olan sohbeti siler |
+| `/sql`, `/tablo` | Ctrl+S, Ctrl+T | Son sorguyu ya da bütün satırlarını açar, kapatır |
+| `/kopyala` | Ctrl+Y | Son cevabı kopyalar. `/kopyala sql` ve `/kopyala tablo` da olur |
+| `/yardim` | | Bütün komutları ve kısayolları gösterir |
+| `/cikis` | Ctrl+Q | Çıkar |
 
-  4,9 sn · 0,0029 $ · /sql · /tablo (1 satır)
-
-› peki nisan?
-```
-
-| Komut | Ne yapar? |
-| --- | --- |
-| `/sql`, `/tablo` | Son çalışan sorguyu ya da onun bütün satırlarını gösterir |
-| `/gecmis`, `/ac 2`, `/sil 2` | Kayıtlı sohbetleri listeler, açıp sürdürür, siler |
-| `/yeni` | Yeni sohbet başlatır |
-| `/yardim`, `/cikis` | Komutları listeler, çıkar |
-
-Ctrl+C yalnızca o anki soruyu iptal eder. Sohbetler `~/.kuzey-market/sohbetler/` klasöründe düz metin olarak saklanır ve sonuç satırlarını, yani müşteri adlarını da içerir. Dosyalar yalnızca sahibine açıktır, `/sil` dosyayı gerçekten siler. Başka bir klasör için `KUZEY_SOHBET_KLASORU` tanımlayın.
+Esc yalnızca o anki soruyu iptal eder. Sohbetler `~/.kuzey-market/sohbetler/` klasöründe düz metin olarak saklanır ve sonuç satırlarını, yani müşteri adlarını da içerir. Dosyalar yalnızca sahibine açıktır, silinen sohbetin dosyası gerçekten silinir. Başka bir klasör için `KUZEY_SOHBET_KLASORU` tanımlayın.
 
 `--question` ile sorulan soruya asistan geri soru sorarsa terminalde cevap yazıp devam edebilirsiniz. Girdi ya da çıktı terminal değilse (betik, zamanlanmış görev) beklemez, geri soruyu yazıp biter.
 
 ### Süre ve maliyet
 
-`--question` ve sohbet her cevabın süresini ve tahmini maliyetini gösterir. Toplu çalıştırmada bunlar `results.json` dosyasına karışmaz, yanındaki `results.olcum.json` dosyasına yazılır: soru başına saniye, token ve dolar, ayrıca medyan, yüzde 95'lik süre ve toplam. Maliyet OpenAI liste fiyatıyla hesaplanan bir tahmindir.
+`--question` cevabın, sohbet ise SQL'in altında süreyi ve tahmini maliyeti gösterir. Toplu çalıştırmada bunlar `results.json` dosyasına karışmaz, yanındaki `results.olcum.json` dosyasına yazılır: soru başına saniye, token ve dolar, ayrıca medyan, yüzde 95'lik süre ve toplam. Maliyet OpenAI liste fiyatıyla hesaplanan bir tahmindir.
 
 ### Benzer örnek seçimi
 
@@ -105,7 +100,8 @@ soru ──> catalog.py: gerçek değerler (--db dosyasından okunur)
 | `asistan/database.py` | Güvenlik katmanı, SQL'in çalıştığı tek yer |
 | `asistan/llm.py` | OpenAI uyumlu istemci |
 | `asistan/examples.py`, `examples.sql` | Benzer örnek soru-SQL seçimi (`--examples`) |
-| `asistan/chat.py` | Sohbet ekranı ve komutları |
+| `asistan/chat.py` | Sohbet uygulaması: akış, komutlar, kısayollar |
+| `asistan/chat_widgets.py`, `chat.tcss` | Sohbet ekranının parçaları ve görünümü |
 | `asistan/chat_store.py` | Sohbetleri diske yazar ve okur |
 | `asistan/cost.py` | Soru başına süre, token ve maliyet |
 | `asistan/output.py` | Dosyaya ve terminale güvenli yazma |

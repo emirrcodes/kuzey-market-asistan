@@ -10,7 +10,7 @@
 | İlgili tablo seçimi | Denendi, **koda alınmadı** | %94,4. Doğruluk ve maliyet iyileşmedi, süre yalnızca %4 kısaldı |
 | Süre ve tahmini maliyet | Yapıldı | 4,7 sn medyan, soru başına 0,0024 $ |
 | Sohbet ekranı | Yapıldı, kayıtlı geçmişiyle | Gerçek terminalde ve Worker üzerinden denendi |
-| Testler | 134'ten 230'a çıktı | Koda bilerek konan 39 hatanın 39'unu yakaladı |
+| Testler | 134'ten 285'e çıktı | Koda bilerek konan 95 hatanın 95'ini yakalıyor. Sohbet ekranında ilk denemede kaçan 10'u için test eklendi |
 
 Varsayılan ayarlarla modele giden metin, zorunlu bölümde ölçülen kodla **birebir aynıdır**. 100 soru ve birer devam sorusu üç veritabanında iki kodla da hazırlandı, 1.200 isteğin özeti eşit çıktı. Bu yüzden önceki raporun sayıları bu kod için de geçerlidir. Son kodla, temiz kurulumda, eski 75 soru yeniden soruldu: 75'te 75 doğru.
 
@@ -63,7 +63,7 @@ Yüzlerce tablolu bir veritabanında durum tersine döner: şemanın tamamı pro
 
 ## Süre ve maliyet
 
-`--question` ve sohbet her cevabın altında süreyi ve tahmini maliyeti yazar. Toplu çalıştırmada `results.json` biçimi değişmez, ölçümler yanındaki `results.olcum.json` dosyasına gider: soru başına saniye, giriş, önbellek ve çıkış tokenı, dolar, sonunda özet.
+`--question` cevabın altında, sohbet ekranı SQL açılınca süreyi ve tahmini maliyeti yazar. Toplu çalıştırmada `results.json` biçimi değişmez, ölçümler yanındaki `results.olcum.json` dosyasına gider: soru başına saniye, giriş, önbellek ve çıkış tokenı, dolar, sonunda özet.
 
 | Son kod, 75 soru, tek tek | |
 | --- | --- |
@@ -80,29 +80,36 @@ Yüzlerce tablolu bir veritabanında durum tersine döner: şemanın tamamı pro
 
 ![Sohbet ekranı](sohbet.svg)
 
-Proje sahibi web arayüzü değil, sağlam bir komut satırı istedi. Hafıza zorunlu bölümde ölçülen hafızanın aynısıdır: konuşmanın tamamı her soruda modele gider.
+Proje sahibi web arayüzü değil, sağlam bir komut satırı istedi. İlk sürüm satır satır yazan sade bir ekrandı. Proje sahibi "sohbet içinde olduğumu hissetmiyorum" deyince Textual ile tam ekran bir uygulamaya çevrildi. Hafıza zorunlu bölümde ölçülen hafızanın aynısıdır: konuşmanın tamamı her soruda modele gider.
 
-- **Sohbetler kalıcı.** `/gecmis` listeler, `/ac` kaldığı yerden sürdürür, `/sil` dosyayı gerçekten siler. Her soru dosyaya ek satır olarak yazılır. Aynı sohbet iki pencerede açıkken birbirinin sorusunu silmez (40 eşzamanlı yazarla denendi, 400 kaydın 400'ü yerinde).
-- **Sayılar kesilmez.** Dar terminale sığmayan tablo alt alta yazılır. 6.000 rastgele tablo ve ekran genişliğinde kesilen sayı çıkmadı.
-- **Ctrl+C yalnızca o soruyu durdurur.** Altı farklı anda denendi. SQL çalışırken basılınca program bunu "süre aşımı" sanıyordu, düzeltildi.
+- **Ekranda yalnızca gereken var:** soru, cevap ve varsayım. SQL, bütün satırlar, süre ve maliyet istenince açılır. Bu da proje sahibinin isteğiydi.
+- **Sohbetler kalıcı.** Solda listelenir, seçilince kaldığı yerden sürer, silinince dosyası gerçekten silinir. Her soru dosyaya ek satır olarak yazılır. Aynı sohbet iki pencerede açıkken birbirinin sorusunu silmez (40 eşzamanlı yazarla denendi, 400 kaydın 400'ü yerinde).
+- **Esc yalnızca o soruyu durdurur.** Cevap ayrı bir iş parçacığında beklenir, ekran donmaz. İptal edilen sorunun geç gelen cevabı ne ekrana ne dosyaya yazılır, maliyeti de sonraki soruya eklenmez. Çalışan SQL de durur.
+- **Sayılar kesilmez.** Sığmayan tablo kendi içinde sağa kayar.
+- **Açıp kapatınca ekran titremez.** Textual yeni yerleşimi önce çizip kaydırmayı sonraki karede yapıyordu, içerik bir an yanlış yerde görünüyordu. Gerçek terminale basılan her kare kaydedildi: SQL ve tablo açıp kapatılan 39 denemenin 23'ünde bu oluyordu. Kaydırma yerleşimle aynı kareye alındı, son kodla 37 denemenin hiçbirinde olmuyor. Kareler ayrıca hangi sürüme ait olduğu söylenmeden bir yapay zekâya görüntü olarak inceletildi, o da aynı sonuca vardı.
 - **Geri soruya cevap.** Asistan bir şey sorarsa sohbette ya da `--question` ile terminalde cevaplanabilir. Girdi ya da çıktı terminal değilse ve `--batch` ile çalışınca beklemez.
 
 ## Güvenlik
 
 - **Veritabanındaki metin terminali yönetemez.** Bir ürün adına ekranı silen ya da pencere başlığını değiştiren görünmez karakterler konabilir. Hepsi yazdırılmadan önce atılıyor.
+- **Metin komut sayılmaz.** Textual köşeli parantezleri biçim ya da tıklama komutu olarak yorumlayabilir. Modelden, veritabanından ve kullanıcıdan gelen metin bu yorumdan geçmeden, düz yazı olarak gösterilir.
 - **Cevaplar düz metin gösterilir.** İlk sürüm Markdown yorumluyordu. İnceleme, bunun gizlenmiş bir karakteri maskelemeden sonra geri getirebildiğini gösterdi.
 - **Kayıtlı sohbetler** yalnızca sahibine açıktır (0600), kullanıcının yazdığı e-posta maskelenerek kaydedilir. Sonuç satırları, yani müşteri adları düz metin durur.
 - E-posta ve salt okuma korumaları değişmedi, eski testlerin hepsi geçiyor.
 
 ### İncelemelerde bulunanlar
 
-Yeni kod bağımsız bir yapay zekâ incelemesinden iki tur geçti. Düzeltilenlerin önemlileri:
+Yeni kod bağımsız bir yapay zekâ incelemesinden iki tur, tam ekran sohbet ayrıca üç tur geçti. Düzeltilenlerin önemlileri:
 
 - İçinde `interrupted` geçen bir tablo adı programı durduruyordu, çünkü hata metni Ctrl+C sanılıyordu.
 - Eski listeden açılan sohbet, arada sorulan soruları kaybediyordu. Kayıt biçimi bu yüzden değişti.
 - `--out` bir klasörü gösterirse klasörün adı değişiyordu.
 - Disk dolunca yarım yazılan soru sessizce kayboluyordu.
 - Yazılamayan her dosya geride bir geçici dosya bırakıyordu.
+- İptal, sorgu başlamak üzereyken gelirse eski ve yeni soru aynı veritabanı bağlantısında kilitleniyordu. Artık her soru kendi bağlantısını açıyor.
+- Çok hızlı yazılan `/sql` komutu başka bir komutu çalıştırabiliyordu, çünkü menü bir harf geriden geliyordu.
+- Tarihi bozuk tek bir kayıt bütün sohbet ekranının açılmasını engelliyordu.
+- Silme sorusu açıkken başka pencerede sohbete eklenen soru, görülmeden siliniyordu.
 
 Bilerek bırakılanlar: bilgisayarın sahibi kendi sohbet dosyasını başka bir dosyaya bağlarsa program bunu denetlemez. Gerçek terminal açıp başına kimseyi koymayan bir betikte `--question` geri soruya cevap bekler.
 
@@ -124,7 +131,7 @@ Yeni sorularda oran %95. Önceki kapalı sette ilk ölçüm %98,6, son kodla tek
 - Soruları, cevap anahtarını ve hakemliği yine yapay zekâ yaptı.
 - Tablo seçimi bir kez çalıştırıldı ve yalnızca örnek seçimiyle birlikte ölçüldü.
 - Repoda beş koşunun ve eski sorulardaki koşunun bütün cevapları var. Kısaltma denemesi, rastgele tablolar ve bilerek bozulan kod gibi küçük denemelerin ham kayıtları yok.
-- Sohbet ekranı macOS'ta denendi. Windows'ta denenmedi.
+- Sohbet ekranı macOS'ta, Python 3.12 ve 3.13 ile denendi. Windows'ta denenmedi.
 
 ## Yeniden çalıştırmak
 

@@ -1,0 +1,85 @@
+/* Sohbet ekranının yerleşimi. Renkler chat.py içindeki THEME'den gelir. */
+
+* {
+    scrollbar-size-vertical: 1;
+    scrollbar-background: $background;
+    scrollbar-background-hover: $background;
+    scrollbar-background-active: $background;
+    scrollbar-color: $border-blurred;
+    scrollbar-color-hover: $primary;
+    scrollbar-color-active: $primary;
+}
+
+Screen { background: $background; layers: base above; }
+
+#header { height: 3; padding: 1 2; background: $surface; }
+#name { width: 1fr; color: $primary; text-style: bold; }
+#data { width: auto; color: $muted; }
+
+/* Sohbet listesi. Dar terminalde konuşmanın üstüne açılır. */
+#sidebar { width: 34; max-width: 100%; background: $surface; padding: 1 0; }
+#chats { text-wrap: nowrap; text-overflow: ellipsis; border: none; padding: 0 1 0 2; background: $surface; height: 1fr; }
+#chats:focus { background-tint: $surface 0%; }
+.-narrow #sidebar { layer: above; dock: left; border-right: solid $border-blurred; }
+
+OptionList {
+    & > .option-list--option-highlighted { background: $panel; color: $foreground; text-style: none; }
+    & > .option-list--option-hover { background: $panel; }
+    &:focus > .option-list--option-highlighted { background: $primary 25%; color: $foreground; text-style: none; }
+}
+
+/* Konuşma */
+#page { align-horizontal: center; padding: 0 2; }
+#conversation { max-width: 110; padding: 1 0 0 1; scrollbar-gutter: stable; }
+
+Question { background: $panel; border-left: outer $primary; padding: 1 2; margin: 1 0; }
+Thinking { padding: 0 3; margin-bottom: 1; }
+.note { padding: 0 3; margin-bottom: 1; color: $muted; }
+.error { padding: 0 2; margin-bottom: 1; border-left: outer $error; color: $error; }
+
+Answer { height: auto; padding: 0 3; margin-bottom: 1; }
+.assumption { color: $muted; margin-top: 1; }
+.actions { height: 1; margin-top: 1; }
+
+Button.-textual-compact {
+    background: $panel; color: $secondary; padding: 0 1; margin-right: 1; min-width: 0; text-style: none;
+    &:hover, &:focus { background: $primary 30%; color: $foreground; text-style: none; }
+    &.-active { tint: $background 0%; }  /* basınca bir an solmasın */
+}
+
+.sql-panel { background: $surface; border-left: outer $accent; padding: 1 2; margin-top: 1; }
+ResultTable {
+    height: auto; max-height: 50vh; width: auto; max-width: 100%; margin-top: 1; background: $surface; scrollbar-size-horizontal: 1;
+    &:first-child { margin-top: 0; }
+    & > .datatable--header { background: $panel; color: $secondary; text-style: bold; }
+    & > .datatable--odd-row { background: $surface; }
+    & > .datatable--even-row { background: $surface-lighten-1; }
+}
+
+/* Karşılama */
+Welcome { height: 100%; align: center middle; }
+Welcome > * { width: 60; max-width: 100%; }
+#logo { text-align: center; margin-bottom: 1; }
+#tagline { text-align: center; color: $muted; margin-bottom: 2; }
+#suggestions { height: auto; border: round $border-blurred; padding: 0 1; background: $background; }
+
+/* Yazı kutusu */
+#menu { max-width: 110; height: auto; max-height: 50%; border: round $border-blurred; background: $background; padding: 0 1; }
+#composer {
+    max-width: 110; height: auto; max-height: 8; margin-top: 1; padding: 0 1; background: $background;
+    border: round $border-blurred;
+    &:focus { border: round $primary; }
+}
+.-short #header, .-short #logo, .-short #tagline { display: none; }
+
+Footer { padding: 0 2; & FooterKey { margin-right: 2; } }
+
+/* Pencereler */
+Dialog { align: center middle; background: $background 70%; }
+#dialog {
+    width: 76; max-width: 95%; height: auto; max-height: 90%; padding: 1 2; background: $surface;
+    border: round $primary; border-title-color: $primary; border-title-style: bold;
+    & Horizontal { height: 1; margin-top: 1; align-horizontal: right; }
+    & #yes { color: $error; }
+}
+Toast { background: $panel; }

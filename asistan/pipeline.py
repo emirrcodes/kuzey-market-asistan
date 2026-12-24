@@ -7,6 +7,7 @@ from dataclasses import dataclass, field
 
 from .catalog import read_catalog
 from .database import QueryError, QueryResult, mask_emails, open_guarded, run_select
+from .examples import ExamplePool
 from .llm import LLMError
 from .prompts import ANSWER_SCHEMA, PLAN_SCHEMA, REPAIR_PROMPT, answer_messages, plan_messages
 
@@ -28,8 +29,9 @@ class Result:
 
 
 class Assistant:
-    def __init__(self, db_path: str, llm):
+    def __init__(self, db_path: str, llm, use_examples: bool = False):
         self.llm = llm
+        self.pool = ExamplePool() if use_examples else None
         self.catalog = read_catalog(db_path)
         self.conn = open_guarded(db_path)
 
@@ -37,7 +39,11 @@ class Assistant:
         """history: aynı konuşmanın önceki mesajları, `remember` ile biriktirilir. on_step: ekranda gösterilecek aşama."""
         history = history or []
         question = mask_emails(question)  # kullanıcının yazdığı adres de modele gitmez
-        messages = plan_messages(self.catalog, question, sqlite3.sqlite_version, history)
+        examples = []
+        if self.pool:  # "peki nisan?" tek başına bir şeye benzemez, bu yüzden önceki soruyla birlikte aranır
+            previous = [message["content"] for message in history if message["role"] == "user"][-1:]
+            examples = [example for _, example in self.pool.similar(" ".join([*previous, question]))]
+        messages = plan_messages(self.catalog, question, sqlite3.sqlite_version, history, examples)
         errors = []
         for attempt in range(MAX_ATTEMPTS):
             on_step("Sorgu düzeltiliyor" if attempt else "Sorgu yazılıyor")

@@ -33,10 +33,10 @@ def new_dialog(item: dict, db: str) -> dict:
             "status": "devam", "next": messages[0], "turn": 0, "history": [], "steps": []}
 
 
-def advance(dialog: dict, db_path: str) -> dict:
+def advance(dialog: dict, db_path: str, use_examples: bool) -> dict:
     """Konuşmayı bitene ya da asistan soru sorana kadar ilerletir."""
     llm = LLM()
-    assistant = Assistant(db_path, llm)
+    assistant = Assistant(db_path, llm, use_examples)
     try:
         while dialog["status"] == "devam":
             started, before = time.monotonic(), dict(llm.usage)
@@ -76,6 +76,7 @@ def main() -> None:
     parser.add_argument("--state", required=True)
     parser.add_argument("--replies")
     parser.add_argument("--workers", type=int, default=5)
+    parser.add_argument("--examples", action="store_true", help="benzer örnek seçimi açık")
     args = parser.parse_args()
 
     paths = dict(pair.split("=", 1) for pair in args.db)
@@ -94,7 +95,7 @@ def main() -> None:
     todo = [dialog for dialog in dialogs.values() if dialog["status"] == "devam"]
     lock = threading.Lock()
     with ThreadPoolExecutor(args.workers) as pool:
-        jobs = [pool.submit(advance, dialog, paths[dialog["db"]]) for dialog in todo]
+        jobs = [pool.submit(advance, dialog, paths[dialog["db"]], args.examples) for dialog in todo]
         for number, job in enumerate(as_completed(jobs), start=1):
             job.result()
             if number % 50 == 0:

@@ -24,7 +24,7 @@ def main() -> int:
             stream.reconfigure(errors="replace")  # "ç" basamayan bir terminal programı durdurmasın
     args = parse_args()
     try:
-        assistant = Assistant(args.db, LLM())
+        assistant = Assistant(args.db, LLM(), args.examples)
         if args.chat:
             from asistan.chat import ChatScreen  # rich ve prompt_toolkit yalnızca sohbette gerekir
             return ChatScreen(assistant, args.db).run()
@@ -46,6 +46,7 @@ def parse_args() -> argparse.Namespace:
     mode.add_argument("--batch", help="id ve question alanları olan soru listesi (JSON)")
     mode.add_argument("--chat", action="store_true", help="Sohbet ekranı")
     parser.add_argument("--out", help="Toplu çalıştırmada sonuç dosyası")
+    parser.add_argument("--examples", action="store_true", help="Soruya benzeyen hazır soru-SQL örneklerini de modele göster")
     args = parser.parse_args()
     if bool(args.batch) != bool(args.out):
         parser.error("--batch ve --out birlikte kullanılır")

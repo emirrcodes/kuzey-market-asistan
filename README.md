@@ -128,7 +128,7 @@ python eval/make_db.py eval/ikinci.db       # farklı verili ikinci veritabanı
 python eval/run_eval.py --db ecommerce_dev.db eval/ikinci.db --runs 3 --out eval/results/deneme.json
 ```
 
-1.016 soru ve konuşmayla, üç veritabanında, canlı Worker üzerinden ölçüldü. Sorular arasında bozuk Türkçe, argo, WhatsApp dili, sesle yazdırma ve 3-5 turluk sohbetler var. Düzeltmeler bitene kadar hiç çalıştırılmayan 287 soruda 870 cevabın %98,6'sı doğru. E-posta sızıntısı ve veritabanında değişiklik olmadı. Bu sayıların sınırları ve hata analizi: [docs/DEGERLENDIRME.md](docs/DEGERLENDIRME.md). Tasarım notu: [docs/TASARIM_NOTU.md](docs/TASARIM_NOTU.md).
+1.016 soru ve konuşmayla, üç veritabanında, canlı Worker üzerinden ölçüldü. Sorular arasında bozuk Türkçe, argo, WhatsApp dili, sesle yazdırma ve 3-5 turluk sohbetler var. Düzeltmeler bitene kadar hiç çalıştırılmayan 287 soruda 870 cevabın %98,6'sı doğru. Son kodla yapılan tekrar %98,0 verdi. E-posta sızıntısı ve veritabanında değişiklik olmadı. Bu sayıların sınırları ve hata analizi: [docs/DEGERLENDIRME.md](docs/DEGERLENDIRME.md). Tasarım notu: [docs/TASARIM_NOTU.md](docs/TASARIM_NOTU.md).
 
 ## Bilinen eksikler
 

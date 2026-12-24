@@ -11,8 +11,9 @@ import os
 import shutil
 import sqlite3
 import sys
-import tempfile
 
+from asistan.cost import Meter, describe, summarize
+from asistan.files import save
 from asistan.llm import LLM, LLMError
 from asistan.pipeline import Assistant
 
@@ -42,11 +43,16 @@ def parse_args() -> argparse.Namespace:
     args = parser.parse_args()
     if bool(args.batch) != bool(args.out):
         parser.error("--batch ve --out birlikte kullanılır")
-    if args.out and os.path.exists(args.out):
+    for target in (args.out, measurement_path(args.out)) if args.out else ():
         for source in (args.db, args.batch):  # girdi dosyasının üzerine sonuç yazılmasın
-            if os.path.exists(source) and os.path.samefile(source, args.out):
+            if os.path.exists(target) and os.path.exists(source) and os.path.samefile(source, target):
                 parser.error(f"--out girdi dosyasını gösteriyor: {source}")
     return args
+
+
+def measurement_path(out_path: str) -> str:
+    """results.json -> results.olcum.json. Süre ve maliyet ayrı dosyadadır, sonuç dosyasının biçimi değişmez."""
+    return f"{os.path.splitext(out_path)[0]}.olcum.json"
 
 
 def load_questions(path: str) -> list[dict]:
@@ -60,6 +66,7 @@ def load_questions(path: str) -> list[dict]:
 
 
 def ask_one(assistant: Assistant, question: str) -> int:
+    meter = Meter(assistant.llm)
     try:
         result = assistant.ask(question)
     except LLMError as error:
@@ -68,22 +75,33 @@ def ask_one(assistant: Assistant, question: str) -> int:
     print(result.answer)
     if result.sql:
         print(f"\nSQL:\n{result.sql}")
+    print(f"\n{describe(meter.read())}", file=sys.stderr)
     return 0
 
 
 def ask_batch(assistant: Assistant, questions: list[dict], out_path: str) -> int:
-    records = []
+    records, measurements = [], []
     for number, item in enumerate(questions, start=1):
         record = {"id": item["id"], "question": item["question"], "sql": None, "rows": None}
+        meter = Meter(assistant.llm)
         try:
             result = assistant.ask(item["question"])
             record |= {"sql": result.sql, "rows": result.rows, "answer": result.answer}
         except Exception as error:  # tek sorunun hatası diğerlerini durdurmaz
             record["answer"] = f"Bu soru cevaplanamadı: {error}"
         records.append(record)
+        measurements.append({"id": item["id"], **meter.read()})
         save(records, out_path)  # yarıda kalırsa biten sorular kaybolmaz
+        save_measurements(assistant.llm.model, measurements, out_path)
         print(f"[{number}/{len(questions)}] {item['id']}", file=sys.stderr)
     return 0
+
+
+def save_measurements(model: str, measurements: list[dict], out_path: str) -> None:
+    try:
+        save({"model": model, "summary": summarize(measurements), "questions": measurements}, measurement_path(out_path))
+    except OSError as error:  # ölçüm yan üründür, yazılamaması soruları durdurmaz
+        print(f"Ölçüm dosyası yazılamadı: {error}", file=sys.stderr)
 
 
 def prepare_output(path: str) -> None:
@@ -91,15 +109,6 @@ def prepare_output(path: str) -> None:
     if os.path.exists(path) and os.path.getsize(path) > 2:  # başlamadan kesilmiş koşunun boş listesi değilse
         shutil.copyfile(path, f"{path}.onceki")
     save([], path)
-
-
-def save(records: list[dict], path: str) -> None:
-    """Önce geçici dosyaya yazar, böylece yarım kalan yazma eski sonucu bozmaz."""
-    folder = os.path.dirname(os.path.abspath(path))
-    with tempfile.NamedTemporaryFile("w", encoding="utf-8", dir=folder, suffix=".tmp", delete=False) as file:
-        json.dump(records, file, ensure_ascii=False, indent=2)
-    os.chmod(file.name, 0o644)  # geçici dosyalar yalnızca sahibine açıktır
-    os.replace(file.name, path)
 
 
 if __name__ == "__main__":

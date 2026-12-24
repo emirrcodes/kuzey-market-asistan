@@ -22,15 +22,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
+from asistan.cost import cost_usd  # noqa: E402
 from asistan.llm import LLM  # noqa: E402
 from asistan.pipeline import Assistant  # noqa: E402
-
-# 1 milyon token fiyatı, dolar (girdi, önbellekten girdi, çıktı). developers.openai.com, 23.12.2026
-PRICES = {
-    "gpt-6-luna": (0.10, 0.01, 0.50),
-    "gpt-6.1-terra": (1.00, 0.05, 5.00),
-    "gpt-6.2-sol": (2.00, 0.10, 10.00),
-}
 
 # Gold sorguların kullandığı görünümler. Yalnızca ölçümde, bellekteki geçici şemada durur.
 GOLD_VIEWS = """
@@ -227,11 +221,8 @@ def run_one(db_path: str, item: dict, run: int) -> dict:
         except Exception as error:
             record |= {"action": "error", "problems": [f"hata: {error}"]}
         record["seconds"] = round(time.monotonic() - started, 2)
-    price_in, price_cached, price_out = PRICES.get(llm.model, (0, 0, 0))
-    usage = llm.usage
-    record["cost_usd"] = round(((usage["input"] - usage["cached"]) * price_in + usage["cached"] * price_cached
-                                + usage["output"] * price_out) / 1e6, 6)
-    return record | {"usage": usage}
+    record["cost_usd"] = round(cost_usd(llm.model, llm.usage) or 0, 6)
+    return record | {"usage": llm.usage}
 
 
 def summarize(records: list[dict]) -> dict:

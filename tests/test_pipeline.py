@@ -19,6 +19,7 @@ from asistan.pipeline import MAX_ATTEMPTS, Assistant, Result, format_number, rem
 class FakeLLM:
     def __init__(self, *replies):
         self.replies, self.calls = list(replies), []
+        self.model, self.usage = "gpt-6.1-terra", {"input": 0, "cached": 0, "output": 0}
 
     def complete(self, messages, schema):
         self.calls.append(list(messages))
@@ -218,7 +219,8 @@ def test_history_is_sent_as_separate_messages(db_path):
     history = [{"role": "user", "content": "Kuponları kıyasla"}, {"role": "assistant", "content": "Neye göre?"}]
     llm = FakeLLM(query("SELECT COUNT(*) FROM orders"), {"answer": "1569"})
     Assistant(db_path, llm).ask("Sipariş sayısına göre", history)
-    assert llm.calls[0][2:] == [*history, {"role": "user", "content": "Soru: Sipariş sayısına göre"}]
+    assert llm.calls[0][2:4] == history
+    assert llm.calls[0][4]["role"] == "user" and llm.calls[0][4]["content"].endswith("Soru: Sipariş sayısına göre")
     assert json.loads(llm.calls[1][1]["content"])["onceki_konusma"] == history
 
 

@@ -3,7 +3,7 @@
 import json
 import os
 
-from openai import OpenAI, OpenAIError
+from openai import APIConnectionError, OpenAI, OpenAIError
 
 DEFAULT_BASE_URL = "https://teb-arf.ahmetemirarslan.com/v1"
 DEFAULT_MODEL = "gpt-6.1-terra"
@@ -39,6 +39,8 @@ class LLM:
                     "json_schema": {"name": "yanit", "strict": True, "schema": schema},
                 },
             )
+        except APIConnectionError as error:
+            raise LLMError("Modele bağlanılamadı. İnternet bağlantınızı ve LLM_BASE_URL değerini kontrol edin.") from error
         except OpenAIError as error:
             raise LLMError(str(error)) from error
         self._count(response.usage)

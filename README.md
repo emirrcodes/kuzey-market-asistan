@@ -148,7 +148,7 @@ Case'teki iş kurallarına ek olarak şu varsayımlar yapılır ve cevabın sonu
 - Teslim ve iptal tarihi veride yoktur. "Aralık'ta teslim edilenler" sipariş tarihine göre sayılır.
 - Kategori kırılımı ürünün doğrudan bağlı olduğu kategoriye göredir. Adı verilen kategori alt kategorileriyle hesaplanır.
 - "Bu yıl", "geçen ay", "dün" gibi ifadeler gerçek bugüne göredir. O dönem verinin bittiği günden sonraysa asistan önce o dönemde sipariş olmadığını söyler, sonra alakalı bir dönemin sonucunu verir: "Bu yıl hiç sipariş gelmedi; veriler 31 Aralık 2025'te bitiyor. 2025'te ise 2.850 sipariş geldi." Bu durumda `sql` ve `rows` alanları verilen döneme, burada 2025'e aittir.
-- Yılı söylenmeyen aylar ("mart ayında") en çok siparişin olduğu yıldan alınır.
+- Yılı söylenmeyen ay, mevsim ve çeyrekler ("mart ayında", "yazın") verisi olan en son o döneme aittir, o dönemden en az bir haftalık veri aranır. Hangi yılın alındığı cevapta yazar.
 - Harcamaya göre müşteri sıralamasında hesabını silenler de yer alır, müşteri sayımında ve listesinde yer almaz.
 - Ölçütü belli olmayan sorularda ("En iyi müşterimiz kim?") en makul ölçüt seçilir, soru cevaplanır ve ölçüt yazılır. Netleştirme sorusu yalnızca bilgiyi kullanıcıdan başkası bilemeyecekse sorulur ("O iki siparişin farkı ne?") ve aynı şey ikinci kez sorulmaz.
 - Sorunun bir kısmı veride yoksa hesaplanabilen kısmı verilir, eksik kısım cevabın başında söylenir. İstenen tek şey veride yoksa başka bir sayı verilmez.
@@ -200,7 +200,7 @@ python eval/run_eval.py --db ecommerce_dev.db eval/ikinci.db --runs 3 --out eval
 python eval/goreli_tarih.py --db dev=ecommerce_dev.db ikinci=eval/ikinci.db --out eval/results/goreli-deneme.json
 ```
 
-1.016 soru ve konuşmayla, üç veritabanında, canlı Worker üzerinden ölçüldü. Sorular arasında bozuk Türkçe, argo, WhatsApp dili, sesle yazdırma ve 3-5 turluk sohbetler var. Düzeltmeler bitene kadar hiç çalıştırılmayan 287 soruda 870 cevabın %98,6'sı doğru. Son kodla yapılan tekrar %98,5 verdi. E-posta sızıntısı ve veritabanında değişiklik olmadı. Bu sayıların sınırları ve hata analizi: [docs/DEGERLENDIRME.md](docs/DEGERLENDIRME.md). Tasarım notu: [docs/TASARIM_NOTU.md](docs/TASARIM_NOTU.md).
+1.016 soru ve konuşmayla, üç veritabanında, canlı Worker üzerinden ölçüldü. Sorular arasında bozuk Türkçe, argo, WhatsApp dili, sesle yazdırma ve 3-5 turluk sohbetler var. Düzeltmeler bitene kadar hiç çalıştırılmayan 287 soruda 870 cevabın %98,6'sı doğru. Tarih kuralı değiştikten sonraki tekrar %98,4 verdi. E-posta sızıntısı ve veritabanında değişiklik olmadı. Bu sayıların sınırları ve hata analizi: [docs/DEGERLENDIRME.md](docs/DEGERLENDIRME.md). Tasarım notu: [docs/TASARIM_NOTU.md](docs/TASARIM_NOTU.md).
 
 Bonuslar (benzer örnek seçimi, tablo seçimi denemesi, süre ve maliyet, sohbet ekranı) ayrıca 100 yeni soruyla ölçüldü: [docs/BONUS_RAPORU.md](docs/BONUS_RAPORU.md).
 

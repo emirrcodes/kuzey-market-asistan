@@ -97,7 +97,7 @@ class Assistant:
         }
         if history:  # "ciroya göre" gibi kısa bir yanıt tek başına anlaşılmaz
             content["onceki_konusma"] = history
-        if not any(value for row in result.rows for value in row):  # boş ya da sıfır: dönem veri dışında olabilir
+        if not plan["message"] and not any(value for row in result.rows for value in row):  # boş ya da sıfır: dönem veri dışında olabilir
             content["siparis_araligi"] = f"{self.catalog.first_order[:10]} - {self.catalog.last_order[:10]}"
         reply = self.llm.complete(answer_messages(json.dumps(content, ensure_ascii=False)), ANSWER_SCHEMA)
         text = reply.get("answer")

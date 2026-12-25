@@ -239,7 +239,14 @@ def test_relative_dates_follow_the_real_calendar(db_path, monkeypatch):
     rules = [line for line in llm.calls[0][0]["content"].splitlines() if line.startswith("- ")]
     assert "2027-01-10" in next(line for line in rules if '"Bu yıl"' in line)
     assert "2026-01-01" in next(line for line in rules if "ilk günü verinin bittiği" in line)  # verinin son günü
-    assert [line for line in rules if " 2025 yılına" in line] == [line for line in rules if "Yılı hiç belirtilmemiş" in line]
+    months = next(line for line in rules if "Yılı hiç belirtilmemiş" in line)
+    assert "Ocak 2025, Şubat 2025" in months and "Aralık 2025." in months and "2026" not in months  # tek günlük Ocak 2026 alınmaz
+    assert prompts.recent_months("2026-05-09").startswith("Haziran 2025, ") and prompts.recent_months("2026-05-09").endswith(", Mayıs 2026")
+    assert prompts.recent_months("yok") == "yok"
+    assert prompts.current_periods("2026-12-25", "2023-01-01", "2026-05-15") == (
+        "Bu yıl 2026 (siparişi var), geçen yıl 2025 (siparişi var), bu ay 2026-12 (siparişi yok), geçen ay 2026-11 (siparişi yok).")
+    assert "Bu yıl 2027 (siparişi yok)" in prompts.current_periods("2027-01-10", "yok", "yok")  # boş tablo
+    assert "geçen ay 2026-12 (siparişi var)" in prompts.current_periods("2027-01-10", "2025-01-01", "2026-12-31")
 
 
 def test_today_is_the_real_day_in_turkey():

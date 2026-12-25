@@ -4,7 +4,7 @@
 
 ## Sonuç
 
-Ana ölçüm, düzeltmeler bitene kadar hiç çalıştırılmamış sorulardır. Kod donduruldu ve bu sorular bir kez çalıştırıldı. Sonradan dört küçük açık kapatıldı, puan o düzeltmelerden önceki koda aittir. Etkisi [ayrıca ölçüldü](#ölçümden-sonra-kapatılan-dört-açık). Sonraki prompt düzeltmelerinden sonra tekrarlar [%98,0](#kesin-sınırlar-düzeltmesi) ve son kodla [%98,5](#göreli-tarihler-gerçek-takvime-göre) verdi.
+Ana ölçüm, düzeltmeler bitene kadar hiç çalıştırılmamış sorulardır. Kod donduruldu ve bu sorular bir kez çalıştırıldı. Sonradan dört küçük açık kapatıldı, puan o düzeltmelerden önceki koda aittir. Etkisi [ayrıca ölçüldü](#ölçümden-sonra-kapatılan-dört-açık). Sonraki prompt düzeltmelerinden sonra tekrarlar [%98,0](#kesin-sınırlar-düzeltmesi) ve [%98,4](#göreli-tarihler-gerçek-takvime-göre) verdi. En son [yılsız ay düzeltmesi](#sonradan-fark-ettiğim-yılsız-aylar) yalnızca küçük bir testle doğrulandı.
 
 | Kapalı sorular (287 soru ve konuşma, 870 cevap) | Doğru | Önceden konan geçer not |
 | --- | --- | --- |
@@ -134,7 +134,7 @@ Bu hatayı test araçları değil, ben (Ahmet Emir Arslan) kendi denemelerimde b
 1. "Bu yıl", "geçen ay", "dün" gibi sözler gerçek bugüne göredir.
 2. O dönemde veri yoksa asistan önce bunu söyler, sonra alakalı bir dönemin sonucunu verir. Cümle sabit değildir, model sorunun sözlerine göre kurar.
 3. Dönem yarım kalmışsa verinin hangi gün bittiği yazılır.
-4. Yılı söylenmeyen aylar ("mart ayında") eskisi gibi en çok siparişin olduğu yıldan alınır.
+4. Yılı söylenmeyen aylar ("mart ayında") verisi olan en son o aydır. Bu madde [sonradan düzeltildi](#sonradan-fark-ettiğim-yılsız-aylar).
 
 **Gerçek çıktılar** (25 Aralık 2026'da soruldu, varsayım satırları çıkarıldı):
 
@@ -152,25 +152,26 @@ Bu hatayı test araçları değil, ben (Ahmet Emir Arslan) kendi denemelerimde b
 
 | Deneme | Doğru |
 | --- | --- |
-| Yeni kod, gerçek bugün (25 Aralık 2026), üç tekrar | 252/252 |
-| Yeni kod, 10 Ocak 2027'de sorulmuş gibi | 84/84 |
+| Yeni kod, gerçek bugün (25 Aralık 2026), üç tekrar | 247/252 |
+| Yeni kod, 10 Ocak 2027'de sorulmuş gibi | 82/84 |
 | Yeni kod, her gün sipariş alan canlı sistem gibi | 84/84 |
 | Eski kod, gerçek bugün | 19/84 |
 
+- **7 yanlışın hepsi aynı hataydı ve sonra düzeltildi.** Verilen alakalı dönemin sonucu 0 çıkınca ("dün" yerine 31 Aralık 2025) cevap o dönemi hiç söylemiyordu. Araç bunu ilk başta doğru saymıştı, [son kontrolde](#sonradan-fark-ettiğim-yılsız-aylar) bulundu ve cevaplar yeniden puanlandı.
 - **Araç, "yok" sözünü de denetler.** Veri yokken söylenmemesi de, veri varken söylenmesi de hatadır.
 - **Eski kodun 65 hatasının yalnızca 16'sı yanlış sayıdır.** Kalan 49'unda sayı doğru, ama asistan sorulan dönemde sipariş olmadığını, verinin bittiği günü ya da esas aldığı tarihi söylememiş. Bunlar yeni kuralın ölçütleridir, eski kod bunlara göre yazılmamıştı.
 - **Kural bu sorularla düzeltildi, yani bunlar kapalı soru değildir.** Bir önceki denemede 336 cevabın 4'ü yanlıştı, hepsi verisi 1 Ocak 2026'da biten veritabanında: "bu yıl hiç sipariş yok" deyip ardından 3 sipariş gösteriyordu. "Dönemin ilk günü verinin bittiği günden sonra mı?" ölçütü bunu çözdü. Bu sırada aracın haksız ölçütleri de düzeltildi: boşluktan ibaret kodu kupon sayıyordu, tek bir alakalı dönemi kabul ediyordu, sohbette notun her soruda tekrarını istiyordu ve "yılın devamı veride yok" sözünü hata sayıyordu.
-- **Canlı sistem denemesi** siparişleri, sonuncusu bugüne denk gelecek kadar kaydırılmış bir kopyada yapıldı. Her gün sipariş alan bir sistemde ek not çıkmaz, "bu yıl" düz cevaplanır.
-- **Sınırı:** Alakalı dönemi model seçer. "Geçen ay" Aralık 2026 iken bazen Aralık 2025'i, bazen Kasım 2025'i verdi. İkisi de kabul edildi, çünkü cevap hangi dönemi verdiğini her zaman yazıyor.
+- **Canlı sistem denemesi** siparişleri, sonuncusu bugüne denk gelecek kadar kaydırılmış bir kopyada yapıldı. Her gün sipariş alan bir sistemde "bu yıl" bugüne kadarki sonucu verir, bazen verinin bugün bittiğini de ekler.
+- **Sınırı:** Alakalı dönemi model seçer. "Geçen ay" Aralık 2026 iken bazen Aralık 2025'i, bazen Kasım 2025'i verdi. Cevap hangi dönemi verdiğini yazdığı için ikisi de kabul edildi.
 
 **Diğer sorular bozuldu mu?** Prompt değiştiği için kapalı sorular ve önceki 75 soru Worker üzerinden yeniden soruldu, kapalı sorular aynı yöntemle hakeme okutuldu.
 
 | | Kesin sınırlar düzeltmesinden sonra | Göreli tarih düzeltmesinden sonra |
 | --- | --- | --- |
-| Kapalı sorular | 853/870 (%98,0) | 855/868 (%98,5) |
+| Kapalı sorular | 853/870 (%98,0) | 854/868 (%98,4) |
 | Önceki 75 soru, 2 veritabanı | 149/150 | 150/150 |
 
-- **Kalan 13 hatanın hiçbiri göreli tarih kuralından değil.** 9'u önceki üç ölçümün en az birinde de vardı. Yeni 4'ünden ikisi üç tekrarın üçünde de doğru çıktı. Üçüncüsü, şehri bilinmeyenleri söylemeyen cevap (E075), eski kodda da sık görülüyor: 16 denemede eski kod 4, yeni kod 2 kez söyledi. Dördüncüsü, rastgele sepet sorusu (C031), öteden beri uzun listede toplam satırını kısaltmaya kaptırıyor.
+- **Kalan 14 hatanın 10'u önceki üç ölçümün en az birinde de vardı.** Bunlardan birini (B109) makine geçirmişti, önceki hakem aynı cevabı yanlış saydığı için burada da yanlış yazıldı. Yeni 4'ünden ikisi üç tekrarın üçünde de doğru çıktı. Üçüncüsü, şehri bilinmeyenleri söylemeyen cevap (E075), eski kodda da sık görülüyor: 16 denemede eski kod 4, yeni kod 2 kez söyledi. Dördüncüsü, rastgele sepet sorusu (C031), öteden beri uzun listede toplam satırını kısaltmaya kaptırıyor.
 - Bu kez küfürlü 2 kapalı cevap sorulmadı, payda bu yüzden 868. Makinenin geçirdiği cevaplardan rastgele örneklem de hakeme okutulmadı.
 - Ölçüm sırasında OpenAI kredisi bitti, kalan 50 konuşma kredi yenilenince aynı kodla tamamlandı.
 - `--examples` havuzundaki iki "bu yıl" örneği de yeni kurala göre düzeltildi ve üç veritabanında birer kez denendi. Bonus ölçümü tekrarlanmadı.
@@ -179,7 +180,36 @@ Cevaplar ve hakem kararları: `eval/buyuk/sonuc-gercek-takvim.json`.
 
 **Eski ölçümdeki iz.** Bunu deneyen tek soru B045'ti ("Bu sene şu ana kadar aylık iptal sayılarımız ne?"). Cevap anahtarı 2025'i de kabul ettiği için ikinci ölçümde iki yanlış cevap doğru sayılmış. Anahtar düzeltildi. O ölçümün toplamı %99,0'dan %98,9'a iner, tablolar o günkü haliyle bırakıldı. Kapalı sorularda "bu yıl" geçmediği için %98,6 etkilenmez.
 
-Bütün cevaplar: `eval/results/goreli-tarih.json`, eski kodunkiler `eval/results/goreli-tarih-eski-kod.json`.
+### Sonradan fark ettiğim: yılsız aylar
+
+Yukarıdaki düzeltmeden sonra sohbet ekranında üçüncü veritabanını denerken "şubatta satışlar nasıldı" diye sordum. 2026 verisi dururken Şubat 2025 geldi. Ajan, yılı söylenmeyen aylar için eski "en çok siparişin olduğu yıl" kuralını bırakmıştı. Bunun da bugüne göre olmasını istedim: artık verisi olan en son şubat alınıyor ve yılı cevapta yazıyor.
+
+| Soru, üçüncü veritabanı | Önce | Sonra |
+| --- | --- | --- |
+| şubatta ciro ne kadardı | Şubat 2025: 1.780.835,67 TL | Şubat 2026: 4.314.927,41 TL |
+| Mart ayında kaç sipariş verildi? | Mart 2025: 296 | Mart 2026: 364 |
+| kasım ayında kaç sipariş iptal oldu | Kasım 2025: 36 | Kasım 2025: 36 (2026'nın kasımında veri yok) |
+
+Göndermeden önce başka bir modele (GPT Astra) yalnızca hata aratıldı. Cevabı gerçekten bozan dört şey buldu, dördü de düzeltildi:
+
+- Alakalı dönemin sonucu 0 ise cevap o dönemi yazmıyordu. Artık "31 Aralık 2025'te ise 0 sipariş geldi" diyor.
+- İadeler son siparişten sonra da sürebiliyor, asistan onları yok sayabilirdi. İade ve üyelik sorularında artık verideki en son tarih esas.
+- İlk siparişten önceki bir yıl (2022) sorulunca 2026'nın sonucu verilebiliyordu. Artık yalnızca o yılın verisi olmadığını söylüyor.
+- `--examples` havuzunda yılsız sorular eski yıl kuralını örnekliyordu. Soruların içine yıl yazıldı.
+
+Denemelerde model tarih karşılaştırmasında ara sıra yanıldı: 64 cevabın birinde "bu yıl hiç sipariş yok" deyip ardından 2026'nın 1.602 siparişini yazdı. Bu hesap artık modele bırakılmıyor. Yılsız ayların hangi yıla ait olduğunu, bu yılın ve bu ayın siparişi olup olmadığını kod hesaplayıp prompt'a yazıyor. Yılsız ay için verinin o aydan en az bir haftasını kapsaması gerekiyor, yoksa verisi 1 Ocak 2026'da biten veritabanında "ocak ayında" tek günlük Ocak 2026 oluyordu.
+
+Zaman kısıtlı olduğu için son kodu küçük bir testle doğruladım, 868 cevaplık kapalı ölçümü tekrarlamadım:
+
+| Son kodla | Doğru |
+| --- | --- |
+| Tarih soruları (yılsız aylarla 32 soru), üç veritabanı, iki tekrar | 191/192 |
+| "Bu yıl", "bu sene", "yılbaşından bugüne" ve "şubatta" soruları, üçüncü veritabanı, 12'şer tekrar | 48/48 |
+| Önceki 75 soru, 2 veritabanı | 150/150 |
+
+Tek yanlış, "bu ay" için Aralık 2025'in tamamını doğru sayıyla ve adıyla veren bir cevaptır. Araç başka bir dönem bekliyordu, ölçüt değiştirilmedi.
+
+Bütün cevaplar: `eval/results/goreli-tarih.json`, son kodunkiler `eval/results/goreli-tarih-son-kod.json`, eski kodunkiler `eval/results/goreli-tarih-eski-kod.json`.
 
 ## Düzeltme turları
 
@@ -268,6 +298,7 @@ Kodu ve ölçüm araçlarını yönettiğim yapay zekâ ajanları yazdı, kararl
 | Geri soru gelen 5 soruya cevabı baştan eklemeyi önerdi, bunun için soru dosyasının ikinci sürümünü açtı | Sorularım değişmesin, ben konuşma içinde cevap vereyim | İkinci sürüm silindi. Testler geri sorudan sonra da sürüyor |
 | Soruya yazılan e-posta için README'ye bir not düşmeyi önerdi | Dört açığın dördü de düzeltilsin | Adres modele gitmeden kodda gizleniyor |
 | Veri 2025'te bittiği için "bugün"ü son sipariş günü saydı, "bu yıl"ı en yoğun yıla bağladı | Gerçeklikten sapmayalım. Bu yıl 2026'dır, sipariş yoksa "yok" densin, yanında 2025 verilsin | [Göreli tarihler gerçek takvime](#göreli-tarihler-gerçek-takvime-göre) bağlandı |
+| **Hata yaptı:** Bu düzeltmede yılı söylenmeyen aylar için eski kuralı bıraktı. "Şubatta satışlar nasıldı" sorusuna, 2026 verisi dururken Şubat 2025'i verdi | Sohbette denerken fark ettim, düzelttirdim: bu da bugüne göre olmalı | [Yılsız aylar](#sonradan-fark-ettiğim-yılsız-aylar) verisi olan en son o aya bağlandı |
 | Başka bir sağlayıcının ücretli API'sini önerdi | Var olan OpenAI kredisi kullanılsın, ama anahtar kimseye verilmesin. Araya bir Worker koyabiliriz | Anahtar yalnızca Worker'da duruyor, değerlendiren geçici erişim kodu kullanıyor |
 
 İtiraz olmayan ama sonucu değiştiren isteklerim ve sorularım:
@@ -279,7 +310,7 @@ Kodu ve ölçüm araçlarını yönettiğim yapay zekâ ajanları yazdı, kararl
 
 ## Konuşma hafızası ve maliyeti
 
-Kullanıcı önceki mesajına gönderme yapabilir ("peki nisan?", "iptalleri de kat"). Kapalı setteki çok turlu konuşmaların 227 cevabının tamamı ilk ölçümde doğruydu, bir ara tekrarda 226'sı, son kodla yine tamamı.
+Kullanıcı önceki mesajına gönderme yapabilir ("peki nisan?", "iptalleri de kat"). Kapalı setteki çok turlu konuşmaların 227 cevabının tamamı ilk ölçümde doğruydu, bir ara tekrarda 226'sı, son tekrarda yine tamamı.
 
 - **Geçmiş bizde durur.** OpenAI'nin sohbet saklama özelliği kullanılmadı. Her istekte önceki kullanıcı ve asistan mesajlarını, çalışan SQL'le birlikte kendimiz göndeririz.
 - **Geçmişin tamamı gönderilir.** Maliyet için son 10 soru-cevapla sınırlamayı düşündük, sağlamlık için vazgeçtik: kısaltılmış geçmiş, kullanıcının 15 mesaj önceki tercihini sessizce kaybeder.

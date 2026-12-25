@@ -22,6 +22,8 @@ class Catalog:
     first_order: str
     last_order: str
     main_year: str  # siparişlerin çoğunun ait olduğu yıl
+    week_before_last: str  # yılsız "ocak ayında" sorusunda tek günlük ocak alınmasın diye
+    last_event: str  # iadeler ve üyelikler son siparişten sonra da sürebilir
 
 
 def read_catalog(db_path: str) -> Catalog:
@@ -41,12 +43,17 @@ def read_catalog(db_path: str) -> Catalog:
             "returns.reason": distinct("returns", "reason"),
             "products.name": distinct("products", "name"),
         }
-        first, last = conn.execute(
-            "SELECT MIN(datetime(order_ts, '+3 hours')), MAX(datetime(order_ts, '+3 hours')) FROM orders").fetchone()
+        first, last, week_before = conn.execute(
+            "SELECT MIN(datetime(order_ts, '+3 hours')), MAX(datetime(order_ts, '+3 hours')), "
+            "date(MAX(datetime(order_ts, '+3 hours')), '-6 days') FROM orders").fetchone()
+        event = conn.execute(
+            "SELECT MAX(gun) FROM (SELECT date(MAX(datetime(order_ts, '+3 hours'))) AS gun FROM orders "
+            "UNION ALL SELECT MAX(return_date) FROM returns UNION ALL SELECT MAX(signup_date) FROM customers)").fetchone()[0]
         year = conn.execute(
             "SELECT strftime('%Y', order_ts, '+3 hours') FROM orders GROUP BY 1 ORDER BY COUNT(*) DESC LIMIT 1").fetchone()
     lines = [f'"{name}": {_to_json(items)}' for name, items in values.items()]
-    return Catalog(mask_emails("\n".join(lines)), first or "yok", last or "yok", year[0] if year else "yok")
+    return Catalog(mask_emails("\n".join(lines)), first or "yok", last or "yok",
+                   year[0] if year else "yok", week_before or "yok", event or "yok")
 
 
 def _to_json(items) -> str:

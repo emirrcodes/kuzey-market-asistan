@@ -2825,7 +2825,13 @@
     "saniye": 6.73
    }
   ],
-  "makine": []
+  "makine": [],
+  "hakem": {
+   "ilk": "yanlis",
+   "son": "yanlis",
+   "tur": "anlatim-hatasi",
+   "neden": "Asıl ölçümde hakemin yanlış saydığı cevabın aynısı, yeniden hakeme gönderilmedi."
+  }
  },
  {
   "soru": "B114@ikinci#0",

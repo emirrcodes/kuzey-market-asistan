@@ -118,13 +118,16 @@ def test_summary_uses_the_same_percentile_as_the_application():
 
 def test_relative_period_expectations():
     first, last = date(2025, 1, 1), date(2025, 12, 31)
-    found, has_record, _ = goreli_tarih.expected("bu yıl", date(2026, 12, 25), first, last, 2025)
+    found, has_record, _ = goreli_tarih.expected("bu yıl", date(2026, 12, 25), first, last)
     assert not has_record and found[0] == (date(2025, 1, 1), last)
-    found, has_record, _ = goreli_tarih.expected("geçen ay", date(2027, 1, 10), first, last, 2025)
+    found, has_record, _ = goreli_tarih.expected("geçen ay", date(2027, 1, 10), first, last)
     assert not has_record and [start.month for start, _ in found] == [11, 12]  # verinin sonuna göre ya da aynı ayın önceki yılı
-    found, has_record, _ = goreli_tarih.expected("geçen yıl", date(2026, 12, 25), first, last, 2025)
+    found, has_record, _ = goreli_tarih.expected("geçen yıl", date(2026, 12, 25), first, last)
     assert has_record and found == [(first, last)]
-    assert goreli_tarih.expected("bu yıl", date(2026, 12, 25), first, date(2026, 1, 1), 2025)[1:] == (True, True)
+    assert goreli_tarih.expected("bu yıl", date(2026, 12, 25), first, date(2026, 1, 1))[1:] == (True, True)
+    assert goreli_tarih.expected("yılsız 2", date(2026, 12, 25), first, date(2026, 5, 15))[0] == [(date(2026, 2, 1), date(2026, 2, 28))]
+    assert goreli_tarih.expected("yılsız 1", date(2026, 12, 25), first, date(2026, 1, 1))[0][0][0] == date(2025, 1, 1)
+    assert goreli_tarih.expected("yılsız 6", date(2026, 12, 25), first, date(2026, 5, 15))[0][0][0] == date(2025, 6, 1)
 
 
 @pytest.mark.parametrize("answer, has_record, cut, accepted", [

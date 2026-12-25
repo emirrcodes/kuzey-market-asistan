@@ -30,7 +30,7 @@ def test_pool_has_no_test_or_sample_question():
 
 @pytest.mark.parametrize("question", ["Nisan net cirosu", "NİSAN AYI NET CİRO NE KADAR", "nsan ayinin net cirsou ne kdr"])
 def test_broken_spelling_finds_the_same_example(question):
-    assert "Nisan ayının net cirosu ne kadar?" in [example.question for _, example in POOL.similar(question)]
+    assert "{year} nisan ayının net cirosu ne kadar?" in [example.question for _, example in POOL.similar(question)]
 
 
 def test_unrelated_text_gets_no_example():

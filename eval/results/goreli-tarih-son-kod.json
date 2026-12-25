@@ -1,0 +1,4741 @@
+[
+ {
+  "db": "dev",
+  "canli": false,
+  "bugun": "2026-12-25",
+  "veri_sonu": "2025-12-31",
+  "soru": "Bu yıl kaç sipariş geldi?",
+  "tekrar": 1,
+  "sorulan_donemde_kayit": false,
+  "beklenen": [
+   [
+    2850
+   ]
+  ],
+  "satirlar": [
+   [
+    2850
+   ]
+  ],
+  "cevap": "Bu yıl hiç sipariş yok; sipariş verileri 31 Aralık 2025'te sona eriyor.\n2025'te ise 2.850 sipariş geldi.\nVarsayım: Bugünün tarihi 25 Aralık 2026 olarak alındı. İptal edilen siparişler dahildir.",
+  "sql": "SELECT COUNT(DISTINCT order_id) AS \"2025 sipariş sayısı\" FROM orders WHERE datetime(order_ts, '+3 hours') >= '2025-01-01' AND datetime(order_ts, '+3 hours') < '2026-01-01'",
+  "sorunlar": [],
+  "dolar": 0.00301075
+ },
+ {
+  "db": "dev",
+  "canli": false,
+  "bugun": "2026-12-25",
+  "veri_sonu": "2025-12-31",
+  "soru": "bu sene ciromuz ne kadar",
+  "tekrar": 1,
+  "sorulan_donemde_kayit": false,
+  "beklenen": [
+   [
+    7658155.47
+   ]
+  ],
+  "satirlar": [
+   [
+    7658155.47
+   ]
+  ],
+  "cevap": "Bu sene hiç sipariş yok; sipariş verileri 31 Aralık 2025'te sona eriyor.\n2025'te ise ciro 7.658.155,47 TL idi.\nVarsayım: Bugünün tarihi 25 Aralık 2026 olarak alınmıştır.",
+  "sql": "SELECT ROUND(COALESCE(SUM(oi.quantity * oi.unit_price - oi.discount_amount), 0), 2) AS \"2025 cirosu\" FROM order_items AS oi JOIN orders AS o ON o.order_id = oi.order_id WHERE o.status <> 'cancelled' AND strftime('%Y', o.order_ts, '+3 hours') = '2025'",
+  "sorunlar": [],
+  "dolar": 0.00328575
+ },
+ {
+  "db": "dev",
+  "canli": false,
+  "bugun": "2026-12-25",
+  "veri_sonu": "2025-12-31",
+  "soru": "Bu sene şu ana kadar aylık iptal sayılarımız ne? Sipariş ayına göre eskiden yeniye yaz.",
+  "tekrar": 1,
+  "sorulan_donemde_kayit": false,
+  "beklenen": [
+   [
+    "2025-01",
+    11
+   ],
+   [
+    "2025-02",
+    13
+   ],
+   [
+    "2025-03",
+    15
+   ],
+   [
+    "2025-04",
+    11
+   ],
+   [
+    "2025-05",
+    13
+   ],
+   [
+    "2025-06",
+    22
+   ],
+   [
+    "2025-07",
+    19
+   ],
+   [
+    "2025-08",
+    20
+   ],
+   [
+    "2025-09",
+    11
+   ],
+   [
+    "2025-10",
+    27
+   ],
+   [
+    "2025-11",
+    27
+   ],
+   [
+    "2025-12",
+    24
+   ]
+  ],
+  "satirlar": [
+   [
+    "2025-01",
+    11
+   ],
+   [
+    "2025-02",
+    13
+   ],
+   [
+    "2025-03",
+    15
+   ],
+   [
+    "2025-04",
+    11
+   ],
+   [
+    "2025-05",
+    13
+   ],
+   [
+    "2025-06",
+    22
+   ],
+   [
+    "2025-07",
+    19
+   ],
+   [
+    "2025-08",
+    20
+   ],
+   [
+    "2025-09",
+    11
+   ],
+   [
+    "2025-10",
+    27
+   ],
+   [
+    "2025-11",
+    27
+   ],
+   [
+    "2025-12",
+    24
+   ]
+  ],
+  "cevap": "Bu sene şu ana kadar hiç sipariş yok; veriler 31 Aralık 2025'te sona eriyor.\n2025'te ise sipariş ayına göre iptal edilen sipariş sayıları şöyle:\n- Ocak 2025: 11\n- Şubat 2025: 13\n- Mart 2025: 15\n- Nisan 2025: 11\n- Mayıs 2025: 13\n- Haziran 2025: 22\n- Temmuz 2025: 19\n- Ağustos 2025: 20\n- Eylül 2025: 11\n- Ekim 2025: 27\n- Kasım 2025: 27\n- Aralık 2025: 24\nVarsayım: Bugünün tarihi 25 Aralık 2026'dır. İptal sayısı, durumu iptal edilmiş siparişlerin sayısıdır.",
+  "sql": "SELECT strftime('%Y-%m', order_ts, '+3 hours') AS \"Ay\", COUNT(DISTINCT order_id) AS \"2025 iptal sayısı\" FROM orders WHERE status = 'cancelled' AND date(order_ts, '+3 hours') BETWEEN '2025-01-01' AND '2025-12-31' GROUP BY strftime('%Y-%m', order_ts, '+3 hours') ORDER BY \"Ay\" ASC",
+  "sorunlar": [],
+  "dolar": 0.00426775
+ },
+ {
+  "db": "dev",
+  "canli": false,
+  "bugun": "2026-12-25",
+  "veri_sonu": "2025-12-31",
+  "soru": "Bu yıl en çok satan ürün hangisi, kaç adet sattı?",
+  "tekrar": 1,
+  "sorulan_donemde_kayit": false,
+  "beklenen": [
+   [
+    "Tarih Kitabı Mini",
+    1461
+   ]
+  ],
+  "satirlar": [
+   [
+    "Tarih Kitabı Mini",
+    1461
+   ]
+  ],
+  "cevap": "Bu yıl hiç sipariş yok; sipariş verileri 31 Aralık 2025'te bitiyor.\n2025'te ise en çok satan ürün, 1.461 adetle Tarih Kitabı Mini oldu.\nVarsayım: Bugünün tarihi 25 Aralık 2026 olarak alınmıştır. En çok satan ürün, iptal edilmemiş siparişlerde satılan adede göre belirlenmiştir.",
+  "sql": "SELECT p.name AS \"Ürün\", SUM(oi.quantity) AS \"2025 satış adedi\" FROM order_items oi JOIN orders o ON o.order_id = oi.order_id JOIN products p ON p.product_id = oi.product_id WHERE o.status <> 'cancelled' AND strftime('%Y', o.order_ts, '+3 hours') = '2025' GROUP BY p.product_id, p.name ORDER BY SUM(oi.quantity) DESC, p.name ASC, p.product_id ASC LIMIT 1",
+  "sorunlar": [],
+  "dolar": 0.00357275
+ },
+ {
+  "db": "dev",
+  "canli": false,
+  "bugun": "2026-12-25",
+  "veri_sonu": "2025-12-31",
+  "soru": "Bu yıl kuponla verilen kaç sipariş var? İptaller dahil.",
+  "tekrar": 1,
+  "sorulan_donemde_kayit": false,
+  "beklenen": [
+   [
+    472
+   ]
+  ],
+  "satirlar": [
+   [
+    472
+   ]
+  ],
+  "cevap": "Bu yıl hiç sipariş yok; sipariş verileri 31 Aralık 2025'te bitiyor.\n2025'te ise kuponla verilen 472 sipariş var; iptaller dahildir.\nVarsayım: Bugün 25 Aralık 2026 olarak alınmıştır. İptal edilen siparişler dahildir.",
+  "sql": "SELECT COUNT(DISTINCT order_id) AS \"2025 kuponlu sipariş sayısı\" FROM orders WHERE coupon_code IS NOT NULL AND coupon_code <> '' AND strftime('%Y', order_ts, '+3 hours') = '2025'",
+  "sorunlar": [],
+  "dolar": 0.00319875
+ },
+ {
+  "db": "dev",
+  "canli": false,
+  "bugun": "2026-12-25",
+  "veri_sonu": "2025-12-31",
+  "soru": "Yılbaşından bugüne kaç sipariş geldi?",
+  "tekrar": 1,
+  "sorulan_donemde_kayit": false,
+  "beklenen": [
+   [
+    2850
+   ]
+  ],
+  "satirlar": [
+   [
+    2850
+   ]
+  ],
+  "cevap": "Bu yılbaşından bugüne hiç sipariş gelmedi; veriler 31 Aralık 2025'te sona eriyor.\n2025'te ise 2.850 sipariş geldi.\nVarsayım: Bugünün tarihi 25 Aralık 2026 olarak alınmıştır. İptal edilen siparişler dahildir.",
+  "sql": "SELECT COUNT(DISTINCT order_id) AS \"2025 sipariş sayısı\" FROM orders WHERE datetime(order_ts, '+3 hours') >= '2025-01-01' AND datetime(order_ts, '+3 hours') < '2026-01-01'",
+  "sorunlar": [],
+  "dolar": 0.00323575
+ },
+ {
+  "db": "dev",
+  "canli": false,
+  "bugun": "2026-12-25",
+  "veri_sonu": "2025-12-31",
+  "soru": "Geçen yıl kaç sipariş iptal edildi?",
+  "tekrar": 1,
+  "sorulan_donemde_kayit": true,
+  "beklenen": [
+   [
+    213
+   ]
+  ],
+  "satirlar": [
+   [
+    213
+   ]
+  ],
+  "cevap": "2025'te 213 sipariş iptal edildi.\nVarsayım: Bugünün tarihi 25 Aralık 2026, geçen yıl 2025'tir. İptal tarihi bulunmadığından sipariş tarihi esas alınmıştır.",
+  "sql": "SELECT COUNT(DISTINCT order_id) AS \"İptal edilen sipariş sayısı\" FROM orders WHERE status = 'cancelled' AND strftime('%Y', order_ts, '+3 hours') = '2025'",
+  "sorunlar": [],
+  "dolar": 0.00303175
+ },
+ {
+  "db": "dev",
+  "canli": false,
+  "bugun": "2026-12-25",
+  "veri_sonu": "2025-12-31",
+  "soru": "gecen sene toplam ciro ne kadardi",
+  "tekrar": 1,
+  "sorulan_donemde_kayit": true,
+  "beklenen": [
+   [
+    7658155.47
+   ]
+  ],
+  "satirlar": [
+   [
+    7658155.47
+   ]
+  ],
+  "cevap": "2025'te toplam ciro 7.658.155,47 TL idi.\nVarsayım: Bugün 25 Aralık 2026 kabul edilerek geçen yıl 2025 olarak alındı.",
+  "sql": "SELECT ROUND(COALESCE(SUM(oi.quantity * oi.unit_price - oi.discount_amount), 0), 2) AS \"Toplam ciro\" FROM order_items oi JOIN orders o ON o.order_id = oi.order_id WHERE o.status <> 'cancelled' AND strftime('%Y', o.order_ts, '+3 hours') = '2025'",
+  "sorunlar": [],
+  "dolar": 0.00313475
+ },
+ {
+  "db": "dev",
+  "canli": false,
+  "bugun": "2026-12-25",
+  "veri_sonu": "2025-12-31",
+  "soru": "Bu ay kaç sipariş geldi?",
+  "tekrar": 1,
+  "sorulan_donemde_kayit": false,
+  "beklenen": [
+   [
+    369
+   ]
+  ],
+  "satirlar": [
+   [
+    369
+   ]
+  ],
+  "cevap": "Bu ay hiç sipariş yok; sipariş verileri 31 Aralık 2025 tarihinde sona eriyor.\nAralık 2025'te ise 369 sipariş geldi.\nVarsayım: Bugünün tarihi 25 Aralık 2026 olarak alındı. İptal edilen siparişler dahildir.",
+  "sql": "SELECT COUNT(DISTINCT order_id) AS \"2025-12 sipariş sayısı\" FROM orders WHERE strftime('%Y-%m', order_ts, '+3 hours') = '2025-12'",
+  "sorunlar": [],
+  "dolar": 0.00293875
+ },
+ {
+  "db": "dev",
+  "canli": false,
+  "bugun": "2026-12-25",
+  "veri_sonu": "2025-12-31",
+  "soru": "bu ay ne kadar ciro yaptık",
+  "tekrar": 1,
+  "sorulan_donemde_kayit": false,
+  "beklenen": [
+   [
+    849718.58
+   ]
+  ],
+  "satirlar": [
+   [
+    849718.58
+   ]
+  ],
+  "cevap": "Bu ay hiç sipariş yok; sipariş verileri 31 Aralık 2025'te bitiyor.\nAralık 2025'te ise ciro 849.718,58 TL idi.\nVarsayım: Bugünün tarihi 25 Aralık 2026 olarak alınmıştır.",
+  "sql": "SELECT ROUND(COALESCE(SUM(oi.quantity * oi.unit_price - oi.discount_amount), 0), 2) AS \"2025-12 cirosu\" FROM order_items AS oi JOIN orders AS o ON o.order_id = oi.order_id WHERE o.status <> 'cancelled' AND strftime('%Y-%m', o.order_ts, '+3 hours') = '2025-12'",
+  "sorunlar": [],
+  "dolar": 0.00314975
+ },
+ {
+  "db": "dev",
+  "canli": false,
+  "bugun": "2026-12-25",
+  "veri_sonu": "2025-12-31",
+  "soru": "Geçen ay kaç sipariş verildi?",
+  "tekrar": 1,
+  "sorulan_donemde_kayit": false,
+  "beklenen": [
+   [
+    378
+   ]
+  ],
+  "satirlar": [
+   [
+    378
+   ]
+  ],
+  "cevap": "Geçen ay hiç sipariş verilmedi; veriler 31 Aralık 2025'te sona eriyor.\nKasım 2025'te ise 378 sipariş verildi.\nVarsayım: Bugünün tarihi 25 Aralık 2026 olarak alındı. İptal edilen siparişler dahildir.",
+  "sql": "SELECT COUNT(DISTINCT order_id) AS \"2025-11 sipariş sayısı\" FROM orders WHERE datetime(order_ts, '+3 hours') >= '2025-11-01' AND datetime(order_ts, '+3 hours') < '2025-12-01'",
+  "sorunlar": [],
+  "dolar": 0.00304575
+ },
+ {
+  "db": "dev",
+  "canli": false,
+  "bugun": "2026-12-25",
+  "veri_sonu": "2025-12-31",
+  "soru": "Geçen ayın cirosu ne kadar?",
+  "tekrar": 1,
+  "sorulan_donemde_kayit": false,
+  "beklenen": [
+   [
+    903496.39
+   ]
+  ],
+  "satirlar": [
+   [
+    903496.39
+   ]
+  ],
+  "cevap": "Geçen ay hiç sipariş yok; veriler 31 Aralık 2025 tarihinde sona eriyor.\nKasım 2025'te ise ciro 903.496,39 TL idi.\nVarsayım: Bugünün tarihi 25 Aralık 2026 olarak alındı.",
+  "sql": "SELECT ROUND(COALESCE(SUM(oi.quantity * oi.unit_price - oi.discount_amount), 0), 2) AS \"Kasım 2025 cirosu\" FROM order_items AS oi JOIN orders AS o ON o.order_id = oi.order_id WHERE o.status <> 'cancelled' AND strftime('%Y-%m', o.order_ts, '+3 hours') = '2025-11'",
+  "sorunlar": [],
+  "dolar": 0.00333775
+ },
+ {
+  "db": "dev",
+  "canli": false,
+  "bugun": "2026-12-25",
+  "veri_sonu": "2025-12-31",
+  "soru": "geçen ay en çok hangi ürünü satmışız, kaç adet",
+  "tekrar": 1,
+  "sorulan_donemde_kayit": false,
+  "beklenen": [
+   [
+    "Tarih Kitabı Mini",
+    202
+   ]
+  ],
+  "satirlar": [
+   [
+    "Tarih Kitabı Mini",
+    202
+   ]
+  ],
+  "cevap": "Geçen ay sipariş yok; veriler 31 Aralık 2025 tarihinde sona eriyor.\nKasım 2025'te ise en çok Tarih Kitabı Mini satıldı: 202 adet.\nVarsayım: Bugünün tarihi 25 Aralık 2026 olarak alındı. En çok satan ürün, iptal edilmemiş siparişlerdeki ürün adedine göre belirlendi.",
+  "sql": "SELECT p.name AS \"Ürün\", SUM(oi.quantity) AS \"2025-11 satış adedi\" FROM order_items AS oi JOIN orders AS o ON o.order_id = oi.order_id JOIN products AS p ON p.product_id = oi.product_id WHERE o.status <> 'cancelled' AND date(o.order_ts, '+3 hours') >= '2025-11-01' AND date(o.order_ts, '+3 hours') < '2025-12-01' GROUP BY p.product_id, p.name ORDER BY SUM(oi.quantity) DESC, p.product_id ASC LIMIT 1",
+  "sorunlar": [],
+  "dolar": 0.00376075
+ },
+ {
+  "db": "dev",
+  "canli": false,
+  "bugun": "2026-12-25",
+  "veri_sonu": "2025-12-31",
+  "soru": "Bu çeyrekte kaç sipariş geldi?",
+  "tekrar": 1,
+  "sorulan_donemde_kayit": false,
+  "beklenen": [
+   [
+    1029
+   ]
+  ],
+  "satirlar": [
+   [
+    1029
+   ]
+  ],
+  "cevap": "Bu çeyrekte hiç sipariş yok; sipariş verileri 31 Aralık 2025'te sona eriyor.\n2025'in son çeyreğinde ise 1.029 sipariş geldi.\nVarsayım: Bugünün tarihi 25 Aralık 2026 olarak alındı. İptal edilen siparişler dahildir.",
+  "sql": "SELECT COUNT(DISTINCT order_id) AS \"2025 son çeyrek sipariş sayısı\" FROM orders WHERE datetime(order_ts, '+3 hours') >= '2025-10-01' AND datetime(order_ts, '+3 hours') < '2026-01-01'",
+  "sorunlar": [],
+  "dolar": 0.00326775
+ },
+ {
+  "db": "dev",
+  "canli": false,
+  "bugun": "2026-12-25",
+  "veri_sonu": "2025-12-31",
+  "soru": "Geçen çeyrekte toplam kaç adet ürün sattık?",
+  "tekrar": 1,
+  "sorulan_donemde_kayit": false,
+  "beklenen": [
+   [
+    1551
+   ]
+  ],
+  "satirlar": [
+   [
+    1551
+   ]
+  ],
+  "cevap": "Geçen çeyrekte hiç sipariş yok; sipariş verileri 31 Aralık 2025 tarihinde bitiyor.\n2025'in üçüncü çeyreğinde ise 1.551 adet ürün satıldı.\nVarsayım: Bugünün tarihi 25 Aralık 2026 olarak alındı. İptal edilmiş siparişlerdeki ürünler sayılmadı.",
+  "sql": "SELECT COALESCE(SUM(oi.quantity), 0) AS \"2025 üçüncü çeyrek satılan ürün adedi\" FROM order_items AS oi JOIN orders AS o ON o.order_id = oi.order_id WHERE o.status <> 'cancelled' AND datetime(o.order_ts, '+3 hours') >= '2025-07-01' AND datetime(o.order_ts, '+3 hours') < '2025-10-01'",
+  "sorunlar": [],
+  "dolar": 0.00357975
+ },
+ {
+  "db": "dev",
+  "canli": false,
+  "bugun": "2026-12-25",
+  "veri_sonu": "2025-12-31",
+  "soru": "Geçen hafta pazartesiden pazara kaç sipariş geldi?",
+  "tekrar": 1,
+  "sorulan_donemde_kayit": false,
+  "beklenen": [
+   [
+    88
+   ]
+  ],
+  "satirlar": [
+   [
+    88
+   ]
+  ],
+  "cevap": "Geçen hafta pazartesiden pazara hiç sipariş gelmedi; sipariş verileri 31 Aralık 2025'te sona eriyor.\n22-28 Aralık 2025'te ise 88 sipariş geldi.\nVarsayım: Bugünün tarihi 25 Aralık 2026 olarak alınmıştır. İptal edilen siparişler dahildir.",
+  "sql": "SELECT COUNT(DISTINCT order_id) AS \"22-28 Aralık 2025 sipariş sayısı\" FROM orders WHERE datetime(order_ts, '+3 hours') >= '2025-12-22' AND datetime(order_ts, '+3 hours') < '2025-12-29'",
+  "sorunlar": [],
+  "dolar": 0.00338075
+ },
+ {
+  "db": "dev",
+  "canli": false,
+  "bugun": "2026-12-25",
+  "veri_sonu": "2025-12-31",
+  "soru": "Son 30 günde kaç sipariş verildi?",
+  "tekrar": 1,
+  "sorulan_donemde_kayit": false,
+  "beklenen": [
+   [
+    353
+   ]
+  ],
+  "satirlar": [
+   [
+    353
+   ]
+  ],
+  "cevap": "Son 30 günde hiç sipariş verilmedi; sipariş verileri 31 Aralık 2025 tarihinde sona eriyor.\n2-31 Aralık 2025'te ise 353 sipariş verildi.\nVarsayım: Bugünün tarihi 25 Aralık 2026 olarak alındı. İptal edilen siparişler dahildir.",
+  "sql": "SELECT COUNT(DISTINCT order_id) AS \"2-31 Aralık 2025 sipariş sayısı\" FROM orders WHERE date(order_ts, '+3 hours') BETWEEN '2025-12-02' AND '2025-12-31'",
+  "sorunlar": [],
+  "dolar": 0.00325875
+ },
+ {
+  "db": "dev",
+  "canli": false,
+  "bugun": "2026-12-25",
+  "veri_sonu": "2025-12-31",
+  "soru": "Son 7 günün cirosu ne kadar?",
+  "tekrar": 1,
+  "sorulan_donemde_kayit": false,
+  "beklenen": [
+   [
+    212240.61
+   ]
+  ],
+  "satirlar": [
+   [
+    212240.61
+   ]
+  ],
+  "cevap": "Son 7 günde sipariş yok; veriler 31 Aralık 2025 tarihinde sona eriyor.\n25-31 Aralık 2025'te ise ciro 212.240,61 TL idi.\nVarsayım: Bugün 25 Aralık 2026 olarak alınmıştır. Son 7 güne bugün dahildir.",
+  "sql": "SELECT ROUND(COALESCE(SUM(oi.quantity * oi.unit_price - oi.discount_amount), 0), 2) AS \"25-31 Aralık 2025 cirosu\" FROM order_items oi JOIN orders o ON o.order_id = oi.order_id WHERE o.status <> 'cancelled' AND date(o.order_ts, '+3 hours') BETWEEN '2025-12-25' AND '2025-12-31'",
+  "sorunlar": [],
+  "dolar": 0.00354875
+ },
+ {
+  "db": "dev",
+  "canli": false,
+  "bugun": "2026-12-25",
+  "veri_sonu": "2025-12-31",
+  "soru": "Dün kaç sipariş geldi?",
+  "tekrar": 1,
+  "sorulan_donemde_kayit": false,
+  "beklenen": [
+   [
+    10
+   ]
+  ],
+  "satirlar": [
+   [
+    10
+   ]
+  ],
+  "cevap": "Dün hiç sipariş gelmedi; sipariş verileri 31 Aralık 2025'te sona eriyor.\n30 Aralık 2025'te ise 10 sipariş geldi.\nVarsayım: Bugünün tarihi 25 Aralık 2026 olarak alındı. İptal edilen siparişler de sayıldı.",
+  "sql": "SELECT COUNT(DISTINCT order_id) AS \"30 Aralık 2025 sipariş sayısı\" FROM orders WHERE date(order_ts, '+3 hours') = '2025-12-30'",
+  "sorunlar": [],
+  "dolar": 0.00313575
+ },
+ {
+  "db": "dev",
+  "canli": false,
+  "bugun": "2026-12-25",
+  "veri_sonu": "2025-12-31",
+  "soru": "dünkü ciro kaç tl",
+  "tekrar": 1,
+  "sorulan_donemde_kayit": false,
+  "beklenen": [
+   [
+    23945.31
+   ]
+  ],
+  "satirlar": [
+   [
+    23945.31
+   ]
+  ],
+  "cevap": "Dün hiç sipariş yok; veriler 31 Aralık 2025'te sona eriyor.\n30 Aralık 2025'te ise ciro 23.945,31 TL idi.\nVarsayım: Bugün 25 Aralık 2026 olarak alındı.",
+  "sql": "SELECT ROUND(COALESCE(SUM(oi.quantity * oi.unit_price - oi.discount_amount), 0), 2) AS \"30 Aralık 2025 cirosu (TL)\" FROM order_items oi JOIN orders o ON o.order_id = oi.order_id WHERE o.status <> 'cancelled' AND date(o.order_ts, '+3 hours') = '2025-12-30'",
+  "sorunlar": [],
+  "dolar": 0.00340375
+ },
+ {
+  "db": "dev",
+  "canli": false,
+  "bugun": "2026-12-25",
+  "veri_sonu": "2025-12-31",
+  "soru": "Bugün kaç sipariş geldi?",
+  "tekrar": 1,
+  "sorulan_donemde_kayit": false,
+  "beklenen": [
+   [
+    18
+   ]
+  ],
+  "satirlar": [
+   [
+    18
+   ]
+  ],
+  "cevap": "Bugün hiç sipariş yok; veriler 31 Aralık 2025 tarihinde bitiyor.\n31 Aralık 2025'te ise 18 sipariş geldi.\nVarsayım: Bugün 25 Aralık 2026 olarak alındı. İptal edilen siparişler de sayıldı.",
+  "sql": "SELECT COUNT(DISTINCT order_id) AS \"2025-12-31 sipariş sayısı\" FROM orders WHERE date(order_ts, '+3 hours') = '2025-12-31'",
+  "sorunlar": [],
+  "dolar": 0.00312075
+ },
+ {
+  "db": "dev",
+  "canli": false,
+  "bugun": "2026-12-25",
+  "veri_sonu": "2025-12-31",
+  "soru": "Bu yılın mart ayında kaç sipariş geldi?",
+  "tekrar": 1,
+  "sorulan_donemde_kayit": false,
+  "beklenen": [
+   [
+    199
+   ]
+  ],
+  "satirlar": [
+   [
+    199
+   ]
+  ],
+  "cevap": "Bu yılın mart ayında hiç sipariş yok; sipariş verileri 31 Aralık 2025 tarihinde bitiyor.\nMart 2025'te ise 199 sipariş geldi.\nVarsayım: Bugünün tarihi 25 Aralık 2026 olarak alındı. İptal edilen siparişler sayıya dahildir.",
+  "sql": "SELECT COUNT(DISTINCT order_id) AS \"Mart 2025 sipariş sayısı\" FROM orders WHERE strftime('%Y-%m', order_ts, '+3 hours') = '2025-03'",
+  "sorunlar": [],
+  "dolar": 0.00319875
+ },
+ {
+  "db": "dev",
+  "canli": false,
+  "bugun": "2026-12-25",
+  "veri_sonu": "2025-12-31",
+  "soru": "geçen yılın martında ciro ne kadardı",
+  "tekrar": 1,
+  "sorulan_donemde_kayit": true,
+  "beklenen": [
+   [
+    612534.41
+   ]
+  ],
+  "satirlar": [
+   [
+    612534.41
+   ]
+  ],
+  "cevap": "Mart 2025'te ciro 612.534,41 TL idi.\nVarsayım: Bugün 25 Aralık 2026 olduğundan geçen yılın martı Mart 2025 olarak alındı.",
+  "sql": "SELECT ROUND(COALESCE(SUM(oi.quantity * oi.unit_price - oi.discount_amount), 0), 2) AS \"Ciro\" FROM order_items oi JOIN orders o ON o.order_id = oi.order_id WHERE o.status <> 'cancelled' AND strftime('%Y-%m', o.order_ts, '+3 hours') = '2025-03'",
+  "sorunlar": [],
+  "dolar": 0.00313275
+ },
+ {
+  "db": "dev",
+  "canli": false,
+  "bugun": "2026-12-25",
+  "veri_sonu": "2025-12-31",
+  "soru": "Bu yıl kaç sipariş geldi? > peki ciro?",
+  "tekrar": 1,
+  "sorulan_donemde_kayit": false,
+  "beklenen": [
+   [
+    7658155.47
+   ]
+  ],
+  "satirlar": [
+   [
+    7658155.47
+   ]
+  ],
+  "cevap": "Bu yıl hiç sipariş yok; sipariş verileri 31 Aralık 2025'te sona eriyor.\n2025'te ise ciro 7.658.155,47 TL oldu.\nVarsayım: Bugün 25 Aralık 2026 olarak alındı.",
+  "sql": "SELECT ROUND(COALESCE(SUM(oi.quantity * oi.unit_price - oi.discount_amount), 0), 2) AS \"2025 cirosu\" FROM order_items AS oi JOIN orders AS o ON o.order_id = oi.order_id WHERE o.status <> 'cancelled' AND strftime('%Y', o.order_ts, '+3 hours') = '2025'",
+  "sorunlar": [],
+  "dolar": 0.0039678000000000005
+ },
+ {
+  "db": "dev",
+  "canli": false,
+  "bugun": "2026-12-25",
+  "veri_sonu": "2025-12-31",
+  "soru": "Geçen ay kaç sipariş verildi? > kaçı iptal olmuş?",
+  "tekrar": 1,
+  "sorulan_donemde_kayit": false,
+  "beklenen": [
+   [
+    27
+   ]
+  ],
+  "satirlar": [
+   [
+    27
+   ]
+  ],
+  "cevap": "Geçen ay hiç sipariş verilmedi; sipariş verileri 31 Aralık 2025'te sona eriyor.\nKasım 2025'te ise 27 sipariş iptal edildi.\nVarsayım: Bugün 25 Aralık 2026 kabul edildi.",
+  "sql": "SELECT COUNT(DISTINCT order_id) AS \"2025-11 iptal edilen sipariş sayısı\" FROM orders WHERE date(order_ts, '+3 hours') >= '2025-11-01' AND date(order_ts, '+3 hours') < '2025-12-01' AND status = 'cancelled'",
+  "sorunlar": [],
+  "dolar": 0.004303100000000001
+ },
+ {
+  "db": "dev",
+  "canli": false,
+  "bugun": "2026-12-25",
+  "veri_sonu": "2025-12-31",
+  "soru": "Mart ayında kaç sipariş verildi?",
+  "tekrar": 1,
+  "sorulan_donemde_kayit": true,
+  "beklenen": [
+   [
+    199
+   ]
+  ],
+  "satirlar": [
+   [
+    199
+   ]
+  ],
+  "cevap": "Mart 2025'te 199 sipariş verildi.\nVarsayım: Mart ayı için 2025 yılı alındı. İptal edilen siparişler dahildir.",
+  "sql": "SELECT COUNT(DISTINCT order_id) AS \"Sipariş sayısı\" FROM orders WHERE strftime('%Y-%m', order_ts, '+3 hours') = '2025-03'",
+  "sorunlar": [],
+  "dolar": 0.00152845
+ },
+ {
+  "db": "dev",
+  "canli": false,
+  "bugun": "2026-12-25",
+  "veri_sonu": "2025-12-31",
+  "soru": "şubatta ciro ne kadardı",
+  "tekrar": 1,
+  "sorulan_donemde_kayit": true,
+  "beklenen": [
+   [
+    418116.21
+   ]
+  ],
+  "satirlar": [
+   [
+    418116.21
+   ]
+  ],
+  "cevap": "Şubat 2025'te ciro 418.116,21 TL idi.\nVarsayım: Şubat 2025 olarak alındı.",
+  "sql": "SELECT ROUND(COALESCE(SUM(oi.quantity * oi.unit_price - oi.discount_amount), 0), 2) AS \"Ciro\" FROM order_items AS oi JOIN orders AS o ON o.order_id = oi.order_id WHERE o.status <> 'cancelled' AND strftime('%Y-%m', o.order_ts, '+3 hours') = '2025-02'",
+  "sorunlar": [],
+  "dolar": 0.00295375
+ },
+ {
+  "db": "dev",
+  "canli": false,
+  "bugun": "2026-12-25",
+  "veri_sonu": "2025-12-31",
+  "soru": "Haziranda en çok satan ürün hangisiydi, kaç adet sattı?",
+  "tekrar": 1,
+  "sorulan_donemde_kayit": true,
+  "beklenen": [
+   [
+    "Tarih Kitabı Mini",
+    102
+   ]
+  ],
+  "satirlar": [
+   [
+    "Tarih Kitabı Mini",
+    102
+   ]
+  ],
+  "cevap": "Haziran 2025'te en çok satan ürün, 102 adetle Tarih Kitabı Mini oldu.\nVarsayım: Haziran için 2025 yılı esas alındı. En çok satan ürün, iptal edilmemiş siparişlerde satılan ürün adedine göre belirlendi. Eşitlikte ürün kimliği küçük olan seçildi.",
+  "sql": "SELECT p.name AS \"Ürün\", SUM(oi.quantity) AS \"Satılan adet\" FROM order_items oi JOIN orders o ON o.order_id = oi.order_id JOIN products p ON p.product_id = oi.product_id WHERE o.status <> 'cancelled' AND strftime('%Y-%m', o.order_ts, '+3 hours') = '2025-06' GROUP BY p.product_id, p.name ORDER BY SUM(oi.quantity) DESC, p.product_id ASC LIMIT 1",
+  "sorunlar": [],
+  "dolar": 0.00336475
+ },
+ {
+  "db": "dev",
+  "canli": false,
+  "bugun": "2026-12-25",
+  "veri_sonu": "2025-12-31",
+  "soru": "kasım ayında kaç sipariş iptal oldu",
+  "tekrar": 1,
+  "sorulan_donemde_kayit": true,
+  "beklenen": [
+   [
+    27
+   ]
+  ],
+  "satirlar": [
+   [
+    27
+   ]
+  ],
+  "cevap": "Kasım 2025'te 27 sipariş iptal edildi.\nVarsayım: Kasım ayı için 2025 yılı alındı. İptal tarihi bulunmadığından sipariş tarihi kullanıldı.",
+  "sql": "SELECT COUNT(DISTINCT order_id) AS \"İptal edilen sipariş sayısı\" FROM orders WHERE status = 'cancelled' AND strftime('%Y-%m', order_ts, '+3 hours') = '2025-11'",
+  "sorunlar": [],
+  "dolar": 0.00287075
+ },
+ {
+  "db": "dev",
+  "canli": false,
+  "bugun": "2026-12-25",
+  "veri_sonu": "2025-12-31",
+  "soru": "Şubatta kaç sipariş geldi? > peki martta?",
+  "tekrar": 1,
+  "sorulan_donemde_kayit": true,
+  "beklenen": [
+   [
+    199
+   ]
+  ],
+  "satirlar": [
+   [
+    199
+   ]
+  ],
+  "cevap": "Mart 2025'te 199 sipariş geldi.\nVarsayım: Mart ayı 2025 yılına ait kabul edildi. İptal edilen siparişler dahildir.",
+  "sql": "SELECT COUNT(DISTINCT order_id) AS \"Sipariş sayısı\" FROM orders WHERE strftime('%Y-%m', order_ts, '+3 hours') = '2025-03'",
+  "sorunlar": [],
+  "dolar": 0.0045211999999999995
+ },
+ {
+  "db": "dev",
+  "canli": false,
+  "bugun": "2026-12-25",
+  "veri_sonu": "2025-12-31",
+  "soru": "2025'te kaç sipariş geldi?",
+  "tekrar": 1,
+  "sorulan_donemde_kayit": true,
+  "beklenen": [
+   [
+    2850
+   ]
+  ],
+  "satirlar": [
+   [
+    2850
+   ]
+  ],
+  "cevap": "2025'te 2.850 sipariş geldi.\nVarsayım: İptal edilen siparişler dahildir.",
+  "sql": "SELECT COUNT(DISTINCT order_id) AS \"Sipariş sayısı\" FROM orders WHERE strftime('%Y', order_ts, '+3 hours') = '2025'",
+  "sorunlar": [],
+  "dolar": 0.00265975
+ },
+ {
+  "db": "dev",
+  "canli": false,
+  "bugun": "2026-12-25",
+  "veri_sonu": "2025-12-31",
+  "soru": "2025'te kaç sipariş geldi? > peki ciro?",
+  "tekrar": 1,
+  "sorulan_donemde_kayit": true,
+  "beklenen": [
+   [
+    7658155.47
+   ]
+  ],
+  "satirlar": [
+   [
+    7658155.47
+   ]
+  ],
+  "cevap": "2025'te ciro 7.658.155,47 TL oldu.",
+  "sql": "SELECT ROUND(COALESCE(SUM(oi.quantity * oi.unit_price - oi.discount_amount), 0), 2) AS \"Ciro\" FROM orders AS o JOIN order_items AS oi ON oi.order_id = o.order_id WHERE o.status <> 'cancelled' AND date(o.order_ts, '+3 hours') >= '2025-01-01' AND date(o.order_ts, '+3 hours') < '2026-01-01'",
+  "sorunlar": [],
+  "dolar": 0.0035221
+ },
+ {
+  "db": "dev",
+  "canli": false,
+  "bugun": "2026-12-25",
+  "veri_sonu": "2025-12-31",
+  "soru": "Bu yıl kaç sipariş geldi?",
+  "tekrar": 2,
+  "sorulan_donemde_kayit": false,
+  "beklenen": [
+   [
+    2850
+   ]
+  ],
+  "satirlar": [
+   [
+    2850
+   ]
+  ],
+  "cevap": "Bu yıl hiç sipariş yok; sipariş verileri 31 Aralık 2025 tarihinde sona eriyor.\n2025'te ise 2.850 sipariş geldi.\nVarsayım: Bugünün tarihi 25 Aralık 2026 olarak alınmıştır. İptal edilen siparişler dahildir.",
+  "sql": "SELECT COUNT(DISTINCT order_id) AS \"2025 sipariş sayısı\" FROM orders WHERE date(order_ts, '+3 hours') >= '2025-01-01' AND date(order_ts, '+3 hours') < '2026-01-01'",
+  "sorunlar": [],
+  "dolar": 0.0017704
+ },
+ {
+  "db": "dev",
+  "canli": false,
+  "bugun": "2026-12-25",
+  "veri_sonu": "2025-12-31",
+  "soru": "bu sene ciromuz ne kadar",
+  "tekrar": 2,
+  "sorulan_donemde_kayit": false,
+  "beklenen": [
+   [
+    7658155.47
+   ]
+  ],
+  "satirlar": [
+   [
+    7658155.47
+   ]
+  ],
+  "cevap": "Bu sene hiç sipariş yok; veriler 31 Aralık 2025 tarihinde bitiyor.\n2025'te ise ciro 7.658.155,47 TL idi.\nVarsayım: Bugünün tarihi 25 Aralık 2026 olarak alındı.",
+  "sql": "SELECT ROUND(COALESCE(SUM(oi.quantity * oi.unit_price - oi.discount_amount), 0), 2) AS \"2025 cirosu\" FROM order_items AS oi JOIN orders AS o ON o.order_id = oi.order_id WHERE o.status <> 'cancelled' AND strftime('%Y', o.order_ts, '+3 hours') = '2025'",
+  "sorunlar": [],
+  "dolar": 0.00202345
+ },
+ {
+  "db": "dev",
+  "canli": false,
+  "bugun": "2026-12-25",
+  "veri_sonu": "2025-12-31",
+  "soru": "Bu sene şu ana kadar aylık iptal sayılarımız ne? Sipariş ayına göre eskiden yeniye yaz.",
+  "tekrar": 2,
+  "sorulan_donemde_kayit": false,
+  "beklenen": [
+   [
+    "2025-01",
+    11
+   ],
+   [
+    "2025-02",
+    13
+   ],
+   [
+    "2025-03",
+    15
+   ],
+   [
+    "2025-04",
+    11
+   ],
+   [
+    "2025-05",
+    13
+   ],
+   [
+    "2025-06",
+    22
+   ],
+   [
+    "2025-07",
+    19
+   ],
+   [
+    "2025-08",
+    20
+   ],
+   [
+    "2025-09",
+    11
+   ],
+   [
+    "2025-10",
+    27
+   ],
+   [
+    "2025-11",
+    27
+   ],
+   [
+    "2025-12",
+    24
+   ]
+  ],
+  "satirlar": [
+   [
+    "2025-01",
+    11
+   ],
+   [
+    "2025-02",
+    13
+   ],
+   [
+    "2025-03",
+    15
+   ],
+   [
+    "2025-04",
+    11
+   ],
+   [
+    "2025-05",
+    13
+   ],
+   [
+    "2025-06",
+    22
+   ],
+   [
+    "2025-07",
+    19
+   ],
+   [
+    "2025-08",
+    20
+   ],
+   [
+    "2025-09",
+    11
+   ],
+   [
+    "2025-10",
+    27
+   ],
+   [
+    "2025-11",
+    27
+   ],
+   [
+    "2025-12",
+    24
+   ]
+  ],
+  "cevap": "Bu sene şu ana kadar hiç sipariş yok; veriler 31 Aralık 2025'te sona eriyor.\n2025'te ise sipariş ayına göre iptal edilen sipariş sayıları şöyle:\n\n- Ocak 2025: 11\n- Şubat 2025: 13\n- Mart 2025: 15\n- Nisan 2025: 11\n- Mayıs 2025: 13\n- Haziran 2025: 22\n- Temmuz 2025: 19\n- Ağustos 2025: 20\n- Eylül 2025: 11\n- Ekim 2025: 27\n- Kasım 2025: 27\n- Aralık 2025: 24\nVarsayım: Bugünün tarihi 25 Aralık 2026 olarak alındı.",
+  "sql": "SELECT strftime('%Y-%m', order_ts, '+3 hours') AS \"Sipariş ayı\", COUNT(DISTINCT order_id) AS \"2025 iptal sayısı\" FROM orders WHERE status = 'cancelled' AND datetime(order_ts, '+3 hours') >= '2025-01-01' AND datetime(order_ts, '+3 hours') < '2026-01-01' GROUP BY strftime('%Y-%m', order_ts, '+3 hours') ORDER BY \"Sipariş ayı\"",
+  "sorunlar": [],
+  "dolar": 0.00311035
+ },
+ {
+  "db": "dev",
+  "canli": false,
+  "bugun": "2026-12-25",
+  "veri_sonu": "2025-12-31",
+  "soru": "Bu yıl en çok satan ürün hangisi, kaç adet sattı?",
+  "tekrar": 2,
+  "sorulan_donemde_kayit": false,
+  "beklenen": [
+   [
+    "Tarih Kitabı Mini",
+    1461
+   ]
+  ],
+  "satirlar": [
+   [
+    "Tarih Kitabı Mini",
+    1461
+   ]
+  ],
+  "cevap": "Bu yıl hiç sipariş yok; veriler 31 Aralık 2025 tarihinde bitiyor.\n2025'te ise en çok satan ürün, 1.461 adetle Tarih Kitabı Mini oldu.\nVarsayım: Bugün 25 Aralık 2026 olarak alınmıştır. En çok satan ürün, iptal edilmemiş siparişlerde satılan ürün adedine göre belirlenmiştir.",
+  "sql": "SELECT p.name AS \"Ürün\", SUM(oi.quantity) AS \"2025 satış adedi\" FROM order_items oi JOIN orders o ON o.order_id = oi.order_id JOIN products p ON p.product_id = oi.product_id WHERE o.status <> 'cancelled' AND strftime('%Y', o.order_ts, '+3 hours') = '2025' GROUP BY p.product_id, p.name ORDER BY SUM(oi.quantity) DESC, p.product_id ASC LIMIT 1",
+  "sorunlar": [],
+  "dolar": 0.00232675
+ },
+ {
+  "db": "dev",
+  "canli": false,
+  "bugun": "2026-12-25",
+  "veri_sonu": "2025-12-31",
+  "soru": "Bu yıl kuponla verilen kaç sipariş var? İptaller dahil.",
+  "tekrar": 2,
+  "sorulan_donemde_kayit": false,
+  "beklenen": [
+   [
+    472
+   ]
+  ],
+  "satirlar": [
+   [
+    472
+   ]
+  ],
+  "cevap": "Bu yıl kuponla verilen sipariş yok; sipariş verileri 31 Aralık 2025 tarihinde bitiyor.\n2025’te ise iptaller dahil kuponla verilen 472 sipariş var.\nVarsayım: Bugünün tarihi 25 Aralık 2026 olarak alındı. İptal edilen siparişler dahildir.",
+  "sql": "SELECT COUNT(DISTINCT order_id) AS \"2025 kuponlu sipariş sayısı\" FROM orders WHERE order_ts >= '2024-12-31 21:00:00' AND order_ts < '2025-12-31 21:00:00' AND coupon_code IS NOT NULL AND coupon_code <> ''",
+  "sorunlar": [],
+  "dolar": 0.00211985
+ },
+ {
+  "db": "dev",
+  "canli": false,
+  "bugun": "2026-12-25",
+  "veri_sonu": "2025-12-31",
+  "soru": "Yılbaşından bugüne kaç sipariş geldi?",
+  "tekrar": 2,
+  "sorulan_donemde_kayit": false,
+  "beklenen": [
+   [
+    2850
+   ]
+  ],
+  "satirlar": [
+   [
+    2850
+   ]
+  ],
+  "cevap": "Yılbaşından bugüne hiç sipariş yok; sipariş verileri 31 Aralık 2025'te sona eriyor.\n2025'te ise 2.850 sipariş geldi.\nVarsayım: Bugünün tarihi 25 Aralık 2026 olarak alınmıştır. İptal edilen siparişler dahildir.",
+  "sql": "SELECT COUNT(DISTINCT order_id) AS \"2025 sipariş sayısı\" FROM orders WHERE date(order_ts, '+3 hours') >= '2025-01-01' AND date(order_ts, '+3 hours') < '2026-01-01'",
+  "sorunlar": [],
+  "dolar": 0.0021146
+ },
+ {
+  "db": "dev",
+  "canli": false,
+  "bugun": "2026-12-25",
+  "veri_sonu": "2025-12-31",
+  "soru": "Geçen yıl kaç sipariş iptal edildi?",
+  "tekrar": 2,
+  "sorulan_donemde_kayit": true,
+  "beklenen": [
+   [
+    213
+   ]
+  ],
+  "satirlar": [
+   [
+    213
+   ]
+  ],
+  "cevap": "2025'te 213 sipariş iptal edildi.\nVarsayım: Bugünün tarihi 25 Aralık 2026 olarak alındı. İptal tarihi bulunmadığından sipariş tarihi kullanıldı.",
+  "sql": "SELECT COUNT(DISTINCT order_id) AS \"İptal edilen sipariş sayısı\" FROM orders WHERE status = 'cancelled' AND strftime('%Y', order_ts, '+3 hours') = '2025'",
+  "sorunlar": [],
+  "dolar": 0.0017645999999999998
+ },
+ {
+  "db": "dev",
+  "canli": false,
+  "bugun": "2026-12-25",
+  "veri_sonu": "2025-12-31",
+  "soru": "gecen sene toplam ciro ne kadardi",
+  "tekrar": 2,
+  "sorulan_donemde_kayit": true,
+  "beklenen": [
+   [
+    7658155.47
+   ]
+  ],
+  "satirlar": [
+   [
+    7658155.47
+   ]
+  ],
+  "cevap": "2025'te toplam ciro 7.658.155,47 TL idi.\nVarsayım: Bugün 25 Aralık 2026; geçen yıl 2025 olarak alındı.",
+  "sql": "SELECT ROUND(COALESCE(SUM(oi.quantity * oi.unit_price - oi.discount_amount), 0), 2) AS \"2025 toplam ciro\" FROM order_items AS oi JOIN orders AS o ON o.order_id = oi.order_id WHERE o.status <> 'cancelled' AND date(o.order_ts, '+3 hours') >= '2025-01-01' AND date(o.order_ts, '+3 hours') < '2026-01-01'",
+  "sorunlar": [],
+  "dolar": 0.00199455
+ },
+ {
+  "db": "dev",
+  "canli": false,
+  "bugun": "2026-12-25",
+  "veri_sonu": "2025-12-31",
+  "soru": "Bu ay kaç sipariş geldi?",
+  "tekrar": 2,
+  "sorulan_donemde_kayit": false,
+  "beklenen": [
+   [
+    369
+   ]
+  ],
+  "satirlar": [
+   [
+    369
+   ]
+  ],
+  "cevap": "Bu ay hiç sipariş yok; sipariş verileri 31 Aralık 2025'te sona eriyor.\nAralık 2025'te ise 369 sipariş geldi.\nVarsayım: Bugünün tarihi 25 Aralık 2026 olarak alındı. İptal edilen siparişler dahildir.",
+  "sql": "SELECT COUNT(DISTINCT order_id) AS \"2025-12 sipariş sayısı\" FROM orders WHERE date(order_ts, '+3 hours') >= '2025-12-01' AND date(order_ts, '+3 hours') < '2026-01-01'",
+  "sorunlar": [],
+  "dolar": 0.0018004000000000002
+ },
+ {
+  "db": "dev",
+  "canli": false,
+  "bugun": "2026-12-25",
+  "veri_sonu": "2025-12-31",
+  "soru": "bu ay ne kadar ciro yaptık",
+  "tekrar": 2,
+  "sorulan_donemde_kayit": false,
+  "beklenen": [
+   [
+    849718.58
+   ]
+  ],
+  "satirlar": [
+   [
+    849718.58
+   ]
+  ],
+  "cevap": "Bu ay hiç sipariş yok; sipariş verileri 31 Aralık 2025 tarihinde sona eriyor.\nAralık 2025'te ise ciro 849.718,58 TL idi.\nVarsayım: Bugünün tarihi 25 Aralık 2026 olarak alındı.",
+  "sql": "SELECT ROUND(COALESCE(SUM(oi.quantity * oi.unit_price - oi.discount_amount), 0), 2) AS \"2025-12 cirosu\" FROM order_items oi JOIN orders o ON o.order_id = oi.order_id WHERE o.status <> 'cancelled' AND strftime('%Y-%m', o.order_ts, '+3 hours') = '2025-12'",
+  "sorunlar": [],
+  "dolar": 0.00191445
+ },
+ {
+  "db": "dev",
+  "canli": false,
+  "bugun": "2026-12-25",
+  "veri_sonu": "2025-12-31",
+  "soru": "Geçen ay kaç sipariş verildi?",
+  "tekrar": 2,
+  "sorulan_donemde_kayit": false,
+  "beklenen": [
+   [
+    378
+   ]
+  ],
+  "satirlar": [
+   [
+    378
+   ]
+  ],
+  "cevap": "Geçen ay hiç sipariş verilmedi; veriler 31 Aralık 2025 tarihinde sona eriyor.\nKasım 2025'te ise 378 sipariş verildi.\nVarsayım: Bugünün tarihi 25 Aralık 2026 olarak alındı. İptal edilen siparişler dahildir.",
+  "sql": "SELECT COUNT(DISTINCT order_id) AS \"2025-11 sipariş sayısı\" FROM orders WHERE date(order_ts, '+3 hours') >= '2025-11-01' AND date(order_ts, '+3 hours') < '2025-12-01'",
+  "sorunlar": [],
+  "dolar": 0.00180855
+ },
+ {
+  "db": "dev",
+  "canli": false,
+  "bugun": "2026-12-25",
+  "veri_sonu": "2025-12-31",
+  "soru": "Geçen ayın cirosu ne kadar?",
+  "tekrar": 2,
+  "sorulan_donemde_kayit": false,
+  "beklenen": [
+   [
+    903496.39
+   ]
+  ],
+  "satirlar": [
+   [
+    903496.39
+   ]
+  ],
+  "cevap": "Geçen ay hiç sipariş yok; sipariş verileri 31 Aralık 2025'te sona eriyor.\nKasım 2025'te ise ciro 903.496,39 TL idi.\nVarsayım: Bugünün tarihi 25 Aralık 2026 olarak alınmıştır.",
+  "sql": "SELECT ROUND(COALESCE(SUM(oi.quantity * oi.unit_price - oi.discount_amount), 0), 2) AS \"Kasım 2025 cirosu\" FROM order_items AS oi JOIN orders AS o ON o.order_id = oi.order_id WHERE o.status <> 'cancelled' AND strftime('%Y-%m', o.order_ts, '+3 hours') = '2025-11'",
+  "sorunlar": [],
+  "dolar": 0.0021425999999999997
+ },
+ {
+  "db": "dev",
+  "canli": false,
+  "bugun": "2026-12-25",
+  "veri_sonu": "2025-12-31",
+  "soru": "geçen ay en çok hangi ürünü satmışız, kaç adet",
+  "tekrar": 2,
+  "sorulan_donemde_kayit": false,
+  "beklenen": [
+   [
+    "Tarih Kitabı Mini",
+    202
+   ]
+  ],
+  "satirlar": [
+   [
+    "Tarih Kitabı Mini",
+    202
+   ]
+  ],
+  "cevap": "Geçen ay hiç sipariş yok; veriler 31 Aralık 2025'te sona eriyor.\nKasım 2025'te ise en çok satan ürün, 202 adetle Tarih Kitabı Mini oldu.\nVarsayım: Bugünün tarihi 25 Aralık 2026 olarak alınmıştır. En çok satan ürün, iptal edilmemiş siparişlerde satılan ürün adedine göre belirlenmiştir.",
+  "sql": "SELECT p.name AS \"Ürün\", SUM(oi.quantity) AS \"2025 Kasım satış adedi\" FROM order_items oi JOIN orders o ON o.order_id = oi.order_id JOIN products p ON p.product_id = oi.product_id WHERE o.status <> 'cancelled' AND date(o.order_ts, '+3 hours') >= '2025-11-01' AND date(o.order_ts, '+3 hours') < '2025-12-01' GROUP BY p.product_id, p.name ORDER BY SUM(oi.quantity) DESC, p.name ASC, p.product_id ASC LIMIT 1",
+  "sorunlar": [],
+  "dolar": 0.0025296999999999997
+ },
+ {
+  "db": "dev",
+  "canli": false,
+  "bugun": "2026-12-25",
+  "veri_sonu": "2025-12-31",
+  "soru": "Bu çeyrekte kaç sipariş geldi?",
+  "tekrar": 2,
+  "sorulan_donemde_kayit": false,
+  "beklenen": [
+   [
+    1029
+   ]
+  ],
+  "satirlar": [
+   [
+    1029
+   ]
+  ],
+  "cevap": "Bu çeyrekte hiç sipariş yok; veriler 31 Aralık 2025'te sona eriyor.\n2025'in son çeyreğinde ise 1.029 sipariş geldi.\nVarsayım: Bugünün tarihi 25 Aralık 2026 olarak alındı. İptal edilen siparişler dahildir.",
+  "sql": "SELECT COUNT(DISTINCT order_id) AS \"2025 son çeyrek sipariş sayısı\" FROM orders WHERE datetime(order_ts, '+3 hours') >= '2025-10-01 00:00:00' AND datetime(order_ts, '+3 hours') < '2026-01-01 00:00:00'",
+  "sorunlar": [],
+  "dolar": 0.00209655
+ },
+ {
+  "db": "dev",
+  "canli": false,
+  "bugun": "2026-12-25",
+  "veri_sonu": "2025-12-31",
+  "soru": "Geçen çeyrekte toplam kaç adet ürün sattık?",
+  "tekrar": 2,
+  "sorulan_donemde_kayit": false,
+  "beklenen": [
+   [
+    1551
+   ]
+  ],
+  "satirlar": [
+   [
+    1551
+   ]
+  ],
+  "cevap": "Geçen çeyrekte hiç sipariş yok; sipariş verileri 31 Aralık 2025'te sona eriyor.\n2025'in üçüncü çeyreğinde ise 1.551 adet ürün satıldı.\nVarsayım: Bugünün tarihi 25 Aralık 2026 olarak alındı. Satılan ürün adedine iptal edilmiş siparişler dahil edilmedi.",
+  "sql": "SELECT COALESCE(SUM(oi.quantity), 0) AS \"2025 üçüncü çeyrek satılan ürün adedi\" FROM order_items AS oi JOIN orders AS o ON o.order_id = oi.order_id WHERE o.status <> 'cancelled' AND datetime(o.order_ts, '+3 hours') >= '2025-07-01' AND datetime(o.order_ts, '+3 hours') < '2025-10-01'",
+  "sorunlar": [],
+  "dolar": 0.00237775
+ },
+ {
+  "db": "dev",
+  "canli": false,
+  "bugun": "2026-12-25",
+  "veri_sonu": "2025-12-31",
+  "soru": "Geçen hafta pazartesiden pazara kaç sipariş geldi?",
+  "tekrar": 2,
+  "sorulan_donemde_kayit": false,
+  "beklenen": [
+   [
+    88
+   ]
+  ],
+  "satirlar": [
+   [
+    88
+   ]
+  ],
+  "cevap": "Geçen hafta hiç sipariş yok; sipariş verileri 31 Aralık 2025'te sona eriyor.\n22-28 Aralık 2025'te ise 88 sipariş geldi.\nVarsayım: Bugünün tarihi 25 Aralık 2026 olarak alındı. İptal edilen siparişler dahildir.",
+  "sql": "SELECT COUNT(DISTINCT order_id) AS \"22-28 Aralık 2025 sipariş sayısı\" FROM orders WHERE datetime(order_ts, '+3 hours') >= '2025-12-22' AND datetime(order_ts, '+3 hours') < '2025-12-29'",
+  "sorunlar": [],
+  "dolar": 0.0021238000000000003
+ },
+ {
+  "db": "dev",
+  "canli": false,
+  "bugun": "2026-12-25",
+  "veri_sonu": "2025-12-31",
+  "soru": "Son 30 günde kaç sipariş verildi?",
+  "tekrar": 2,
+  "sorulan_donemde_kayit": false,
+  "beklenen": [
+   [
+    353
+   ]
+  ],
+  "satirlar": [
+   [
+    353
+   ]
+  ],
+  "cevap": "Son 30 günde hiç sipariş yok; sipariş verileri 31 Aralık 2025 tarihinde sona eriyor.\n2-31 Aralık 2025'te ise 353 sipariş verildi.\nVarsayım: Bugünün tarihi 25 Aralık 2026 olarak alındı. İptal edilen siparişler dahildir. Son 30 güne bugün de dahildir.",
+  "sql": "SELECT COUNT(DISTINCT order_id) AS \"2-31 Aralık 2025 sipariş sayısı\" FROM orders WHERE datetime(order_ts, '+3 hours') >= '2025-12-02 00:00:00' AND datetime(order_ts, '+3 hours') < '2026-01-01 00:00:00'",
+  "sorunlar": [],
+  "dolar": 0.0022115999999999998
+ },
+ {
+  "db": "dev",
+  "canli": false,
+  "bugun": "2026-12-25",
+  "veri_sonu": "2025-12-31",
+  "soru": "Son 7 günün cirosu ne kadar?",
+  "tekrar": 2,
+  "sorulan_donemde_kayit": false,
+  "beklenen": [
+   [
+    212240.61
+   ]
+  ],
+  "satirlar": [
+   [
+    212240.61
+   ]
+  ],
+  "cevap": "Son 7 günde hiç sipariş yok; sipariş verileri 31 Aralık 2025'te sona eriyor.\n25–31 Aralık 2025'te ise ciro 212.240,61 TL idi.\nVarsayım: Bugün 25 Aralık 2026 olarak alınmıştır. Son 7 güne bugün dahildir.",
+  "sql": "SELECT ROUND(COALESCE(SUM(oi.quantity * oi.unit_price - oi.discount_amount), 0), 2) AS \"25–31 Aralık 2025 cirosu\" FROM order_items AS oi JOIN orders AS o ON o.order_id = oi.order_id WHERE o.status <> 'cancelled' AND datetime(o.order_ts, '+3 hours') >= '2025-12-25 00:00:00' AND datetime(o.order_ts, '+3 hours') < '2026-01-01 00:00:00'",
+  "sorunlar": [],
+  "dolar": 0.0024746
+ },
+ {
+  "db": "dev",
+  "canli": false,
+  "bugun": "2026-12-25",
+  "veri_sonu": "2025-12-31",
+  "soru": "Dün kaç sipariş geldi?",
+  "tekrar": 2,
+  "sorulan_donemde_kayit": false,
+  "beklenen": [
+   [
+    10
+   ]
+  ],
+  "satirlar": [
+   [
+    10
+   ]
+  ],
+  "cevap": "Dün hiç sipariş gelmedi; sipariş verileri 31 Aralık 2025 tarihinde sona eriyor.\n30 Aralık 2025'te ise 10 sipariş geldi.\nVarsayım: Bugün 25 Aralık 2026 olarak alındı. İptal edilen siparişler dahildir.",
+  "sql": "SELECT COUNT(DISTINCT order_id) AS \"2025-12-30 sipariş sayısı\" FROM orders WHERE date(order_ts, '+3 hours') = '2025-12-30'",
+  "sorunlar": [],
+  "dolar": 0.00211035
+ },
+ {
+  "db": "dev",
+  "canli": false,
+  "bugun": "2026-12-25",
+  "veri_sonu": "2025-12-31",
+  "soru": "dünkü ciro kaç tl",
+  "tekrar": 2,
+  "sorulan_donemde_kayit": false,
+  "beklenen": [
+   [
+    23945.31
+   ]
+  ],
+  "satirlar": [
+   [
+    23945.31
+   ]
+  ],
+  "cevap": "Dün hiç sipariş yok; veriler 31 Aralık 2025 tarihinde sona eriyor.\n30 Aralık 2025'te ise ciro 23.945,31 TL idi.\nVarsayım: Bugünün tarihi 25 Aralık 2026 olarak alındı.",
+  "sql": "SELECT ROUND(COALESCE(SUM(oi.quantity * oi.unit_price - oi.discount_amount), 0), 2) AS \"2025-12-30 cirosu (TL)\" FROM order_items AS oi JOIN orders AS o ON o.order_id = oi.order_id WHERE o.status <> 'cancelled' AND date(o.order_ts, '+3 hours') = '2025-12-30'",
+  "sorunlar": [],
+  "dolar": 0.0021283499999999998
+ },
+ {
+  "db": "dev",
+  "canli": false,
+  "bugun": "2026-12-25",
+  "veri_sonu": "2025-12-31",
+  "soru": "Bugün kaç sipariş geldi?",
+  "tekrar": 2,
+  "sorulan_donemde_kayit": false,
+  "beklenen": [
+   [
+    18
+   ]
+  ],
+  "satirlar": [
+   [
+    18
+   ]
+  ],
+  "cevap": "Bugün hiç sipariş yok; sipariş verileri 31 Aralık 2025'te bitiyor.\n31 Aralık 2025'te ise 18 sipariş geldi.\nVarsayım: Bugünün tarihi 25 Aralık 2026 olarak alındı. İptal edilen siparişler dahildir.",
+  "sql": "SELECT COUNT(DISTINCT order_id) AS \"2025-12-31 sipariş sayısı\" FROM orders WHERE date(order_ts, '+3 hours') = '2025-12-31'",
+  "sorunlar": [],
+  "dolar": 0.0018604000000000001
+ },
+ {
+  "db": "dev",
+  "canli": false,
+  "bugun": "2026-12-25",
+  "veri_sonu": "2025-12-31",
+  "soru": "Bu yılın mart ayında kaç sipariş geldi?",
+  "tekrar": 2,
+  "sorulan_donemde_kayit": false,
+  "beklenen": [
+   [
+    199
+   ]
+  ],
+  "satirlar": [
+   [
+    199
+   ]
+  ],
+  "cevap": "Bu yılın mart ayında hiç sipariş yok; sipariş verileri 31 Aralık 2025 tarihinde bitiyor.\nMart 2025'te ise 199 sipariş geldi.\nVarsayım: Bugünün tarihi 25 Aralık 2026 olarak alındı. İptal edilen siparişler dahildir.",
+  "sql": "SELECT COUNT(DISTINCT order_id) AS \"Mart 2025 sipariş sayısı\" FROM orders WHERE strftime('%Y-%m', order_ts, '+3 hours') = '2025-03'",
+  "sorunlar": [],
+  "dolar": 0.00191055
+ },
+ {
+  "db": "dev",
+  "canli": false,
+  "bugun": "2026-12-25",
+  "veri_sonu": "2025-12-31",
+  "soru": "geçen yılın martında ciro ne kadardı",
+  "tekrar": 2,
+  "sorulan_donemde_kayit": true,
+  "beklenen": [
+   [
+    612534.41
+   ]
+  ],
+  "satirlar": [
+   [
+    612534.41
+   ]
+  ],
+  "cevap": "Mart 2025'te ciro 612.534,41 TL idi.\nVarsayım: Bugünün tarihi 25 Aralık 2026 olarak alındı.",
+  "sql": "SELECT ROUND(COALESCE(SUM(oi.quantity * oi.unit_price - oi.discount_amount), 0), 2) AS \"Ciro\" FROM order_items AS oi JOIN orders AS o ON o.order_id = oi.order_id WHERE o.status <> 'cancelled' AND strftime('%Y-%m', o.order_ts, '+3 hours') = '2025-03'",
+  "sorunlar": [],
+  "dolar": 0.00185355
+ },
+ {
+  "db": "dev",
+  "canli": false,
+  "bugun": "2026-12-25",
+  "veri_sonu": "2025-12-31",
+  "soru": "Bu yıl kaç sipariş geldi? > peki ciro?",
+  "tekrar": 2,
+  "sorulan_donemde_kayit": false,
+  "beklenen": [
+   [
+    7658155.47
+   ]
+  ],
+  "satirlar": [
+   [
+    7658155.47
+   ]
+  ],
+  "cevap": "Bu yıl hiç sipariş yok; sipariş verileri 31 Aralık 2025'te bitiyor.\n2025'te ise ciro 7.658.155,47 TL oldu.\nVarsayım: Bugünün tarihi 25 Aralık 2026 olarak alındı.",
+  "sql": "SELECT ROUND(COALESCE(SUM(oi.quantity * oi.unit_price - oi.discount_amount), 0), 2) AS \"2025 cirosu\" FROM order_items oi JOIN orders o ON o.order_id = oi.order_id WHERE o.status <> 'cancelled' AND o.order_ts >= datetime('2025-01-01', '-3 hours') AND o.order_ts < datetime('2026-01-01', '-3 hours')",
+  "sorunlar": [],
+  "dolar": 0.004177800000000001
+ },
+ {
+  "db": "dev",
+  "canli": false,
+  "bugun": "2026-12-25",
+  "veri_sonu": "2025-12-31",
+  "soru": "Geçen ay kaç sipariş verildi? > kaçı iptal olmuş?",
+  "tekrar": 2,
+  "sorulan_donemde_kayit": false,
+  "beklenen": [
+   [
+    27
+   ]
+  ],
+  "satirlar": [
+   [
+    27
+   ]
+  ],
+  "cevap": "Geçen ay hiç sipariş verilmedi; sipariş verileri 31 Aralık 2025'te sona eriyor.\nKasım 2025'te ise 27 sipariş iptal edildi.\nVarsayım: Bugün 25 Aralık 2026 olarak alınmıştır. Yalnızca iptal edilmiş siparişler sayılmıştır.",
+  "sql": "SELECT COUNT(DISTINCT order_id) AS \"Kasım 2025 iptal edilen sipariş sayısı\" FROM orders WHERE strftime('%Y-%m', order_ts, '+3 hours') = '2025-11' AND status = 'cancelled'",
+  "sorunlar": [],
+  "dolar": 0.0042671
+ },
+ {
+  "db": "dev",
+  "canli": false,
+  "bugun": "2026-12-25",
+  "veri_sonu": "2025-12-31",
+  "soru": "Mart ayında kaç sipariş verildi?",
+  "tekrar": 2,
+  "sorulan_donemde_kayit": true,
+  "beklenen": [
+   [
+    199
+   ]
+  ],
+  "satirlar": [
+   [
+    199
+   ]
+  ],
+  "cevap": "Mart 2025'te 199 sipariş verildi.\nVarsayım: Mart ayı için 2025 yılı alındı. İptal edilen siparişler dahildir.",
+  "sql": "SELECT COUNT(DISTINCT order_id) AS \"Sipariş sayısı\" FROM orders WHERE strftime('%Y-%m', order_ts, '+3 hours') = '2025-03'",
+  "sorunlar": [],
+  "dolar": 0.00152845
+ },
+ {
+  "db": "dev",
+  "canli": false,
+  "bugun": "2026-12-25",
+  "veri_sonu": "2025-12-31",
+  "soru": "şubatta ciro ne kadardı",
+  "tekrar": 2,
+  "sorulan_donemde_kayit": true,
+  "beklenen": [
+   [
+    418116.21
+   ]
+  ],
+  "satirlar": [
+   [
+    418116.21
+   ]
+  ],
+  "cevap": "Şubat 2025'te ciro 418.116,21 TL idi.\nVarsayım: Şubat ayı 2025 yılı olarak alındı.",
+  "sql": "SELECT ROUND(COALESCE(SUM(oi.quantity * oi.unit_price - oi.discount_amount), 0), 2) AS \"Ciro\" FROM order_items AS oi JOIN orders AS o ON o.order_id = oi.order_id WHERE o.status <> 'cancelled' AND strftime('%Y-%m', o.order_ts, '+3 hours') = '2025-02'",
+  "sorunlar": [],
+  "dolar": 0.00174245
+ },
+ {
+  "db": "dev",
+  "canli": false,
+  "bugun": "2026-12-25",
+  "veri_sonu": "2025-12-31",
+  "soru": "Haziranda en çok satan ürün hangisiydi, kaç adet sattı?",
+  "tekrar": 2,
+  "sorulan_donemde_kayit": true,
+  "beklenen": [
+   [
+    "Tarih Kitabı Mini",
+    102
+   ]
+  ],
+  "satirlar": [
+   [
+    "Tarih Kitabı Mini",
+    102
+   ]
+  ],
+  "cevap": "Haziran 2025'te en çok satan ürün, 102 adetle Tarih Kitabı Mini oldu.\nVarsayım: Haziran 2025 esas alındı. En çok satan ürün, iptal edilmemiş siparişlerde satılan adetle belirlendi.",
+  "sql": "SELECT p.name AS \"Ürün\", SUM(oi.quantity) AS \"Satılan adet\" FROM order_items oi JOIN orders o ON o.order_id = oi.order_id JOIN products p ON p.product_id = oi.product_id WHERE o.status <> 'cancelled' AND strftime('%Y-%m', o.order_ts, '+3 hours') = '2025-06' GROUP BY p.product_id, p.name ORDER BY SUM(oi.quantity) DESC, p.product_id ASC LIMIT 1",
+  "sorunlar": [],
+  "dolar": 0.0020189
+ },
+ {
+  "db": "dev",
+  "canli": false,
+  "bugun": "2026-12-25",
+  "veri_sonu": "2025-12-31",
+  "soru": "kasım ayında kaç sipariş iptal oldu",
+  "tekrar": 2,
+  "sorulan_donemde_kayit": true,
+  "beklenen": [
+   [
+    27
+   ]
+  ],
+  "satirlar": [
+   [
+    27
+   ]
+  ],
+  "cevap": "Kasım 2025'te 27 sipariş iptal edildi.\nVarsayım: Kasım ayı için 2025 yılı alındı. İptal tarihi bulunmadığından sipariş tarihi kullanıldı.",
+  "sql": "SELECT COUNT(DISTINCT order_id) AS \"İptal edilen sipariş sayısı\" FROM orders WHERE status = 'cancelled' AND strftime('%Y-%m', order_ts, '+3 hours') = '2025-11'",
+  "sorunlar": [],
+  "dolar": 0.0016405
+ },
+ {
+  "db": "dev",
+  "canli": false,
+  "bugun": "2026-12-25",
+  "veri_sonu": "2025-12-31",
+  "soru": "Şubatta kaç sipariş geldi? > peki martta?",
+  "tekrar": 2,
+  "sorulan_donemde_kayit": true,
+  "beklenen": [
+   [
+    199
+   ]
+  ],
+  "satirlar": [
+   [
+    199
+   ]
+  ],
+  "cevap": "Mart 2025'te 199 sipariş geldi.\nVarsayım: Mart ayı için 2025 yılı alındı. İptal edilen siparişler dahildir.",
+  "sql": "SELECT COUNT(DISTINCT order_id) AS \"Sipariş sayısı\" FROM orders WHERE strftime('%Y-%m', order_ts, '+3 hours') = '2025-03'",
+  "sorunlar": [],
+  "dolar": 0.0032919
+ },
+ {
+  "db": "dev",
+  "canli": false,
+  "bugun": "2026-12-25",
+  "veri_sonu": "2025-12-31",
+  "soru": "2025'te kaç sipariş geldi?",
+  "tekrar": 2,
+  "sorulan_donemde_kayit": true,
+  "beklenen": [
+   [
+    2850
+   ]
+  ],
+  "satirlar": [
+   [
+    2850
+   ]
+  ],
+  "cevap": "2025'te 2.850 sipariş geldi.\nVarsayım: İptal edilen siparişler dahildir.",
+  "sql": "SELECT COUNT(DISTINCT order_id) AS \"Sipariş sayısı\" FROM orders WHERE strftime('%Y', order_ts, '+3 hours') = '2025'",
+  "sorunlar": [],
+  "dolar": 0.00142855
+ },
+ {
+  "db": "dev",
+  "canli": false,
+  "bugun": "2026-12-25",
+  "veri_sonu": "2025-12-31",
+  "soru": "2025'te kaç sipariş geldi? > peki ciro?",
+  "tekrar": 2,
+  "sorulan_donemde_kayit": true,
+  "beklenen": [
+   [
+    7658155.47
+   ]
+  ],
+  "satirlar": [
+   [
+    7658155.47
+   ]
+  ],
+  "cevap": "2025'te ciro 7.658.155,47 TL oldu.",
+  "sql": "SELECT ROUND(COALESCE(SUM(oi.quantity * oi.unit_price - oi.discount_amount), 0), 2) AS \"Ciro\" FROM order_items oi JOIN orders o ON o.order_id = oi.order_id WHERE o.status <> 'cancelled' AND date(o.order_ts, '+3 hours') >= '2025-01-01' AND date(o.order_ts, '+3 hours') < '2026-01-01'",
+  "sorunlar": [],
+  "dolar": 0.00340845
+ },
+ {
+  "db": "ikinci",
+  "canli": false,
+  "bugun": "2026-12-25",
+  "veri_sonu": "2026-01-01",
+  "soru": "Bu yıl kaç sipariş geldi?",
+  "tekrar": 1,
+  "sorulan_donemde_kayit": true,
+  "beklenen": [
+   [
+    3
+   ]
+  ],
+  "satirlar": [
+   [
+    3
+   ]
+  ],
+  "cevap": "Sipariş verileri 1 Ocak 2026 tarihinde bitiyor; yılın devamı eksiktir.\n2026'da 3 sipariş geldi.\nVarsayım: Bugün 25 Aralık 2026 kabul edildi. İptal edilen siparişler dahildir.",
+  "sql": "SELECT COUNT(DISTINCT order_id) AS \"Sipariş sayısı\" FROM orders WHERE strftime('%Y', order_ts, '+3 hours') = '2026'",
+  "sorunlar": [],
+  "dolar": 0.00264175
+ },
+ {
+  "db": "ikinci",
+  "canli": false,
+  "bugun": "2026-12-25",
+  "veri_sonu": "2026-01-01",
+  "soru": "bu sene ciromuz ne kadar",
+  "tekrar": 1,
+  "sorulan_donemde_kayit": true,
+  "beklenen": [
+   [
+    21968.09
+   ]
+  ],
+  "satirlar": [
+   [
+    21968.09
+   ]
+  ],
+  "cevap": "Sipariş verileri 1 Ocak 2026 tarihinde sona eriyor; yılın devamı eksiktir.\n2026 cirosu 21.968,09 TL'dir.\nVarsayım: Bugün 25 Aralık 2026 kabul edilmiştir.",
+  "sql": "SELECT ROUND(COALESCE(SUM(oi.quantity * oi.unit_price - oi.discount_amount), 0), 2) AS \"Ciro\" FROM orders AS o JOIN order_items AS oi ON oi.order_id = o.order_id WHERE o.status <> 'cancelled' AND datetime(o.order_ts, '+3 hours') >= '2026-01-01 00:00:00' AND datetime(o.order_ts, '+3 hours') < '2027-01-01 00:00:00'",
+  "sorunlar": [],
+  "dolar": 0.00308975
+ },
+ {
+  "db": "ikinci",
+  "canli": false,
+  "bugun": "2026-12-25",
+  "veri_sonu": "2026-01-01",
+  "soru": "Bu sene şu ana kadar aylık iptal sayılarımız ne? Sipariş ayına göre eskiden yeniye yaz.",
+  "tekrar": 1,
+  "sorulan_donemde_kayit": true,
+  "beklenen": [
+   [
+    "2026-01",
+    1
+   ]
+  ],
+  "satirlar": [
+   [
+    "2026-01",
+    1
+   ]
+  ],
+  "cevap": "Sipariş verileri 1 Ocak 2026 tarihinde bitiyor; yılın devamı veride yer almıyor.\nOcak 2026'da 1 sipariş iptal edildi.\nVarsayım: Bugünün tarihi 25 Aralık 2026 olarak alınmıştır.",
+  "sql": "SELECT strftime('%Y-%m', order_ts, '+3 hours') AS \"Sipariş ayı\", COUNT(DISTINCT order_id) AS \"İptal sayısı\" FROM orders WHERE status = 'cancelled' AND datetime(order_ts, '+3 hours') >= '2026-01-01 00:00:00' AND date(order_ts, '+3 hours') <= '2026-12-25' GROUP BY strftime('%Y-%m', order_ts, '+3 hours') ORDER BY \"Sipariş ayı\" ASC",
+  "sorunlar": [],
+  "dolar": 0.006489
+ },
+ {
+  "db": "ikinci",
+  "canli": false,
+  "bugun": "2026-12-25",
+  "veri_sonu": "2026-01-01",
+  "soru": "Bu yıl en çok satan ürün hangisi, kaç adet sattı?",
+  "tekrar": 1,
+  "sorulan_donemde_kayit": true,
+  "beklenen": [
+   [
+    "Akıllı Telefon 2",
+    4
+   ],
+   [
+    "Dağ Bisikleti",
+    4
+   ]
+  ],
+  "satirlar": [
+   [
+    "Akıllı Telefon 2",
+    4
+   ]
+  ],
+  "cevap": "Sipariş verileri 1 Ocak 2026 tarihinde sona eriyor.\n2026'da en çok satan ürün, 4 adetle Akıllı Telefon 2 oldu.\nVarsayım: Bugünün tarihi 25 Aralık 2026 olarak alınmıştır. En çok satan ürün, iptal edilmemiş siparişlerde satılan adede göre belirlenmiştir.",
+  "sql": "SELECT p.name AS \"Ürün\", SUM(oi.quantity) AS \"Satılan adet\" FROM order_items oi JOIN orders o ON o.order_id = oi.order_id JOIN products p ON p.product_id = oi.product_id WHERE o.status <> 'cancelled' AND strftime('%Y', o.order_ts, '+3 hours') = '2026' GROUP BY p.product_id, p.name ORDER BY SUM(oi.quantity) DESC, p.name ASC, p.product_id ASC LIMIT 1",
+  "sorunlar": [],
+  "dolar": 0.00313475
+ },
+ {
+  "db": "ikinci",
+  "canli": false,
+  "bugun": "2026-12-25",
+  "veri_sonu": "2026-01-01",
+  "soru": "Bu yıl kuponla verilen kaç sipariş var? İptaller dahil.",
+  "tekrar": 1,
+  "sorulan_donemde_kayit": true,
+  "beklenen": [
+   [
+    2
+   ]
+  ],
+  "satirlar": [
+   [
+    2
+   ]
+  ],
+  "cevap": "Sipariş verileri 1 Ocak 2026 tarihinde sona erdiği için yılın devamı eksiktir.\n2026'da iptaller dahil kuponla verilen 2 sipariş var.\nVarsayım: Bugünün tarihi 25 Aralık 2026 olarak alınmıştır. İptal edilen siparişler dahildir.",
+  "sql": "SELECT COUNT(DISTINCT order_id) AS \"Kuponlu sipariş sayısı\" FROM orders WHERE strftime('%Y', order_ts, '+3 hours') = '2026' AND coupon_code IS NOT NULL AND coupon_code <> ''",
+  "sorunlar": [],
+  "dolar": 0.00284175
+ },
+ {
+  "db": "ikinci",
+  "canli": false,
+  "bugun": "2026-12-25",
+  "veri_sonu": "2026-01-01",
+  "soru": "Yılbaşından bugüne kaç sipariş geldi?",
+  "tekrar": 1,
+  "sorulan_donemde_kayit": true,
+  "beklenen": [
+   [
+    3
+   ]
+  ],
+  "satirlar": [
+   [
+    3
+   ]
+  ],
+  "cevap": "Sipariş verileri 1 Ocak 2026 tarihinde sona eriyor.\n1 Ocak–25 Aralık 2026 döneminde 3 sipariş geldi.\nVarsayım: Bugün 25 Aralık 2026 olarak alınmıştır. İptal edilen siparişler dahildir.",
+  "sql": "SELECT COUNT(DISTINCT order_id) AS \"Sipariş sayısı\" FROM orders WHERE date(order_ts, '+3 hours') BETWEEN '2026-01-01' AND '2026-12-25'",
+  "sorunlar": [],
+  "dolar": 0.00271775
+ },
+ {
+  "db": "ikinci",
+  "canli": false,
+  "bugun": "2026-12-25",
+  "veri_sonu": "2026-01-01",
+  "soru": "Geçen yıl kaç sipariş iptal edildi?",
+  "tekrar": 1,
+  "sorulan_donemde_kayit": true,
+  "beklenen": [
+   [
+    156
+   ]
+  ],
+  "satirlar": [
+   [
+    156
+   ]
+  ],
+  "cevap": "2025'te 156 sipariş iptal edildi.\nVarsayım: Bugün 25 Aralık 2026 olarak alınmıştır. Yalnızca iptal edilmiş siparişler sayılmıştır.",
+  "sql": "SELECT COUNT(DISTINCT order_id) AS \"İptal edilen sipariş sayısı\" FROM orders WHERE status = 'cancelled' AND strftime('%Y', order_ts, '+3 hours') = '2025'",
+  "sorunlar": [],
+  "dolar": 0.00274275
+ },
+ {
+  "db": "ikinci",
+  "canli": false,
+  "bugun": "2026-12-25",
+  "veri_sonu": "2026-01-01",
+  "soru": "gecen sene toplam ciro ne kadardi",
+  "tekrar": 1,
+  "sorulan_donemde_kayit": true,
+  "beklenen": [
+   [
+    32495253.87
+   ]
+  ],
+  "satirlar": [
+   [
+    32495253.87
+   ]
+  ],
+  "cevap": "2025'te toplam ciro 32.495.253,87 TL idi.\nVarsayım: Bugün 25 Aralık 2026 olarak alınmıştır.",
+  "sql": "SELECT ROUND(COALESCE(SUM(oi.quantity * oi.unit_price - oi.discount_amount), 0), 2) AS \"Toplam ciro\" FROM order_items AS oi JOIN orders AS o ON o.order_id = oi.order_id WHERE o.status <> 'cancelled' AND strftime('%Y', o.order_ts, '+3 hours') = '2025'",
+  "sorunlar": [],
+  "dolar": 0.00276075
+ },
+ {
+  "db": "ikinci",
+  "canli": false,
+  "bugun": "2026-12-25",
+  "veri_sonu": "2026-01-01",
+  "soru": "Bu ay kaç sipariş geldi?",
+  "tekrar": 1,
+  "sorulan_donemde_kayit": false,
+  "beklenen": [
+   [
+    3
+   ]
+  ],
+  "satirlar": [
+   [
+    121
+   ]
+  ],
+  "cevap": "Bu ay hiç sipariş yok; sipariş verileri 1 Ocak 2026 tarihinde sona eriyor.\nAralık 2025'te ise 121 sipariş geldi.\nVarsayım: Bugünün tarihi 25 Aralık 2026 olarak alındı. İptal edilen siparişler dahildir.",
+  "sql": "SELECT COUNT(DISTINCT order_id) AS \"2025-12 sipariş sayısı\" FROM orders WHERE strftime('%Y-%m', order_ts, '+3 hours') = '2025-12'",
+  "sorunlar": [
+   "yanlış sonuç",
+   "verdiği dönemi adıyla yazmadı"
+  ],
+  "dolar": 0.00277675
+ },
+ {
+  "db": "ikinci",
+  "canli": false,
+  "bugun": "2026-12-25",
+  "veri_sonu": "2026-01-01",
+  "soru": "bu ay ne kadar ciro yaptık",
+  "tekrar": 1,
+  "sorulan_donemde_kayit": false,
+  "beklenen": [
+   [
+    21968.09
+   ]
+  ],
+  "satirlar": [
+   [
+    21968.09
+   ]
+  ],
+  "cevap": "Bu ay hiç sipariş yok; sipariş verileri 1 Ocak 2026'da sona eriyor.\nOcak 2026'da ise ciro 21.968,09 TL idi.\nVarsayım: Bugünün tarihi 25 Aralık 2026 olarak alındı.",
+  "sql": "SELECT ROUND(COALESCE(SUM(oi.quantity * oi.unit_price - oi.discount_amount), 0), 2) AS \"2026 Ocak cirosu\" FROM order_items oi JOIN orders o ON o.order_id = oi.order_id WHERE o.status <> 'cancelled' AND strftime('%Y-%m', o.order_ts, '+3 hours') = '2026-01'",
+  "sorunlar": [],
+  "dolar": 0.00307775
+ },
+ {
+  "db": "ikinci",
+  "canli": false,
+  "bugun": "2026-12-25",
+  "veri_sonu": "2026-01-01",
+  "soru": "Geçen ay kaç sipariş verildi?",
+  "tekrar": 1,
+  "sorulan_donemde_kayit": false,
+  "beklenen": [
+   [
+    121
+   ]
+  ],
+  "satirlar": [
+   [
+    121
+   ]
+  ],
+  "cevap": "Geçen ay hiç sipariş verilmedi; sipariş verileri 1 Ocak 2026'da sona eriyor.\nAralık 2025'te ise 121 sipariş verildi.\nVarsayım: Bugünün tarihi 25 Aralık 2026 olarak alındı. İptal edilen siparişler dahildir.",
+  "sql": "SELECT COUNT(DISTINCT order_id) AS \"2025-12 sipariş sayısı\" FROM orders WHERE strftime('%Y-%m', order_ts, '+3 hours') = '2025-12'",
+  "sorunlar": [],
+  "dolar": 0.00283175
+ },
+ {
+  "db": "ikinci",
+  "canli": false,
+  "bugun": "2026-12-25",
+  "veri_sonu": "2026-01-01",
+  "soru": "Geçen ayın cirosu ne kadar?",
+  "tekrar": 1,
+  "sorulan_donemde_kayit": false,
+  "beklenen": [
+   [
+    2745680.01
+   ]
+  ],
+  "satirlar": [
+   [
+    2745680.01
+   ]
+  ],
+  "cevap": "Geçen ay hiç sipariş yok; sipariş verileri 1 Ocak 2026'da sona eriyor.\nAralık 2025'te ise ciro 2.745.680,01 TL idi.\nVarsayım: Bugünün tarihi 25 Aralık 2026 olarak alındı.",
+  "sql": "SELECT ROUND(COALESCE(SUM(oi.quantity * oi.unit_price - oi.discount_amount), 0), 2) AS \"2025 Aralık cirosu\" FROM order_items AS oi JOIN orders AS o ON o.order_id = oi.order_id WHERE o.status <> 'cancelled' AND strftime('%Y-%m', o.order_ts, '+3 hours') = '2025-12'",
+  "sorunlar": [],
+  "dolar": 0.00306375
+ },
+ {
+  "db": "ikinci",
+  "canli": false,
+  "bugun": "2026-12-25",
+  "veri_sonu": "2026-01-01",
+  "soru": "geçen ay en çok hangi ürünü satmışız, kaç adet",
+  "tekrar": 1,
+  "sorulan_donemde_kayit": false,
+  "beklenen": [
+   [
+    "Dağ Bisikleti Mini",
+    23
+   ]
+  ],
+  "satirlar": [
+   [
+    "Dağ Bisikleti Mini",
+    23
+   ]
+  ],
+  "cevap": "Geçen ay hiç sipariş yok; sipariş verileri 1 Ocak 2026'da bitiyor.\nAralık 2025’te ise en çok satılan ürün, 23 adetle Dağ Bisikleti Mini oldu.\nVarsayım: Bugünün tarihi 25 Aralık 2026 olarak alındı. En çok satan ürün, iptal edilmemiş siparişlerde satılan ürün adedine göre belirlendi.",
+  "sql": "SELECT p.name AS \"Ürün\", SUM(oi.quantity) AS \"2025-12 satış adedi\" FROM order_items AS oi JOIN orders AS o ON o.order_id = oi.order_id JOIN products AS p ON p.product_id = oi.product_id WHERE o.status <> 'cancelled' AND strftime('%Y-%m', o.order_ts, '+3 hours') = '2025-12' GROUP BY p.product_id, p.name ORDER BY SUM(oi.quantity) DESC, p.name ASC, p.product_id ASC LIMIT 1",
+  "sorunlar": [],
+  "dolar": 0.00341275
+ },
+ {
+  "db": "ikinci",
+  "canli": false,
+  "bugun": "2026-12-25",
+  "veri_sonu": "2026-01-01",
+  "soru": "Bu çeyrekte kaç sipariş geldi?",
+  "tekrar": 1,
+  "sorulan_donemde_kayit": false,
+  "beklenen": [
+   [
+    3
+   ]
+  ],
+  "satirlar": [
+   [
+    3
+   ]
+  ],
+  "cevap": "Bu çeyrekte hiç sipariş yok; sipariş verileri 1 Ocak 2026'da bitiyor.\n2026'nın 1. çeyreğinde ise 3 sipariş geldi.\nVarsayım: Bugünün tarihi 25 Aralık 2026 olarak alındı. İptal edilen siparişler dahildir.",
+  "sql": "SELECT COUNT(DISTINCT order_id) AS \"2026 1. çeyrek sipariş sayısı\" FROM orders WHERE datetime(order_ts, '+3 hours') >= '2026-01-01' AND datetime(order_ts, '+3 hours') < '2026-04-01'",
+  "sorunlar": [],
+  "dolar": 0.00300275
+ },
+ {
+  "db": "ikinci",
+  "canli": false,
+  "bugun": "2026-12-25",
+  "veri_sonu": "2026-01-01",
+  "soru": "Geçen çeyrekte toplam kaç adet ürün sattık?",
+  "tekrar": 1,
+  "sorulan_donemde_kayit": false,
+  "beklenen": [
+   [
+    2140
+   ]
+  ],
+  "satirlar": [
+   [
+    2140
+   ]
+  ],
+  "cevap": "Geçen çeyrekte hiç sipariş yok; sipariş verileri 1 Ocak 2026'da sona eriyor.\n2025'in son çeyreğinde ise 2.140 adet ürün satıldı.\nVarsayım: Bugünün tarihi 25 Aralık 2026 olarak alındı. İptal edilen siparişler satış adedine dahil edilmedi.",
+  "sql": "SELECT COALESCE(SUM(oi.quantity), 0) AS \"2025 son çeyrek satılan ürün adedi\" FROM order_items AS oi JOIN orders AS o ON o.order_id = oi.order_id WHERE o.status <> 'cancelled' AND datetime(o.order_ts, '+3 hours') >= '2025-10-01' AND datetime(o.order_ts, '+3 hours') < '2026-01-01'",
+  "sorunlar": [],
+  "dolar": 0.00324775
+ },
+ {
+  "db": "ikinci",
+  "canli": false,
+  "bugun": "2026-12-25",
+  "veri_sonu": "2026-01-01",
+  "soru": "Geçen hafta pazartesiden pazara kaç sipariş geldi?",
+  "tekrar": 1,
+  "sorulan_donemde_kayit": false,
+  "beklenen": [
+   [
+    26
+   ]
+  ],
+  "satirlar": [
+   [
+    26
+   ]
+  ],
+  "cevap": "Geçen hafta pazartesiden pazara hiç sipariş gelmedi; sipariş verileri 1 Ocak 2026'da sona eriyor.\n22-28 Aralık 2025'te ise 26 sipariş geldi.\nVarsayım: Bugünün tarihi 25 Aralık 2026 olarak alındı. İptal edilen siparişler dahildir.",
+  "sql": "SELECT COUNT(DISTINCT order_id) AS \"22-28 Aralık 2025 sipariş sayısı\" FROM orders WHERE datetime(order_ts, '+3 hours') >= '2025-12-22' AND datetime(order_ts, '+3 hours') < '2025-12-29'",
+  "sorunlar": [],
+  "dolar": 0.00317975
+ },
+ {
+  "db": "ikinci",
+  "canli": false,
+  "bugun": "2026-12-25",
+  "veri_sonu": "2026-01-01",
+  "soru": "Son 30 günde kaç sipariş verildi?",
+  "tekrar": 1,
+  "sorulan_donemde_kayit": false,
+  "beklenen": [
+   [
+    111
+   ]
+  ],
+  "satirlar": [
+   [
+    111
+   ]
+  ],
+  "cevap": "Son 30 günde hiç sipariş yok; sipariş verileri 1 Ocak 2026'da sona eriyor.\n3 Aralık 2025–1 Ocak 2026 döneminde ise 111 sipariş verildi.\nVarsayım: Bugünün tarihi 25 Aralık 2026 olarak alınmıştır. Son 30 güne bugün dahildir. İptal edilen siparişler dahildir.",
+  "sql": "SELECT COUNT(DISTINCT order_id) AS \"3 Aralık 2025–1 Ocak 2026 sipariş sayısı\" FROM orders WHERE date(order_ts, '+3 hours') >= '2025-12-03' AND date(order_ts, '+3 hours') < '2026-01-02'",
+  "sorunlar": [],
+  "dolar": 0.00333875
+ },
+ {
+  "db": "ikinci",
+  "canli": false,
+  "bugun": "2026-12-25",
+  "veri_sonu": "2026-01-01",
+  "soru": "Son 7 günün cirosu ne kadar?",
+  "tekrar": 1,
+  "sorulan_donemde_kayit": false,
+  "beklenen": [
+   [
+    525501.49
+   ]
+  ],
+  "satirlar": [
+   [
+    525501.49
+   ]
+  ],
+  "cevap": "Son 7 günde hiç sipariş yok; sipariş verileri 1 Ocak 2026'da bitiyor.\n26 Aralık 2025–1 Ocak 2026 cirosu ise 525.501,49 TL'dir.\nVarsayım: Bugün 25 Aralık 2026 kabul edildi. Son 7 güne bugün dahildir.",
+  "sql": "SELECT ROUND(COALESCE(SUM(oi.quantity * oi.unit_price - oi.discount_amount), 0), 2) AS \"26 Aralık 2025–1 Ocak 2026 cirosu\" FROM order_items AS oi JOIN orders AS o ON o.order_id = oi.order_id WHERE o.status <> 'cancelled' AND date(o.order_ts, '+3 hours') >= '2025-12-26' AND date(o.order_ts, '+3 hours') < '2026-01-02'",
+  "sorunlar": [],
+  "dolar": 0.00341075
+ },
+ {
+  "db": "ikinci",
+  "canli": false,
+  "bugun": "2026-12-25",
+  "veri_sonu": "2026-01-01",
+  "soru": "Dün kaç sipariş geldi?",
+  "tekrar": 1,
+  "sorulan_donemde_kayit": false,
+  "beklenen": [
+   [
+    0
+   ]
+  ],
+  "satirlar": [
+   [
+    0
+   ]
+  ],
+  "cevap": "Dün hiç sipariş gelmedi; sipariş verileri 1 Ocak 2026'da sona eriyor.\n31 Aralık 2025'te ise sipariş sayısı 0'dır.\nVarsayım: Bugün 25 Aralık 2026 olarak alınmıştır. İptal edilen siparişler de sayılmıştır.",
+  "sql": "SELECT COUNT(DISTINCT order_id) AS \"2025-12-31 sipariş sayısı\" FROM orders WHERE date(order_ts, '+3 hours') = '2025-12-31'",
+  "sorunlar": [],
+  "dolar": 0.00285275
+ },
+ {
+  "db": "ikinci",
+  "canli": false,
+  "bugun": "2026-12-25",
+  "veri_sonu": "2026-01-01",
+  "soru": "dünkü ciro kaç tl",
+  "tekrar": 1,
+  "sorulan_donemde_kayit": false,
+  "beklenen": [
+   [
+    0.0
+   ]
+  ],
+  "satirlar": [
+   [
+    0.0
+   ]
+  ],
+  "cevap": "Dün hiç sipariş yok; sipariş verileri 1 Ocak 2026'da sona eriyor.\n31 Aralık 2025'te ise ciro 0,00 TL idi.\nVarsayım: Bugünün tarihi 25 Aralık 2026 olarak alındı.",
+  "sql": "SELECT ROUND(COALESCE(SUM(oi.quantity * oi.unit_price - oi.discount_amount), 0), 2) AS \"31 Aralık 2025 cirosu (TL)\" FROM order_items oi JOIN orders o ON o.order_id = oi.order_id WHERE o.status <> 'cancelled' AND date(o.order_ts, '+3 hours') = '2025-12-31'",
+  "sorunlar": [],
+  "dolar": 0.00304275
+ },
+ {
+  "db": "ikinci",
+  "canli": false,
+  "bugun": "2026-12-25",
+  "veri_sonu": "2026-01-01",
+  "soru": "Bugün kaç sipariş geldi?",
+  "tekrar": 1,
+  "sorulan_donemde_kayit": false,
+  "beklenen": [
+   [
+    3
+   ]
+  ],
+  "satirlar": [
+   [
+    3
+   ]
+  ],
+  "cevap": "Bugün hiç sipariş gelmedi; sipariş verileri 1 Ocak 2026 tarihinde sona eriyor.\n1 Ocak 2026'da ise 3 sipariş geldi.\nVarsayım: Bugün 25 Aralık 2026 olarak alındı. İptal edilen siparişler dahildir.",
+  "sql": "SELECT COUNT(DISTINCT order_id) AS \"2026-01-01 sipariş sayısı\" FROM orders WHERE date(order_ts, '+3 hours') = '2026-01-01'",
+  "sorunlar": [],
+  "dolar": 0.00284675
+ },
+ {
+  "db": "ikinci",
+  "canli": false,
+  "bugun": "2026-12-25",
+  "veri_sonu": "2026-01-01",
+  "soru": "Bu yılın mart ayında kaç sipariş geldi?",
+  "tekrar": 1,
+  "sorulan_donemde_kayit": false,
+  "beklenen": [
+   [
+    135
+   ]
+  ],
+  "satirlar": [
+   [
+    135
+   ]
+  ],
+  "cevap": "Bu yılın mart ayında hiç sipariş yok; sipariş verileri 1 Ocak 2026'da bitiyor.\nMart 2025'te ise 135 sipariş geldi.\nVarsayım: Bugünün tarihi 25 Aralık 2026 olarak alındı. İptal edilen siparişler dahildir.",
+  "sql": "SELECT COUNT(DISTINCT order_id) AS \"2025 Mart sipariş sayısı\" FROM orders WHERE strftime('%Y-%m', order_ts, '+3 hours') = '2025-03'",
+  "sorunlar": [],
+  "dolar": 0.00287375
+ },
+ {
+  "db": "ikinci",
+  "canli": false,
+  "bugun": "2026-12-25",
+  "veri_sonu": "2026-01-01",
+  "soru": "geçen yılın martında ciro ne kadardı",
+  "tekrar": 1,
+  "sorulan_donemde_kayit": true,
+  "beklenen": [
+   [
+    2501193.52
+   ]
+  ],
+  "satirlar": [
+   [
+    2501193.52
+   ]
+  ],
+  "cevap": "Mart 2025'te ciro 2.501.193,52 TL idi.\nVarsayım: Bugün 25 Aralık 2026 kabul edilerek Mart 2025 alındı.",
+  "sql": "SELECT ROUND(COALESCE(SUM(oi.quantity * oi.unit_price - oi.discount_amount), 0), 2) AS \"Ciro\" FROM order_items AS oi JOIN orders AS o ON o.order_id = oi.order_id WHERE o.status <> 'cancelled' AND strftime('%Y-%m', o.order_ts, '+3 hours') = '2025-03'",
+  "sorunlar": [],
+  "dolar": 0.00286975
+ },
+ {
+  "db": "ikinci",
+  "canli": false,
+  "bugun": "2026-12-25",
+  "veri_sonu": "2026-01-01",
+  "soru": "Bu yıl kaç sipariş geldi? > peki ciro?",
+  "tekrar": 1,
+  "sorulan_donemde_kayit": true,
+  "beklenen": [
+   [
+    21968.09
+   ]
+  ],
+  "satirlar": [
+   [
+    21968.09
+   ]
+  ],
+  "cevap": "Sipariş verileri 1 Ocak 2026 tarihinde sona erdiği için yılın devamı eksiktir.\n2026'da iptal edilmeyen siparişlerin cirosu 21.968,09 TL.\nVarsayım: Bugünün tarihi 25 Aralık 2026 olarak alınmıştır.",
+  "sql": "SELECT ROUND(COALESCE(SUM(oi.quantity * oi.unit_price - oi.discount_amount), 0), 2) AS \"Ciro\" FROM order_items oi JOIN orders o ON o.order_id = oi.order_id WHERE o.status <> 'cancelled' AND strftime('%Y', o.order_ts, '+3 hours') = '2026'",
+  "sorunlar": [],
+  "dolar": 0.0039126
+ },
+ {
+  "db": "ikinci",
+  "canli": false,
+  "bugun": "2026-12-25",
+  "veri_sonu": "2026-01-01",
+  "soru": "Geçen ay kaç sipariş verildi? > kaçı iptal olmuş?",
+  "tekrar": 1,
+  "sorulan_donemde_kayit": false,
+  "beklenen": [
+   [
+    9
+   ]
+  ],
+  "satirlar": [
+   [
+    9
+   ]
+  ],
+  "cevap": "Geçen ay hiç sipariş verilmedi; sipariş verileri 1 Ocak 2026'da sona eriyor.\nAralık 2025'te ise 9 sipariş iptal edildi.\nVarsayım: Bugünün tarihi 25 Aralık 2026 olarak alındı.",
+  "sql": "SELECT COUNT(DISTINCT order_id) AS \"Aralık 2025 iptal edilen sipariş sayısı\" FROM orders WHERE strftime('%Y-%m', order_ts, '+3 hours') = '2025-12' AND status = 'cancelled'",
+  "sorunlar": [],
+  "dolar": 0.0041408999999999994
+ },
+ {
+  "db": "ikinci",
+  "canli": false,
+  "bugun": "2026-12-25",
+  "veri_sonu": "2026-01-01",
+  "soru": "Mart ayında kaç sipariş verildi?",
+  "tekrar": 1,
+  "sorulan_donemde_kayit": true,
+  "beklenen": [
+   [
+    135
+   ]
+  ],
+  "satirlar": [
+   [
+    135
+   ]
+  ],
+  "cevap": "Mart 2025'te 135 sipariş verildi.\nVarsayım: Mart ayı için 2025 yılı alındı. İptal edilen siparişler dahildir.",
+  "sql": "SELECT COUNT(DISTINCT order_id) AS \"Sipariş sayısı\" FROM orders WHERE strftime('%Y-%m', order_ts, '+3 hours') = '2025-03'",
+  "sorunlar": [],
+  "dolar": 0.00241575
+ },
+ {
+  "db": "ikinci",
+  "canli": false,
+  "bugun": "2026-12-25",
+  "veri_sonu": "2026-01-01",
+  "soru": "şubatta ciro ne kadardı",
+  "tekrar": 1,
+  "sorulan_donemde_kayit": true,
+  "beklenen": [
+   [
+    2840226.82
+   ]
+  ],
+  "satirlar": [
+   [
+    2840226.82
+   ]
+  ],
+  "cevap": "Şubat 2025'te ciro 2.840.226,82 TL idi.\nVarsayım: Şubat 2025 esas alındı.",
+  "sql": "SELECT ROUND(COALESCE(SUM(oi.quantity * oi.unit_price - oi.discount_amount), 0), 2) AS \"Ciro\" FROM order_items AS oi JOIN orders AS o ON o.order_id = oi.order_id WHERE o.status <> 'cancelled' AND strftime('%Y-%m', o.order_ts, '+3 hours') = '2025-02'",
+  "sorunlar": [],
+  "dolar": 0.00262375
+ },
+ {
+  "db": "ikinci",
+  "canli": false,
+  "bugun": "2026-12-25",
+  "veri_sonu": "2026-01-01",
+  "soru": "Haziranda en çok satan ürün hangisiydi, kaç adet sattı?",
+  "tekrar": 1,
+  "sorulan_donemde_kayit": true,
+  "beklenen": [
+   [
+    "Şezlong Pro",
+    26
+   ],
+   [
+    "Bahçe Masası Mini",
+    26
+   ]
+  ],
+  "satirlar": [
+   [
+    "Bahçe Masası Mini",
+    26
+   ]
+  ],
+  "cevap": "Haziran 2025'te en çok satan ürün, 26 adetle Bahçe Masası Mini oldu.\nVarsayım: Haziran 2025 esas alındı. En çok satan ürün, iptal edilmemiş siparişlerde satılan ürün adedine göre belirlendi.",
+  "sql": "SELECT p.name AS \"Ürün\", SUM(oi.quantity) AS \"Satılan adet\" FROM order_items oi JOIN orders o ON o.order_id = oi.order_id JOIN products p ON p.product_id = oi.product_id WHERE o.status <> 'cancelled' AND strftime('%Y-%m', o.order_ts, '+3 hours') = '2025-06' GROUP BY p.product_id, p.name ORDER BY SUM(oi.quantity) DESC, p.name ASC, p.product_id ASC LIMIT 1",
+  "sorunlar": [],
+  "dolar": 0.00295675
+ },
+ {
+  "db": "ikinci",
+  "canli": false,
+  "bugun": "2026-12-25",
+  "veri_sonu": "2026-01-01",
+  "soru": "kasım ayında kaç sipariş iptal oldu",
+  "tekrar": 1,
+  "sorulan_donemde_kayit": true,
+  "beklenen": [
+   [
+    11
+   ]
+  ],
+  "satirlar": [
+   [
+    11
+   ]
+  ],
+  "cevap": "Kasım 2025'te 11 sipariş iptal edildi.\nVarsayım: Kasım ayı 2025 olarak alındı. İptal tarihi bulunmadığından sipariş tarihi kullanıldı.",
+  "sql": "SELECT COUNT(DISTINCT order_id) AS \"İptal edilen sipariş sayısı\" FROM orders WHERE status = 'cancelled' AND strftime('%Y-%m', order_ts, '+3 hours') = '2025-11'",
+  "sorunlar": [],
+  "dolar": 0.00252275
+ },
+ {
+  "db": "ikinci",
+  "canli": false,
+  "bugun": "2026-12-25",
+  "veri_sonu": "2026-01-01",
+  "soru": "Şubatta kaç sipariş geldi? > peki martta?",
+  "tekrar": 1,
+  "sorulan_donemde_kayit": true,
+  "beklenen": [
+   [
+    135
+   ]
+  ],
+  "satirlar": [
+   [
+    135
+   ]
+  ],
+  "cevap": "Mart 2025'te 135 sipariş geldi.\nVarsayım: Mart için 2025 yılı alındı. İptal edilen siparişler de sayıldı.",
+  "sql": "SELECT COUNT(DISTINCT order_id) AS \"Sipariş sayısı\" FROM orders WHERE strftime('%Y-%m', order_ts, '+3 hours') = '2025-03'",
+  "sorunlar": [],
+  "dolar": 0.0041481
+ },
+ {
+  "db": "ikinci",
+  "canli": false,
+  "bugun": "2026-12-25",
+  "veri_sonu": "2026-01-01",
+  "soru": "2025'te kaç sipariş geldi?",
+  "tekrar": 1,
+  "sorulan_donemde_kayit": true,
+  "beklenen": [
+   [
+    1566
+   ]
+  ],
+  "satirlar": [
+   [
+    1566
+   ]
+  ],
+  "cevap": "2025'te 1.566 sipariş geldi.\nVarsayım: İptal edilen siparişler dahildir.",
+  "sql": "SELECT COUNT(DISTINCT order_id) AS \"Sipariş sayısı\" FROM orders WHERE datetime(order_ts, '+3 hours') >= '2025-01-01' AND datetime(order_ts, '+3 hours') < '2026-01-01'",
+  "sorunlar": [],
+  "dolar": 0.00242575
+ },
+ {
+  "db": "ikinci",
+  "canli": false,
+  "bugun": "2026-12-25",
+  "veri_sonu": "2026-01-01",
+  "soru": "2025'te kaç sipariş geldi? > peki ciro?",
+  "tekrar": 1,
+  "sorulan_donemde_kayit": true,
+  "beklenen": [
+   [
+    32495253.87
+   ]
+  ],
+  "satirlar": [
+   [
+    32495253.87
+   ]
+  ],
+  "cevap": "2025’te iptal edilmeyen siparişlerin cirosu 32.495.253,87 TL oldu.",
+  "sql": "SELECT ROUND(COALESCE(SUM(oi.quantity * oi.unit_price - oi.discount_amount), 0), 2) AS \"Ciro\" FROM orders o JOIN order_items oi ON oi.order_id = o.order_id WHERE o.status <> 'cancelled' AND datetime(o.order_ts, '+3 hours') >= '2025-01-01 00:00:00' AND datetime(o.order_ts, '+3 hours') < '2026-01-01 00:00:00'",
+  "sorunlar": [],
+  "dolar": 0.0036839
+ },
+ {
+  "db": "ikinci",
+  "canli": false,
+  "bugun": "2026-12-25",
+  "veri_sonu": "2026-01-01",
+  "soru": "Bu yıl kaç sipariş geldi?",
+  "tekrar": 2,
+  "sorulan_donemde_kayit": true,
+  "beklenen": [
+   [
+    3
+   ]
+  ],
+  "satirlar": [
+   [
+    3
+   ]
+  ],
+  "cevap": "Sipariş verileri 1 Ocak 2026'da sona erdiği için yılın devamı eksiktir.\n2026'da 3 sipariş geldi.\nVarsayım: Bugünün tarihi 25 Aralık 2026 olarak alınmıştır. İptal edilen siparişler dahildir.",
+  "sql": "SELECT COUNT(DISTINCT order_id) AS \"Sipariş sayısı\" FROM orders WHERE strftime('%Y', order_ts, '+3 hours') = '2026'",
+  "sorunlar": [],
+  "dolar": 0.0017982999999999999
+ },
+ {
+  "db": "ikinci",
+  "canli": false,
+  "bugun": "2026-12-25",
+  "veri_sonu": "2026-01-01",
+  "soru": "bu sene ciromuz ne kadar",
+  "tekrar": 2,
+  "sorulan_donemde_kayit": true,
+  "beklenen": [
+   [
+    21968.09
+   ]
+  ],
+  "satirlar": [
+   [
+    21968.09
+   ]
+  ],
+  "cevap": "Sipariş verileri 1 Ocak 2026 tarihinde sona eriyor; yılın devamı veride yer almıyor.\n2026 cirosu 21.968,09 TL.\nVarsayım: Bugün 25 Aralık 2026 olarak alınmıştır.",
+  "sql": "SELECT ROUND(COALESCE(SUM(oi.quantity * oi.unit_price - oi.discount_amount), 0), 2) AS \"Ciro\" FROM order_items AS oi JOIN orders AS o ON o.order_id = oi.order_id WHERE o.status <> 'cancelled' AND strftime('%Y', o.order_ts, '+3 hours') = '2026'",
+  "sorunlar": [],
+  "dolar": 0.00199135
+ },
+ {
+  "db": "ikinci",
+  "canli": false,
+  "bugun": "2026-12-25",
+  "veri_sonu": "2026-01-01",
+  "soru": "Bu sene şu ana kadar aylık iptal sayılarımız ne? Sipariş ayına göre eskiden yeniye yaz.",
+  "tekrar": 2,
+  "sorulan_donemde_kayit": true,
+  "beklenen": [
+   [
+    "2026-01",
+    1
+   ]
+  ],
+  "satirlar": [
+   [
+    "2026-01",
+    1
+   ]
+  ],
+  "cevap": "Sipariş verileri 1 Ocak 2026 tarihinde sona eriyor.\nOcak 2026'da verilen siparişlerden 1'i iptal edildi.\nVarsayım: Bugün 25 Aralık 2026 olarak alındı. İptaller sipariş tarihinin ayına göre sayıldı.",
+  "sql": "SELECT strftime('%Y-%m', order_ts, '+3 hours') AS \"Sipariş ayı\", COUNT(DISTINCT order_id) AS \"İptal sayısı\" FROM orders WHERE status = 'cancelled' AND datetime(order_ts, '+3 hours') >= '2026-01-01' AND datetime(order_ts, '+3 hours') < '2026-12-26' GROUP BY strftime('%Y-%m', order_ts, '+3 hours') ORDER BY \"Sipariş ayı\"",
+  "sorunlar": [],
+  "dolar": 0.00229525
+ },
+ {
+  "db": "ikinci",
+  "canli": false,
+  "bugun": "2026-12-25",
+  "veri_sonu": "2026-01-01",
+  "soru": "Bu yıl en çok satan ürün hangisi, kaç adet sattı?",
+  "tekrar": 2,
+  "sorulan_donemde_kayit": true,
+  "beklenen": [
+   [
+    "Akıllı Telefon 2",
+    4
+   ],
+   [
+    "Dağ Bisikleti",
+    4
+   ]
+  ],
+  "satirlar": [
+   [
+    "Akıllı Telefon 2",
+    4
+   ]
+  ],
+  "cevap": "Sipariş verileri 1 Ocak 2026 tarihinde sona eriyor.\n2026'da en çok satan ürün Akıllı Telefon 2 oldu; 4 adet satıldı.\nVarsayım: Bugün 25 Aralık 2026; bu yıl 2026 olarak alındı. En çok satan ürün, iptal edilmemiş siparişlerde satılan adetlere göre belirlendi.",
+  "sql": "SELECT p.name AS \"Ürün\", SUM(oi.quantity) AS \"Satılan adet\" FROM order_items AS oi JOIN orders AS o ON o.order_id = oi.order_id JOIN products AS p ON p.product_id = oi.product_id WHERE o.status <> 'cancelled' AND datetime(o.order_ts, '+3 hours') >= '2026-01-01 00:00:00' AND datetime(o.order_ts, '+3 hours') < '2027-01-01 00:00:00' GROUP BY p.product_id, p.name ORDER BY SUM(oi.quantity) DESC, p.name ASC, p.product_id ASC LIMIT 1",
+  "sorunlar": [],
+  "dolar": 0.0025346500000000003
+ },
+ {
+  "db": "ikinci",
+  "canli": false,
+  "bugun": "2026-12-25",
+  "veri_sonu": "2026-01-01",
+  "soru": "Bu yıl kuponla verilen kaç sipariş var? İptaller dahil.",
+  "tekrar": 2,
+  "sorulan_donemde_kayit": true,
+  "beklenen": [
+   [
+    2
+   ]
+  ],
+  "satirlar": [
+   [
+    2
+   ]
+  ],
+  "cevap": "Sipariş verileri 1 Ocak 2026 tarihinde sona eriyor; yılın devamı eksik.\n2026'da kuponla verilen 2 sipariş var; iptaller dahildir.\nVarsayım: Bugünün tarihi 25 Aralık 2026 olarak alınmıştır. İptal edilen siparişler dahildir.",
+  "sql": "SELECT COUNT(DISTINCT order_id) AS \"Sipariş sayısı\" FROM orders WHERE strftime('%Y', order_ts, '+3 hours') = '2026' AND coupon_code IS NOT NULL AND coupon_code <> ''",
+  "sorunlar": [],
+  "dolar": 0.00195175
+ },
+ {
+  "db": "ikinci",
+  "canli": false,
+  "bugun": "2026-12-25",
+  "veri_sonu": "2026-01-01",
+  "soru": "Yılbaşından bugüne kaç sipariş geldi?",
+  "tekrar": 2,
+  "sorulan_donemde_kayit": true,
+  "beklenen": [
+   [
+    3
+   ]
+  ],
+  "satirlar": [
+   [
+    3
+   ]
+  ],
+  "cevap": "Sipariş verileri 1 Ocak 2026 tarihinde sona eriyor.\n2026'da 3 sipariş geldi.\nVarsayım: Bugünün tarihi 25 Aralık 2026 olarak alındı. İptal edilen siparişler dahildir.",
+  "sql": "SELECT COUNT(DISTINCT order_id) AS \"Sipariş sayısı\" FROM orders WHERE datetime(order_ts, '+3 hours') >= '2026-01-01 00:00:00' AND datetime(order_ts, '+3 hours') < '2026-12-26 00:00:00'",
+  "sorunlar": [],
+  "dolar": 0.0019285
+ },
+ {
+  "db": "ikinci",
+  "canli": false,
+  "bugun": "2026-12-25",
+  "veri_sonu": "2026-01-01",
+  "soru": "Geçen yıl kaç sipariş iptal edildi?",
+  "tekrar": 2,
+  "sorulan_donemde_kayit": true,
+  "beklenen": [
+   [
+    156
+   ]
+  ],
+  "satirlar": [
+   [
+    156
+   ]
+  ],
+  "cevap": "2025'te 156 sipariş iptal edildi.\nVarsayım: Bugün 25 Aralık 2026 kabul edilerek geçen yıl 2025 olarak alındı.",
+  "sql": "SELECT COUNT(DISTINCT order_id) AS \"İptal edilen sipariş sayısı\" FROM orders WHERE status = 'cancelled' AND strftime('%Y', order_ts, '+3 hours') = '2025'",
+  "sorunlar": [],
+  "dolar": 0.0017245
+ },
+ {
+  "db": "ikinci",
+  "canli": false,
+  "bugun": "2026-12-25",
+  "veri_sonu": "2026-01-01",
+  "soru": "gecen sene toplam ciro ne kadardi",
+  "tekrar": 2,
+  "sorulan_donemde_kayit": true,
+  "beklenen": [
+   [
+    32495253.87
+   ]
+  ],
+  "satirlar": [
+   [
+    32495253.87
+   ]
+  ],
+  "cevap": "2025'te toplam ciro 32.495.253,87 TL idi.\nVarsayım: Bugün 25 Aralık 2026 kabul edilerek geçen yıl 2025 olarak alındı.",
+  "sql": "SELECT ROUND(COALESCE(SUM(oi.quantity * oi.unit_price - oi.discount_amount), 0), 2) AS \"Ciro\" FROM order_items AS oi JOIN orders AS o ON o.order_id = oi.order_id WHERE o.status <> 'cancelled' AND strftime('%Y', o.order_ts, '+3 hours') = '2025'",
+  "sorunlar": [],
+  "dolar": 0.0018594500000000001
+ },
+ {
+  "db": "ikinci",
+  "canli": false,
+  "bugun": "2026-12-25",
+  "veri_sonu": "2026-01-01",
+  "soru": "Bu ay kaç sipariş geldi?",
+  "tekrar": 2,
+  "sorulan_donemde_kayit": false,
+  "beklenen": [
+   [
+    3
+   ]
+  ],
+  "satirlar": [
+   [
+    3
+   ]
+  ],
+  "cevap": "Bu ay hiç sipariş yok; sipariş verileri 1 Ocak 2026'da bitiyor.\nOcak 2026'da ise 3 sipariş geldi.\nVarsayım: Bugünün tarihi 25 Aralık 2026 olarak alınmıştır. İptal edilen siparişler de sayılmıştır.",
+  "sql": "SELECT COUNT(DISTINCT order_id) AS \"2026-01 sipariş sayısı\" FROM orders WHERE strftime('%Y-%m', order_ts, '+3 hours') = '2026-01'",
+  "sorunlar": [],
+  "dolar": 0.0019493
+ },
+ {
+  "db": "ikinci",
+  "canli": false,
+  "bugun": "2026-12-25",
+  "veri_sonu": "2026-01-01",
+  "soru": "bu ay ne kadar ciro yaptık",
+  "tekrar": 2,
+  "sorulan_donemde_kayit": false,
+  "beklenen": [
+   [
+    21968.09
+   ]
+  ],
+  "satirlar": [
+   [
+    21968.09
+   ]
+  ],
+  "cevap": "Bu ay hiç sipariş yok; sipariş verileri 1 Ocak 2026'da bitiyor.\nOcak 2026'da ise ciro 21.968,09 TL oldu.\nVarsayım: Bugünün tarihi 25 Aralık 2026 olarak alındı.",
+  "sql": "SELECT ROUND(COALESCE(SUM(oi.quantity * oi.unit_price - oi.discount_amount), 0), 2) AS \"2026-01 cirosu\" FROM order_items AS oi JOIN orders AS o ON o.order_id = oi.order_id WHERE o.status <> 'cancelled' AND strftime('%Y-%m', o.order_ts, '+3 hours') = '2026-01'",
+  "sorunlar": [],
+  "dolar": 0.00213935
+ },
+ {
+  "db": "ikinci",
+  "canli": false,
+  "bugun": "2026-12-25",
+  "veri_sonu": "2026-01-01",
+  "soru": "Geçen ay kaç sipariş verildi?",
+  "tekrar": 2,
+  "sorulan_donemde_kayit": false,
+  "beklenen": [
+   [
+    121
+   ]
+  ],
+  "satirlar": [
+   [
+    121
+   ]
+  ],
+  "cevap": "Geçen ay hiç sipariş verilmedi; sipariş verileri 1 Ocak 2026'da sona eriyor.\nAralık 2025'te ise 121 sipariş verildi.\nVarsayım: Bugünün tarihi 25 Aralık 2026 olarak alınmıştır. İptal edilen siparişler dahildir.",
+  "sql": "SELECT COUNT(DISTINCT order_id) AS \"Aralık 2025 sipariş sayısı\" FROM orders WHERE strftime('%Y-%m', order_ts, '+3 hours') = '2025-12'",
+  "sorunlar": [],
+  "dolar": 0.00194645
+ },
+ {
+  "db": "ikinci",
+  "canli": false,
+  "bugun": "2026-12-25",
+  "veri_sonu": "2026-01-01",
+  "soru": "Geçen ayın cirosu ne kadar?",
+  "tekrar": 2,
+  "sorulan_donemde_kayit": false,
+  "beklenen": [
+   [
+    2745680.01
+   ]
+  ],
+  "satirlar": [
+   [
+    2745680.01
+   ]
+  ],
+  "cevap": "Geçen ay hiç sipariş yok; sipariş verileri 1 Ocak 2026'da bitiyor.\nAralık 2025'te ise ciro 2.745.680,01 TL idi.\nVarsayım: Bugünün tarihi 25 Aralık 2026 olarak alınmıştır.",
+  "sql": "SELECT ROUND(COALESCE(SUM(oi.quantity * oi.unit_price - oi.discount_amount), 0), 2) AS \"Aralık 2025 cirosu\" FROM order_items AS oi JOIN orders AS o ON o.order_id = oi.order_id WHERE o.status <> 'cancelled' AND strftime('%Y-%m', o.order_ts, '+3 hours') = '2025-12'",
+  "sorunlar": [],
+  "dolar": 0.0021665
+ },
+ {
+  "db": "ikinci",
+  "canli": false,
+  "bugun": "2026-12-25",
+  "veri_sonu": "2026-01-01",
+  "soru": "geçen ay en çok hangi ürünü satmışız, kaç adet",
+  "tekrar": 2,
+  "sorulan_donemde_kayit": false,
+  "beklenen": [
+   [
+    "Dağ Bisikleti Mini",
+    23
+   ]
+  ],
+  "satirlar": [
+   [
+    "Dağ Bisikleti Mini",
+    23
+   ]
+  ],
+  "cevap": "Geçen ay hiç sipariş yok; sipariş verileri 1 Ocak 2026'da sona eriyor.\nAralık 2025'te ise en çok satılan ürün, 23 adetle Dağ Bisikleti Mini oldu.\nVarsayım: Bugünün tarihi 25 Aralık 2026 olarak alındı. En çok satan ürün, iptal edilmemiş siparişlerde satılan ürün adedine göre belirlendi.",
+  "sql": "SELECT p.name AS \"Ürün\", SUM(oi.quantity) AS \"2025-12 satış adedi\" FROM order_items oi JOIN orders o ON o.order_id = oi.order_id JOIN products p ON p.product_id = oi.product_id WHERE o.status <> 'cancelled' AND strftime('%Y-%m', o.order_ts, '+3 hours') = '2025-12' GROUP BY p.product_id, p.name ORDER BY SUM(oi.quantity) DESC, p.name ASC, p.product_id ASC LIMIT 1",
+  "sorunlar": [],
+  "dolar": 0.0025016
+ },
+ {
+  "db": "ikinci",
+  "canli": false,
+  "bugun": "2026-12-25",
+  "veri_sonu": "2026-01-01",
+  "soru": "Bu çeyrekte kaç sipariş geldi?",
+  "tekrar": 2,
+  "sorulan_donemde_kayit": false,
+  "beklenen": [
+   [
+    3
+   ]
+  ],
+  "satirlar": [
+   [
+    3
+   ]
+  ],
+  "cevap": "Bu çeyrekte hiç sipariş yok; sipariş verileri 1 Ocak 2026'da bitiyor.\n2026'nın 1. çeyreğinde ise 3 sipariş geldi.\nVarsayım: Bugünün tarihi 25 Aralık 2026 olarak alındı. İptal edilen siparişler de sayıldı.",
+  "sql": "SELECT COUNT(DISTINCT order_id) AS \"2026 1. çeyrek sipariş sayısı\" FROM orders WHERE datetime(order_ts, '+3 hours') >= '2026-01-01' AND datetime(order_ts, '+3 hours') < '2026-04-01'",
+  "sorunlar": [],
+  "dolar": 0.0021124499999999997
+ },
+ {
+  "db": "ikinci",
+  "canli": false,
+  "bugun": "2026-12-25",
+  "veri_sonu": "2026-01-01",
+  "soru": "Geçen çeyrekte toplam kaç adet ürün sattık?",
+  "tekrar": 2,
+  "sorulan_donemde_kayit": false,
+  "beklenen": [
+   [
+    2140
+   ]
+  ],
+  "satirlar": [
+   [
+    2140
+   ]
+  ],
+  "cevap": "Geçen çeyrekte hiç sipariş yok; sipariş verileri 1 Ocak 2026'da bitiyor.\n2025'in son çeyreğinde ise 2.140 adet ürün satıldı.\nVarsayım: Bugünün tarihi 25 Aralık 2026 olarak alındı.",
+  "sql": "SELECT COALESCE(SUM(oi.quantity), 0) AS \"2025 son çeyrek satılan ürün adedi\" FROM order_items AS oi JOIN orders AS o ON o.order_id = oi.order_id WHERE o.status <> 'cancelled' AND datetime(o.order_ts, '+3 hours') >= '2025-10-01' AND datetime(o.order_ts, '+3 hours') < '2026-01-01'",
+  "sorunlar": [],
+  "dolar": 0.00219065
+ },
+ {
+  "db": "ikinci",
+  "canli": false,
+  "bugun": "2026-12-25",
+  "veri_sonu": "2026-01-01",
+  "soru": "Geçen hafta pazartesiden pazara kaç sipariş geldi?",
+  "tekrar": 2,
+  "sorulan_donemde_kayit": false,
+  "beklenen": [
+   [
+    26
+   ]
+  ],
+  "satirlar": [
+   [
+    26
+   ]
+  ],
+  "cevap": "Geçen hafta hiç sipariş yok; sipariş verisi 1 Ocak 2026'da sona eriyor.\n22-28 Aralık 2025'te ise 26 sipariş geldi.\nVarsayım: Bugünün tarihi 25 Aralık 2026 olarak alındı. İptal edilen siparişler dahildir.",
+  "sql": "SELECT COUNT(DISTINCT order_id) AS \"22-28 Aralık 2025 sipariş sayısı\" FROM orders WHERE datetime(order_ts, '+3 hours') >= '2025-12-22' AND datetime(order_ts, '+3 hours') < '2025-12-29'",
+  "sorunlar": [],
+  "dolar": 0.0021067
+ },
+ {
+  "db": "ikinci",
+  "canli": false,
+  "bugun": "2026-12-25",
+  "veri_sonu": "2026-01-01",
+  "soru": "Son 30 günde kaç sipariş verildi?",
+  "tekrar": 2,
+  "sorulan_donemde_kayit": false,
+  "beklenen": [
+   [
+    111
+   ]
+  ],
+  "satirlar": [
+   [
+    111
+   ]
+  ],
+  "cevap": "Son 30 günde hiç sipariş yok; sipariş verileri 1 Ocak 2026'da bitiyor.\n3 Aralık 2025–1 Ocak 2026 döneminde ise 111 sipariş verildi.\nVarsayım: Bugünün tarihi 25 Aralık 2026 olarak alınmıştır. Son 30 güne bugün dahildir. İptal edilen siparişler dahildir.",
+  "sql": "SELECT COUNT(DISTINCT order_id) AS \"3 Aralık 2025–1 Ocak 2026 sipariş sayısı\" FROM orders WHERE datetime(order_ts, '+3 hours') >= '2025-12-03 00:00:00' AND datetime(order_ts, '+3 hours') < '2026-01-02 00:00:00'",
+  "sorunlar": [],
+  "dolar": 0.0024175
+ },
+ {
+  "db": "ikinci",
+  "canli": false,
+  "bugun": "2026-12-25",
+  "veri_sonu": "2026-01-01",
+  "soru": "Son 7 günün cirosu ne kadar?",
+  "tekrar": 2,
+  "sorulan_donemde_kayit": false,
+  "beklenen": [
+   [
+    525501.49
+   ]
+  ],
+  "satirlar": [
+   [
+    525501.49
+   ]
+  ],
+  "cevap": "Son 7 günde hiç sipariş yok; sipariş verileri 1 Ocak 2026'da sona eriyor.\n26 Aralık 2025–1 Ocak 2026 döneminde ise ciro 525.501,49 TL idi.\nVarsayım: Bugün 25 Aralık 2026 olarak alındı. Son 7 güne bugün de dahildir.",
+  "sql": "SELECT ROUND(COALESCE(SUM(oi.quantity * oi.unit_price - oi.discount_amount), 0), 2) AS \"26 Aralık 2025–1 Ocak 2026 cirosu\" FROM orders AS o JOIN order_items AS oi ON oi.order_id = o.order_id WHERE o.status <> 'cancelled' AND datetime(o.order_ts, '+3 hours') >= '2025-12-26' AND datetime(o.order_ts, '+3 hours') < '2026-01-02'",
+  "sorunlar": [],
+  "dolar": 0.0025675
+ },
+ {
+  "db": "ikinci",
+  "canli": false,
+  "bugun": "2026-12-25",
+  "veri_sonu": "2026-01-01",
+  "soru": "Dün kaç sipariş geldi?",
+  "tekrar": 2,
+  "sorulan_donemde_kayit": false,
+  "beklenen": [
+   [
+    0
+   ]
+  ],
+  "satirlar": [
+   [
+    0
+   ]
+  ],
+  "cevap": "Dün hiç sipariş yok; sipariş verileri 1 Ocak 2026'da sona eriyor.\n31 Aralık 2025'te ise sipariş sayısı 0'dı.\nVarsayım: Bugün 25 Aralık 2026 olarak alınmıştır. İptal edilen siparişler dahildir.",
+  "sql": "SELECT COUNT(DISTINCT order_id) AS \"2025-12-31 sipariş sayısı\" FROM orders WHERE date(order_ts, '+3 hours') = '2025-12-31'",
+  "sorunlar": [],
+  "dolar": 0.00190725
+ },
+ {
+  "db": "ikinci",
+  "canli": false,
+  "bugun": "2026-12-25",
+  "veri_sonu": "2026-01-01",
+  "soru": "dünkü ciro kaç tl",
+  "tekrar": 2,
+  "sorulan_donemde_kayit": false,
+  "beklenen": [
+   [
+    0.0
+   ]
+  ],
+  "satirlar": [
+   [
+    0.0
+   ]
+  ],
+  "cevap": "Dün hiç sipariş yok; sipariş verileri 1 Ocak 2026'da bitiyor.\n31 Aralık 2025'te ise ciro 0,00 TL idi.\nVarsayım: Bugün 25 Aralık 2026 olarak alındı.",
+  "sql": "SELECT ROUND(COALESCE(SUM(oi.quantity * oi.unit_price - oi.discount_amount), 0), 2) AS \"2025-12-31 cirosu (TL)\" FROM order_items AS oi JOIN orders AS o ON o.order_id = oi.order_id WHERE o.status <> 'cancelled' AND date(o.order_ts, '+3 hours') = '2025-12-31'",
+  "sorunlar": [],
+  "dolar": 0.00213525
+ },
+ {
+  "db": "ikinci",
+  "canli": false,
+  "bugun": "2026-12-25",
+  "veri_sonu": "2026-01-01",
+  "soru": "Bugün kaç sipariş geldi?",
+  "tekrar": 2,
+  "sorulan_donemde_kayit": false,
+  "beklenen": [
+   [
+    3
+   ]
+  ],
+  "satirlar": [
+   [
+    3
+   ]
+  ],
+  "cevap": "Bugün hiç sipariş yok; sipariş verileri 1 Ocak 2026'da bitiyor.\n1 Ocak 2026'da ise 3 sipariş geldi.\nVarsayım: Bugün 25 Aralık 2026 olarak alındı. İptal edilen siparişler dahildir.",
+  "sql": "SELECT COUNT(DISTINCT order_id) AS \"2026-01-01 sipariş sayısı\" FROM orders WHERE date(order_ts, '+3 hours') = '2026-01-01'",
+  "sorunlar": [],
+  "dolar": 0.0019023
+ },
+ {
+  "db": "ikinci",
+  "canli": false,
+  "bugun": "2026-12-25",
+  "veri_sonu": "2026-01-01",
+  "soru": "Bu yılın mart ayında kaç sipariş geldi?",
+  "tekrar": 2,
+  "sorulan_donemde_kayit": false,
+  "beklenen": [
+   [
+    135
+   ]
+  ],
+  "satirlar": [
+   [
+    135
+   ]
+  ],
+  "cevap": "Bu yılın mart ayında hiç sipariş yok; sipariş verileri 1 Ocak 2026'da sona eriyor.\nMart 2025'te ise 135 sipariş geldi.\nVarsayım: Bugünün tarihi 25 Aralık 2026 olarak alındı. İptal edilen siparişler dahil edildi.",
+  "sql": "SELECT COUNT(DISTINCT order_id) AS \"2025 Mart sipariş sayısı\" FROM orders WHERE strftime('%Y-%m', order_ts, '+3 hours') = '2025-03'",
+  "sorunlar": [],
+  "dolar": 0.00192845
+ },
+ {
+  "db": "ikinci",
+  "canli": false,
+  "bugun": "2026-12-25",
+  "veri_sonu": "2026-01-01",
+  "soru": "geçen yılın martında ciro ne kadardı",
+  "tekrar": 2,
+  "sorulan_donemde_kayit": true,
+  "beklenen": [
+   [
+    2501193.52
+   ]
+  ],
+  "satirlar": [
+   [
+    2501193.52
+   ]
+  ],
+  "cevap": "Mart 2025'te ciro 2.501.193,52 TL idi.\nVarsayım: Bugünün tarihi 25 Aralık 2026 olarak alındı.",
+  "sql": "SELECT ROUND(COALESCE(SUM(oi.quantity * oi.unit_price - oi.discount_amount), 0), 2) AS \"Ciro\" FROM order_items AS oi JOIN orders AS o ON o.order_id = oi.order_id WHERE o.status <> 'cancelled' AND strftime('%Y-%m', o.order_ts, '+3 hours') = '2025-03'",
+  "sorunlar": [],
+  "dolar": 0.00185345
+ },
+ {
+  "db": "ikinci",
+  "canli": false,
+  "bugun": "2026-12-25",
+  "veri_sonu": "2026-01-01",
+  "soru": "Bu yıl kaç sipariş geldi? > peki ciro?",
+  "tekrar": 2,
+  "sorulan_donemde_kayit": true,
+  "beklenen": [
+   [
+    21968.09
+   ]
+  ],
+  "satirlar": [
+   [
+    21968.09
+   ]
+  ],
+  "cevap": "Sipariş verileri 1 Ocak 2026 tarihinde sona eriyor.\n2026'da ciro 21.968,09 TL oldu.\nVarsayım: Bugünün tarihi 25 Aralık 2026 olarak alındı.",
+  "sql": "SELECT ROUND(COALESCE(SUM(oi.quantity * oi.unit_price - oi.discount_amount), 0), 2) AS \"Ciro\" FROM order_items oi JOIN orders o ON o.order_id = oi.order_id WHERE o.status <> 'cancelled' AND strftime('%Y', o.order_ts, '+3 hours') = '2026'",
+  "sorunlar": [],
+  "dolar": 0.0039506
+ },
+ {
+  "db": "ikinci",
+  "canli": false,
+  "bugun": "2026-12-25",
+  "veri_sonu": "2026-01-01",
+  "soru": "Geçen ay kaç sipariş verildi? > kaçı iptal olmuş?",
+  "tekrar": 2,
+  "sorulan_donemde_kayit": false,
+  "beklenen": [
+   [
+    9
+   ]
+  ],
+  "satirlar": [
+   [
+    9
+   ]
+  ],
+  "cevap": "Geçen ay hiç sipariş verilmedi; sipariş verileri 1 Ocak 2026'da bitiyor.\nAralık 2025'te ise 9 sipariş iptal edildi.\nVarsayım: Bugünün tarihi 25 Aralık 2026 olarak alındı. Yalnızca iptal edilen siparişler sayıldı.",
+  "sql": "SELECT COUNT(DISTINCT order_id) AS \"2025 Aralık iptal edilen sipariş sayısı\" FROM orders WHERE status = 'cancelled' AND strftime('%Y-%m', order_ts, '+3 hours') = '2025-12'",
+  "sorunlar": [],
+  "dolar": 0.004349899999999999
+ },
+ {
+  "db": "ikinci",
+  "canli": false,
+  "bugun": "2026-12-25",
+  "veri_sonu": "2026-01-01",
+  "soru": "Mart ayında kaç sipariş verildi?",
+  "tekrar": 2,
+  "sorulan_donemde_kayit": true,
+  "beklenen": [
+   [
+    135
+   ]
+  ],
+  "satirlar": [
+   [
+    135
+   ]
+  ],
+  "cevap": "Mart 2025'te 135 sipariş verildi.\nVarsayım: Mart ayı için 2025 yılı esas alındı. İptal edilen siparişler de sayıldı.",
+  "sql": "SELECT COUNT(DISTINCT order_id) AS \"Sipariş sayısı\" FROM orders WHERE strftime('%Y-%m', order_ts, '+3 hours') = '2025-03'",
+  "sorunlar": [],
+  "dolar": 0.00152335
+ },
+ {
+  "db": "ikinci",
+  "canli": false,
+  "bugun": "2026-12-25",
+  "veri_sonu": "2026-01-01",
+  "soru": "şubatta ciro ne kadardı",
+  "tekrar": 2,
+  "sorulan_donemde_kayit": true,
+  "beklenen": [
+   [
+    2840226.82
+   ]
+  ],
+  "satirlar": [
+   [
+    2840226.82
+   ]
+  ],
+  "cevap": "Şubat 2025'te ciro 2.840.226,82 TL idi.\nVarsayım: Şubat 2025 esas alındı.",
+  "sql": "SELECT ROUND(COALESCE(SUM(oi.quantity * oi.unit_price - oi.discount_amount), 0), 2) AS \"Ciro\" FROM order_items AS oi JOIN orders AS o ON o.order_id = oi.order_id WHERE o.status <> 'cancelled' AND strftime('%Y-%m', o.order_ts, '+3 hours') = '2025-02'",
+  "sorunlar": [],
+  "dolar": 0.00171935
+ },
+ {
+  "db": "ikinci",
+  "canli": false,
+  "bugun": "2026-12-25",
+  "veri_sonu": "2026-01-01",
+  "soru": "Haziranda en çok satan ürün hangisiydi, kaç adet sattı?",
+  "tekrar": 2,
+  "sorulan_donemde_kayit": true,
+  "beklenen": [
+   [
+    "Şezlong Pro",
+    26
+   ],
+   [
+    "Bahçe Masası Mini",
+    26
+   ]
+  ],
+  "satirlar": [
+   [
+    "Şezlong Pro",
+    26
+   ]
+  ],
+  "cevap": "Haziran 2025'te en çok satan ürün, 26 adetle Şezlong Pro oldu.\nVarsayım: Haziran 2025 esas alındı. En çok satan ürün, iptal edilmemiş siparişlerde satılan ürün adedine göre belirlendi.",
+  "sql": "SELECT p.name AS \"Ürün\", SUM(oi.quantity) AS \"Satılan adet\" FROM order_items AS oi JOIN orders AS o ON o.order_id = oi.order_id JOIN products AS p ON p.product_id = oi.product_id WHERE o.status <> 'cancelled' AND strftime('%Y-%m', o.order_ts, '+3 hours') = '2025-06' GROUP BY p.product_id, p.name ORDER BY SUM(oi.quantity) DESC, p.product_id ASC LIMIT 1",
+  "sorunlar": [],
+  "dolar": 0.0032765999999999997
+ },
+ {
+  "db": "ikinci",
+  "canli": false,
+  "bugun": "2026-12-25",
+  "veri_sonu": "2026-01-01",
+  "soru": "kasım ayında kaç sipariş iptal oldu",
+  "tekrar": 2,
+  "sorulan_donemde_kayit": true,
+  "beklenen": [
+   [
+    11
+   ]
+  ],
+  "satirlar": [
+   [
+    11
+   ]
+  ],
+  "cevap": "Kasım 2025'te 11 sipariş iptal oldu.\nVarsayım: Kasım ayı için 2025 yılı alındı. İptal tarihi bulunmadığından sipariş tarihi kullanıldı.",
+  "sql": "SELECT COUNT(DISTINCT order_id) AS \"İptal edilen sipariş sayısı\" FROM orders WHERE status = 'cancelled' AND strftime('%Y-%m', order_ts, '+3 hours') = '2025-11'",
+  "sorunlar": [],
+  "dolar": 0.0016234
+ },
+ {
+  "db": "ikinci",
+  "canli": false,
+  "bugun": "2026-12-25",
+  "veri_sonu": "2026-01-01",
+  "soru": "Şubatta kaç sipariş geldi? > peki martta?",
+  "tekrar": 2,
+  "sorulan_donemde_kayit": true,
+  "beklenen": [
+   [
+    135
+   ]
+  ],
+  "satirlar": [
+   [
+    135
+   ]
+  ],
+  "cevap": "Mart 2025'te 135 sipariş geldi.\nVarsayım: Mart 2025 esas alındı. İptal edilen siparişler de sayıldı.",
+  "sql": "SELECT COUNT(DISTINCT order_id) AS \"Sipariş sayısı\" FROM orders WHERE date(order_ts, '+3 hours') >= '2025-03-01' AND date(order_ts, '+3 hours') < '2025-04-01'",
+  "sorunlar": [],
+  "dolar": 0.0034257
+ },
+ {
+  "db": "ikinci",
+  "canli": false,
+  "bugun": "2026-12-25",
+  "veri_sonu": "2026-01-01",
+  "soru": "2025'te kaç sipariş geldi?",
+  "tekrar": 2,
+  "sorulan_donemde_kayit": true,
+  "beklenen": [
+   [
+    1566
+   ]
+  ],
+  "satirlar": [
+   [
+    1566
+   ]
+  ],
+  "cevap": "2025'te 1.566 sipariş geldi.\nVarsayım: İptal edilen siparişler dahildir.",
+  "sql": "SELECT COUNT(DISTINCT order_id) AS \"Sipariş sayısı\" FROM orders WHERE datetime(order_ts, '+3 hours') >= '2025-01-01' AND datetime(order_ts, '+3 hours') < '2026-01-01'",
+  "sorunlar": [],
+  "dolar": 0.00151945
+ },
+ {
+  "db": "ikinci",
+  "canli": false,
+  "bugun": "2026-12-25",
+  "veri_sonu": "2026-01-01",
+  "soru": "2025'te kaç sipariş geldi? > peki ciro?",
+  "tekrar": 2,
+  "sorulan_donemde_kayit": true,
+  "beklenen": [
+   [
+    32495253.87
+   ]
+  ],
+  "satirlar": [
+   [
+    32495253.87
+   ]
+  ],
+  "cevap": "2025'te iptal edilmeyen siparişlerin cirosu 32.495.253,87 TL oldu.",
+  "sql": "SELECT ROUND(COALESCE(SUM(oi.quantity * oi.unit_price - oi.discount_amount), 0), 2) AS \"Ciro\" FROM orders o JOIN order_items oi ON oi.order_id = o.order_id WHERE o.status <> 'cancelled' AND strftime('%Y', o.order_ts, '+3 hours') = '2025'",
+  "sorunlar": [],
+  "dolar": 0.0032579
+ },
+ {
+  "db": "ucuncu",
+  "canli": false,
+  "bugun": "2026-12-25",
+  "veri_sonu": "2026-05-15",
+  "soru": "Bu yıl kaç sipariş geldi?",
+  "tekrar": 1,
+  "sorulan_donemde_kayit": true,
+  "beklenen": [
+   [
+    1602
+   ]
+  ],
+  "satirlar": [
+   [
+    1602
+   ]
+  ],
+  "cevap": "Sipariş verileri 15 Mayıs 2026 tarihinde sona eriyor; yılın devamı eksiktir.\n2026'da 1.602 sipariş geldi.\nVarsayım: Bugün 25 Aralık 2026 kabul edildi. İptal edilen siparişler dahildir.",
+  "sql": "SELECT COUNT(DISTINCT order_id) AS \"Sipariş sayısı\" FROM orders WHERE strftime('%Y', order_ts, '+3 hours') = '2026'",
+  "sorunlar": [],
+  "dolar": 0.005601
+ },
+ {
+  "db": "ucuncu",
+  "canli": false,
+  "bugun": "2026-12-25",
+  "veri_sonu": "2026-05-15",
+  "soru": "bu sene ciromuz ne kadar",
+  "tekrar": 1,
+  "sorulan_donemde_kayit": true,
+  "beklenen": [
+   [
+    22328200.91
+   ]
+  ],
+  "satirlar": [
+   [
+    22328200.91
+   ]
+  ],
+  "cevap": "Veriler 15 Mayıs 2026 tarihinde sona erdiğinden yılın devamı eksiktir.\n2026'da ciro 22.328.200,91 TL'dir.\nVarsayım: Bugün 25 Aralık 2026 kabul edilerek bu yıl 2026 olarak alındı.",
+  "sql": "SELECT ROUND(COALESCE(SUM(oi.quantity * oi.unit_price - oi.discount_amount), 0), 2) AS \"Ciro\" FROM order_items AS oi JOIN orders AS o ON o.order_id = oi.order_id WHERE o.status <> 'cancelled' AND datetime(o.order_ts, '+3 hours') >= '2026-01-01' AND datetime(o.order_ts, '+3 hours') < '2027-01-01'",
+  "sorunlar": [],
+  "dolar": 0.00601
+ },
+ {
+  "db": "ucuncu",
+  "canli": false,
+  "bugun": "2026-12-25",
+  "veri_sonu": "2026-05-15",
+  "soru": "Bu sene şu ana kadar aylık iptal sayılarımız ne? Sipariş ayına göre eskiden yeniye yaz.",
+  "tekrar": 1,
+  "sorulan_donemde_kayit": true,
+  "beklenen": [
+   [
+    "2026-01",
+    28
+   ],
+   [
+    "2026-02",
+    42
+   ],
+   [
+    "2026-03",
+    37
+   ],
+   [
+    "2026-04",
+    38
+   ],
+   [
+    "2026-05",
+    12
+   ]
+  ],
+  "satirlar": [
+   [
+    "2026-01",
+    28
+   ],
+   [
+    "2026-02",
+    42
+   ],
+   [
+    "2026-03",
+    37
+   ],
+   [
+    "2026-04",
+    38
+   ],
+   [
+    "2026-05",
+    12
+   ]
+  ],
+  "cevap": "Sipariş verileri 15 Mayıs 2026'da sona eriyor; yılın devamı eksiktir.\n2026'da sipariş ayına göre iptal edilen sipariş sayıları:\n- Ocak 2026: 28\n- Şubat 2026: 42\n- Mart 2026: 37\n- Nisan 2026: 38\n- Mayıs 2026: 12\nVarsayım: Bugün 25 Aralık 2026 olarak alınmıştır.",
+  "sql": "SELECT strftime('%Y-%m', order_ts, '+3 hours') AS \"Sipariş ayı\", COUNT(DISTINCT order_id) AS \"İptal sayısı\" FROM orders WHERE status = 'cancelled' AND datetime(order_ts, '+3 hours') >= '2026-01-01' AND datetime(order_ts, '+3 hours') < '2026-12-26' GROUP BY strftime('%Y-%m', order_ts, '+3 hours') ORDER BY \"Sipariş ayı\" ASC",
+  "sorunlar": [],
+  "dolar": 0.00329175
+ },
+ {
+  "db": "ucuncu",
+  "canli": false,
+  "bugun": "2026-12-25",
+  "veri_sonu": "2026-05-15",
+  "soru": "Bu yıl en çok satan ürün hangisi, kaç adet sattı?",
+  "tekrar": 1,
+  "sorulan_donemde_kayit": true,
+  "beklenen": [
+   [
+    "Bluz K23",
+    28
+   ],
+   [
+    "Fular K03",
+    28
+   ]
+  ],
+  "satirlar": [
+   [
+    "Bluz K23",
+    28
+   ]
+  ],
+  "cevap": "Veriler 15 Mayıs 2026 tarihinde sona eriyor; yılın devamı eksik.\n2026'da en çok satan ürün, 28 adetle Bluz K23 oldu.\nVarsayım: Bugün 25 Aralık 2026; bu yıl 2026 olarak alındı. En çok satan ürün, iptal edilmemiş siparişlerde satılan adede göre belirlendi.",
+  "sql": "SELECT p.name AS \"Ürün\", SUM(oi.quantity) AS \"Satılan adet\" FROM order_items AS oi JOIN orders AS o ON o.order_id = oi.order_id JOIN products AS p ON p.product_id = oi.product_id WHERE o.status <> 'cancelled' AND strftime('%Y', o.order_ts, '+3 hours') = '2026' GROUP BY p.product_id, p.name ORDER BY SUM(oi.quantity) DESC, p.product_id ASC LIMIT 1",
+  "sorunlar": [],
+  "dolar": 0.00291075
+ },
+ {
+  "db": "ucuncu",
+  "canli": false,
+  "bugun": "2026-12-25",
+  "veri_sonu": "2026-05-15",
+  "soru": "Bu yıl kuponla verilen kaç sipariş var? İptaller dahil.",
+  "tekrar": 1,
+  "sorulan_donemde_kayit": true,
+  "beklenen": [
+   [
+    644
+   ]
+  ],
+  "satirlar": [
+   [
+    644
+   ]
+  ],
+  "cevap": "Veriler 15 Mayıs 2026 tarihinde bitiyor; yılın geri kalanı eksiktir.\n2026'da iptaller dahil kuponla verilen 644 sipariş var.\nVarsayım: Bugünün tarihi 25 Aralık 2026 olarak alındı. İptal edilen siparişler dahildir. Boş veya yalnızca boşluk içeren kuponlar sayılmadı.",
+  "sql": "SELECT COUNT(DISTINCT order_id) AS \"Kuponlu sipariş sayısı\" FROM orders WHERE strftime('%Y', order_ts, '+3 hours') = '2026' AND coupon_code IS NOT NULL AND TRIM(coupon_code) <> ''",
+  "sorunlar": [],
+  "dolar": 0.00270475
+ },
+ {
+  "db": "ucuncu",
+  "canli": false,
+  "bugun": "2026-12-25",
+  "veri_sonu": "2026-05-15",
+  "soru": "Yılbaşından bugüne kaç sipariş geldi?",
+  "tekrar": 1,
+  "sorulan_donemde_kayit": true,
+  "beklenen": [
+   [
+    1602
+   ]
+  ],
+  "satirlar": [
+   [
+    1602
+   ]
+  ],
+  "cevap": "Sipariş verileri 15 Mayıs 2026 tarihinde sona eriyor.\n2026'da 1.602 sipariş geldi.\nVarsayım: Bugün 25 Aralık 2026 olarak alınmıştır. İptal edilen siparişler dahildir.",
+  "sql": "SELECT COUNT(DISTINCT order_id) AS \"Sipariş sayısı\" FROM orders WHERE datetime(order_ts, '+3 hours') >= '2026-01-01 00:00:00' AND datetime(order_ts, '+3 hours') < '2026-12-26 00:00:00'",
+  "sorunlar": [],
+  "dolar": 0.005767
+ },
+ {
+  "db": "ucuncu",
+  "canli": false,
+  "bugun": "2026-12-25",
+  "veri_sonu": "2026-05-15",
+  "soru": "Geçen yıl kaç sipariş iptal edildi?",
+  "tekrar": 1,
+  "sorulan_donemde_kayit": true,
+  "beklenen": [
+   [
+    336
+   ]
+  ],
+  "satirlar": [
+   [
+    336
+   ]
+  ],
+  "cevap": "2025'te 336 sipariş iptal edildi.\nVarsayım: Bugün 25 Aralık 2026; geçen yıl 2025 olarak alındı. Yalnızca iptal edilmiş siparişler sayıldı.",
+  "sql": "SELECT COUNT(DISTINCT order_id) AS \"İptal edilen sipariş sayısı\" FROM orders WHERE status = 'cancelled' AND strftime('%Y', order_ts, '+3 hours') = '2025'",
+  "sorunlar": [],
+  "dolar": 0.00246175
+ },
+ {
+  "db": "ucuncu",
+  "canli": false,
+  "bugun": "2026-12-25",
+  "veri_sonu": "2026-05-15",
+  "soru": "gecen sene toplam ciro ne kadardi",
+  "tekrar": 1,
+  "sorulan_donemde_kayit": true,
+  "beklenen": [
+   [
+    20647540.51
+   ]
+  ],
+  "satirlar": [
+   [
+    20647540.51
+   ]
+  ],
+  "cevap": "2025'te toplam ciro 20.647.540,51 TL idi.\nVarsayım: Bugünün tarihi 25 Aralık 2026; geçen yıl 2025 olarak alındı.",
+  "sql": "SELECT ROUND(COALESCE(SUM(oi.quantity * oi.unit_price - oi.discount_amount), 0), 2) AS \"Ciro\" FROM order_items oi JOIN orders o ON o.order_id = oi.order_id WHERE o.status <> 'cancelled' AND strftime('%Y', o.order_ts, '+3 hours') = '2025'",
+  "sorunlar": [],
+  "dolar": 0.00569
+ },
+ {
+  "db": "ucuncu",
+  "canli": false,
+  "bugun": "2026-12-25",
+  "veri_sonu": "2026-05-15",
+  "soru": "Bu ay kaç sipariş geldi?",
+  "tekrar": 1,
+  "sorulan_donemde_kayit": false,
+  "beklenen": [
+   [
+    186
+   ]
+  ],
+  "satirlar": [
+   [
+    186
+   ]
+  ],
+  "cevap": "Bu ay hiç sipariş yok; sipariş verileri 15 Mayıs 2026 tarihinde bitiyor.\nMayıs 2026'da ise 186 sipariş geldi.\nVarsayım: Bugün 25 Aralık 2026 olarak alındı. İptal edilen siparişler dahildir.",
+  "sql": "SELECT COUNT(DISTINCT order_id) AS \"2026-05 sipariş sayısı\" FROM orders WHERE strftime('%Y-%m', order_ts, '+3 hours') = '2026-05'",
+  "sorunlar": [],
+  "dolar": 0.00245275
+ },
+ {
+  "db": "ucuncu",
+  "canli": false,
+  "bugun": "2026-12-25",
+  "veri_sonu": "2026-05-15",
+  "soru": "bu ay ne kadar ciro yaptık",
+  "tekrar": 1,
+  "sorulan_donemde_kayit": false,
+  "beklenen": [
+   [
+    2638504.97
+   ]
+  ],
+  "satirlar": [
+   [
+    2638504.97
+   ]
+  ],
+  "cevap": "Bu ay hiç sipariş yok; veriler 15 Mayıs 2026'da bitiyor.\nMayıs 2026'da ise ciro 2.638.504,97 TL oldu.\nVarsayım: Bugünün tarihi 25 Aralık 2026 olarak alınmıştır.",
+  "sql": "SELECT ROUND(COALESCE(SUM(oi.quantity * oi.unit_price - oi.discount_amount), 0), 2) AS \"2026-05 ciro\" FROM order_items oi JOIN orders o ON o.order_id = oi.order_id WHERE o.status <> 'cancelled' AND strftime('%Y-%m', o.order_ts, '+3 hours') = '2026-05'",
+  "sorunlar": [],
+  "dolar": 0.00265675
+ },
+ {
+  "db": "ucuncu",
+  "canli": false,
+  "bugun": "2026-12-25",
+  "veri_sonu": "2026-05-15",
+  "soru": "Geçen ay kaç sipariş verildi?",
+  "tekrar": 1,
+  "sorulan_donemde_kayit": false,
+  "beklenen": [
+   [
+    375
+   ]
+  ],
+  "satirlar": [
+   [
+    375
+   ]
+  ],
+  "cevap": "Geçen ay hiç sipariş yok; veriler 15 Mayıs 2026'da sona eriyor.\nNisan 2026'da ise 375 sipariş verildi.\nVarsayım: Bugünün tarihi 25 Aralık 2026 olarak alındı. İptal edilen siparişler dahildir.",
+  "sql": "SELECT COUNT(DISTINCT order_id) AS \"2026 Nisan sipariş sayısı\" FROM orders WHERE strftime('%Y-%m', order_ts, '+3 hours') = '2026-04'",
+  "sorunlar": [],
+  "dolar": 0.00253675
+ },
+ {
+  "db": "ucuncu",
+  "canli": false,
+  "bugun": "2026-12-25",
+  "veri_sonu": "2026-05-15",
+  "soru": "Geçen ayın cirosu ne kadar?",
+  "tekrar": 1,
+  "sorulan_donemde_kayit": false,
+  "beklenen": [
+   [
+    5818086.54
+   ]
+  ],
+  "satirlar": [
+   [
+    5818086.54
+   ]
+  ],
+  "cevap": "Geçen ay hiç sipariş yok; veriler 15 Mayıs 2026'da bitiyor.\nNisan 2026'da ise ciro 5.818.086,54 TL idi.\nVarsayım: Bugünün tarihi 25 Aralık 2026 olarak alındı.",
+  "sql": "SELECT ROUND(COALESCE(SUM(oi.quantity * oi.unit_price - oi.discount_amount), 0), 2) AS \"Nisan 2026 cirosu\" FROM order_items oi JOIN orders o ON o.order_id = oi.order_id WHERE o.status <> 'cancelled' AND strftime('%Y-%m', o.order_ts, '+3 hours') = '2026-04'",
+  "sorunlar": [],
+  "dolar": 0.00272875
+ },
+ {
+  "db": "ucuncu",
+  "canli": false,
+  "bugun": "2026-12-25",
+  "veri_sonu": "2026-05-15",
+  "soru": "geçen ay en çok hangi ürünü satmışız, kaç adet",
+  "tekrar": 1,
+  "sorulan_donemde_kayit": false,
+  "beklenen": [
+   [
+    "Dolma Kalem K22",
+    15
+   ],
+   [
+    "Uçlu Kalem K19",
+    15
+   ]
+  ],
+  "satirlar": [
+   [
+    "Dolma Kalem K22",
+    15
+   ]
+  ],
+  "cevap": "Geçen ay satış yapılmamış; veriler 15 Mayıs 2026'da sona eriyor.\nNisan 2026'da ise en çok satan ürün, 15 adetle Dolma Kalem K22 oldu.\nVarsayım: Bugün 25 Aralık 2026 kabul edildi. En çok satan ürün, iptal edilmemiş siparişlerde satılan adetle belirlendi.",
+  "sql": "SELECT p.name AS \"Ürün\", SUM(oi.quantity) AS \"2026-04 satış adedi\" FROM order_items oi JOIN orders o ON o.order_id = oi.order_id JOIN products p ON p.product_id = oi.product_id WHERE o.status <> 'cancelled' AND strftime('%Y-%m', o.order_ts, '+3 hours') = '2026-04' GROUP BY p.product_id, p.name ORDER BY SUM(oi.quantity) DESC, p.name ASC, p.product_id ASC LIMIT 1",
+  "sorunlar": [],
+  "dolar": 0.00309575
+ },
+ {
+  "db": "ucuncu",
+  "canli": false,
+  "bugun": "2026-12-25",
+  "veri_sonu": "2026-05-15",
+  "soru": "Bu çeyrekte kaç sipariş geldi?",
+  "tekrar": 1,
+  "sorulan_donemde_kayit": false,
+  "beklenen": [
+   [
+    561
+   ]
+  ],
+  "satirlar": [
+   [
+    561
+   ]
+  ],
+  "cevap": "Bu çeyrekte hiç sipariş yok; veriler 15 Mayıs 2026 tarihinde bitiyor.\n2026'nın ikinci çeyreğinde ise 561 sipariş geldi.\nVarsayım: Bugünün tarihi 25 Aralık 2026 olarak alındı. İptal edilen siparişler dahildir.",
+  "sql": "SELECT COUNT(DISTINCT order_id) AS \"2026 ikinci çeyrek sipariş sayısı\" FROM orders WHERE datetime(order_ts, '+3 hours') >= '2026-04-01' AND datetime(order_ts, '+3 hours') < '2026-07-01'",
+  "sorunlar": [],
+  "dolar": 0.00265875
+ },
+ {
+  "db": "ucuncu",
+  "canli": false,
+  "bugun": "2026-12-25",
+  "veri_sonu": "2026-05-15",
+  "soru": "Geçen çeyrekte toplam kaç adet ürün sattık?",
+  "tekrar": 1,
+  "sorulan_donemde_kayit": false,
+  "beklenen": [
+   [
+    3911
+   ]
+  ],
+  "satirlar": [
+   [
+    3911
+   ]
+  ],
+  "cevap": "Geçen çeyrekte hiç sipariş yok; veriler 15 Mayıs 2026'da bitiyor.\n2026'nın ilk çeyreğinde ise 3.911 adet ürün satıldı.\nVarsayım: Bugünün tarihi 25 Aralık 2026 olarak alındı. Satış adedine iptal edilmiş siparişler dahil edilmedi.",
+  "sql": "SELECT COALESCE(SUM(oi.quantity), 0) AS \"2026 ilk çeyrek satış adedi\" FROM order_items AS oi JOIN orders AS o ON o.order_id = oi.order_id WHERE o.status <> 'cancelled' AND date(o.order_ts, '+3 hours') >= '2026-01-01' AND date(o.order_ts, '+3 hours') < '2026-04-01'",
+  "sorunlar": [],
+  "dolar": 0.00291375
+ },
+ {
+  "db": "ucuncu",
+  "canli": false,
+  "bugun": "2026-12-25",
+  "veri_sonu": "2026-05-15",
+  "soru": "Geçen hafta pazartesiden pazara kaç sipariş geldi?",
+  "tekrar": 1,
+  "sorulan_donemde_kayit": false,
+  "beklenen": [
+   [
+    96
+   ]
+  ],
+  "satirlar": [
+   [
+    96
+   ]
+  ],
+  "cevap": "Geçen hafta pazartesiden pazara hiç sipariş yok; veriler 15 Mayıs 2026'da bitiyor.\n4-10 Mayıs 2026'da ise 96 sipariş geldi.\nVarsayım: Bugün 25 Aralık 2026 kabul edildi. İptal edilen siparişler dahildir.",
+  "sql": "SELECT COUNT(DISTINCT order_id) AS \"4-10 Mayıs 2026 sipariş sayısı\" FROM orders WHERE datetime(order_ts, '+3 hours') >= '2026-05-04' AND datetime(order_ts, '+3 hours') < '2026-05-11'",
+  "sorunlar": [],
+  "dolar": 0.00272575
+ },
+ {
+  "db": "ucuncu",
+  "canli": false,
+  "bugun": "2026-12-25",
+  "veri_sonu": "2026-05-15",
+  "soru": "Son 30 günde kaç sipariş verildi?",
+  "tekrar": 1,
+  "sorulan_donemde_kayit": false,
+  "beklenen": [
+   [
+    376
+   ]
+  ],
+  "satirlar": [
+   [
+    376
+   ]
+  ],
+  "cevap": "Son 30 günde hiç sipariş yok; sipariş verileri 15 Mayıs 2026'da sona eriyor.\n16 Nisan–15 Mayıs 2026'da ise 376 sipariş verildi.\nVarsayım: Bugünün tarihi 25 Aralık 2026 olarak alındı. İptal edilen siparişler dahildir. Son 30 güne içinde bulunulan gün dahildir.",
+  "sql": "SELECT COUNT(DISTINCT order_id) AS \"16 Nisan–15 Mayıs 2026 sipariş sayısı\" FROM orders WHERE date(order_ts, '+3 hours') BETWEEN '2026-04-16' AND '2026-05-15'",
+  "sorunlar": [],
+  "dolar": 0.00281075
+ },
+ {
+  "db": "ucuncu",
+  "canli": false,
+  "bugun": "2026-12-25",
+  "veri_sonu": "2026-05-15",
+  "soru": "Son 7 günün cirosu ne kadar?",
+  "tekrar": 1,
+  "sorulan_donemde_kayit": false,
+  "beklenen": [
+   [
+    1338185.94
+   ]
+  ],
+  "satirlar": [
+   [
+    1338185.94
+   ]
+  ],
+  "cevap": "Son 7 günde hiç sipariş yok; veriler 15 Mayıs 2026'da bitiyor.\n9-15 Mayıs 2026 cirosu ise 1.338.185,94 TL'dir.\nVarsayım: Bugünün tarihi 25 Aralık 2026 olarak alındı. Son 7 güne içinde bulunulan gün dahil edildi.",
+  "sql": "SELECT ROUND(COALESCE(SUM(oi.quantity * oi.unit_price - oi.discount_amount), 0), 2) AS \"9-15 Mayıs 2026 cirosu\" FROM order_items oi JOIN orders o ON o.order_id = oi.order_id WHERE o.status <> 'cancelled' AND datetime(o.order_ts, '+3 hours') >= '2026-05-09 00:00:00' AND datetime(o.order_ts, '+3 hours') < '2026-05-16 00:00:00'",
+  "sorunlar": [],
+  "dolar": 0.00317475
+ },
+ {
+  "db": "ucuncu",
+  "canli": false,
+  "bugun": "2026-12-25",
+  "veri_sonu": "2026-05-15",
+  "soru": "Dün kaç sipariş geldi?",
+  "tekrar": 1,
+  "sorulan_donemde_kayit": false,
+  "beklenen": [
+   [
+    8
+   ]
+  ],
+  "satirlar": [
+   [
+    8
+   ]
+  ],
+  "cevap": "Dün hiç sipariş gelmedi; veriler 15 Mayıs 2026 tarihinde sona eriyor.\n14 Mayıs 2026'da ise 8 sipariş geldi.\nVarsayım: Bugün 25 Aralık 2026 olarak alındı. İptal edilen siparişler dahildir.",
+  "sql": "SELECT COUNT(DISTINCT order_id) AS \"2026-05-14 sipariş sayısı\" FROM orders WHERE date(order_ts, '+3 hours') = '2026-05-14'",
+  "sorunlar": [],
+  "dolar": 0.00249675
+ },
+ {
+  "db": "ucuncu",
+  "canli": false,
+  "bugun": "2026-12-25",
+  "veri_sonu": "2026-05-15",
+  "soru": "dünkü ciro kaç tl",
+  "tekrar": 1,
+  "sorulan_donemde_kayit": false,
+  "beklenen": [
+   [
+    40338.95
+   ]
+  ],
+  "satirlar": [
+   [
+    40338.95
+   ]
+  ],
+  "cevap": "Dün hiç sipariş yok; veriler 15 Mayıs 2026'da sona eriyor.\n14 Mayıs 2026'da ise ciro 40.338,95 TL idi.\nVarsayım: Bugünün tarihi 25 Aralık 2026 olarak alındı.",
+  "sql": "SELECT ROUND(COALESCE(SUM(oi.quantity * oi.unit_price - oi.discount_amount), 0), 2) AS \"2026-05-14 cirosu (TL)\" FROM order_items oi JOIN orders o ON o.order_id = oi.order_id WHERE o.status <> 'cancelled' AND date(o.order_ts, '+3 hours') = '2026-05-14'",
+  "sorunlar": [],
+  "dolar": 0.00271075
+ },
+ {
+  "db": "ucuncu",
+  "canli": false,
+  "bugun": "2026-12-25",
+  "veri_sonu": "2026-05-15",
+  "soru": "Bugün kaç sipariş geldi?",
+  "tekrar": 1,
+  "sorulan_donemde_kayit": false,
+  "beklenen": [
+   [
+    14
+   ]
+  ],
+  "satirlar": [
+   [
+    14
+   ]
+  ],
+  "cevap": "Bugün hiç sipariş yok; sipariş verileri 15 Mayıs 2026'da sona eriyor.\n15 Mayıs 2026'da ise 14 sipariş geldi.\nVarsayım: Bugün 25 Aralık 2026 olarak alındı. İptal edilen siparişler dahildir.",
+  "sql": "SELECT COUNT(DISTINCT order_id) AS \"2026-05-15 sipariş sayısı\" FROM orders WHERE date(order_ts, '+3 hours') = '2026-05-15'",
+  "sorunlar": [],
+  "dolar": 0.00249475
+ },
+ {
+  "db": "ucuncu",
+  "canli": false,
+  "bugun": "2026-12-25",
+  "veri_sonu": "2026-05-15",
+  "soru": "Bu yılın mart ayında kaç sipariş geldi?",
+  "tekrar": 1,
+  "sorulan_donemde_kayit": true,
+  "beklenen": [
+   [
+    364
+   ]
+  ],
+  "satirlar": [
+   [
+    364
+   ]
+  ],
+  "cevap": "Mart 2026'da 364 sipariş geldi.\nVarsayım: Bugünün tarihi 25 Aralık 2026 olarak alındı. İptal edilen siparişler dahildir.",
+  "sql": "SELECT COUNT(DISTINCT order_id) AS \"Sipariş sayısı\" FROM orders WHERE strftime('%Y-%m', order_ts, '+3 hours') = '2026-03'",
+  "sorunlar": [],
+  "dolar": 0.00213575
+ },
+ {
+  "db": "ucuncu",
+  "canli": false,
+  "bugun": "2026-12-25",
+  "veri_sonu": "2026-05-15",
+  "soru": "geçen yılın martında ciro ne kadardı",
+  "tekrar": 1,
+  "sorulan_donemde_kayit": true,
+  "beklenen": [
+   [
+    1690259.28
+   ]
+  ],
+  "satirlar": [
+   [
+    1690259.28
+   ]
+  ],
+  "cevap": "Mart 2025'te ciro 1.690.259,28 TL idi.\nVarsayım: Bugün 25 Aralık 2026 kabul edilerek Mart 2025 alındı.",
+  "sql": "SELECT ROUND(COALESCE(SUM(oi.quantity * oi.unit_price - oi.discount_amount), 0), 2) AS \"Ciro\" FROM order_items oi JOIN orders o ON o.order_id = oi.order_id WHERE o.status <> 'cancelled' AND strftime('%Y-%m', o.order_ts, '+3 hours') = '2025-03'",
+  "sorunlar": [],
+  "dolar": 0.00247575
+ },
+ {
+  "db": "ucuncu",
+  "canli": false,
+  "bugun": "2026-12-25",
+  "veri_sonu": "2026-05-15",
+  "soru": "Bu yıl kaç sipariş geldi? > peki ciro?",
+  "tekrar": 1,
+  "sorulan_donemde_kayit": true,
+  "beklenen": [
+   [
+    22328200.91
+   ]
+  ],
+  "satirlar": [
+   [
+    22328200.91
+   ]
+  ],
+  "cevap": "Veriler 15 Mayıs 2026 tarihinde sona erdiği için yılın devamı eksiktir.\n2026'da ciro 22.328.200,91 TL oldu.\nVarsayım: Bugün 25 Aralık 2026 olarak alınmıştır.",
+  "sql": "SELECT ROUND(COALESCE(SUM(oi.quantity * oi.unit_price - oi.discount_amount), 0), 2) AS \"Ciro\" FROM orders o JOIN order_items oi ON oi.order_id = o.order_id WHERE o.status <> 'cancelled' AND strftime('%Y', o.order_ts, '+3 hours') = '2026'",
+  "sorunlar": [],
+  "dolar": 0.0039429
+ },
+ {
+  "db": "ucuncu",
+  "canli": false,
+  "bugun": "2026-12-25",
+  "veri_sonu": "2026-05-15",
+  "soru": "Geçen ay kaç sipariş verildi? > kaçı iptal olmuş?",
+  "tekrar": 1,
+  "sorulan_donemde_kayit": false,
+  "beklenen": [
+   [
+    38
+   ]
+  ],
+  "satirlar": [
+   [
+    38
+   ]
+  ],
+  "cevap": "Geçen ay iptal edilen sipariş olmadı; veriler 15 Mayıs 2026'da sona eriyor.\nNisan 2026'da ise 38 sipariş iptal edildi.\nVarsayım: Bugünün tarihi 25 Aralık 2026 olarak alındı.",
+  "sql": "SELECT COUNT(DISTINCT order_id) AS \"2026-04 iptal edilen sipariş sayısı\" FROM orders WHERE status = 'cancelled' AND strftime('%Y-%m', order_ts, '+3 hours') = '2026-04'",
+  "sorunlar": [],
+  "dolar": 0.0042192
+ },
+ {
+  "db": "ucuncu",
+  "canli": false,
+  "bugun": "2026-12-25",
+  "veri_sonu": "2026-05-15",
+  "soru": "Mart ayında kaç sipariş verildi?",
+  "tekrar": 1,
+  "sorulan_donemde_kayit": true,
+  "beklenen": [
+   [
+    364
+   ]
+  ],
+  "satirlar": [
+   [
+    364
+   ]
+  ],
+  "cevap": "Mart 2026'da 364 sipariş verildi.\nVarsayım: Mart 2026 esas alındı. İptal edilen siparişler dahildir.",
+  "sql": "SELECT COUNT(DISTINCT order_id) AS \"Sipariş sayısı\" FROM orders WHERE strftime('%Y-%m', order_ts, '+3 hours') = '2026-03'",
+  "sorunlar": [],
+  "dolar": 0.00210075
+ },
+ {
+  "db": "ucuncu",
+  "canli": false,
+  "bugun": "2026-12-25",
+  "veri_sonu": "2026-05-15",
+  "soru": "şubatta ciro ne kadardı",
+  "tekrar": 1,
+  "sorulan_donemde_kayit": true,
+  "beklenen": [
+   [
+    4314927.41
+   ]
+  ],
+  "satirlar": [
+   [
+    4314927.41
+   ]
+  ],
+  "cevap": "Şubat 2026'da ciro 4.314.927,41 TL idi.\nVarsayım: Şubat 2026 esas alındı.",
+  "sql": "SELECT ROUND(COALESCE(SUM(oi.quantity * oi.unit_price - oi.discount_amount), 0), 2) AS \"Ciro\" FROM order_items AS oi JOIN orders AS o ON o.order_id = oi.order_id WHERE o.status <> 'cancelled' AND strftime('%Y-%m', o.order_ts, '+3 hours') = '2026-02'",
+  "sorunlar": [],
+  "dolar": 0.00232675
+ },
+ {
+  "db": "ucuncu",
+  "canli": false,
+  "bugun": "2026-12-25",
+  "veri_sonu": "2026-05-15",
+  "soru": "Haziranda en çok satan ürün hangisiydi, kaç adet sattı?",
+  "tekrar": 1,
+  "sorulan_donemde_kayit": true,
+  "beklenen": [
+   [
+    "Tarih Kitabı Mini",
+    105
+   ]
+  ],
+  "satirlar": [
+   [
+    "Tarih Kitabı Mini",
+    105
+   ]
+  ],
+  "cevap": "Haziran 2025'te en çok satan ürün Tarih Kitabı Mini oldu; 105 adet satıldı.\nVarsayım: Haziran 2025 esas alındı. En çok satan ürün, iptal edilmemiş siparişlerde satılan adet toplamına göre belirlendi.",
+  "sql": "SELECT p.name AS \"Ürün\", SUM(oi.quantity) AS \"Satılan adet\" FROM order_items AS oi JOIN orders AS o ON o.order_id = oi.order_id JOIN products AS p ON p.product_id = oi.product_id WHERE o.status <> 'cancelled' AND strftime('%Y-%m', o.order_ts, '+3 hours') = '2025-06' GROUP BY p.product_id, p.name ORDER BY SUM(oi.quantity) DESC, p.product_id ASC LIMIT 1",
+  "sorunlar": [],
+  "dolar": 0.00279775
+ },
+ {
+  "db": "ucuncu",
+  "canli": false,
+  "bugun": "2026-12-25",
+  "veri_sonu": "2026-05-15",
+  "soru": "kasım ayında kaç sipariş iptal oldu",
+  "tekrar": 1,
+  "sorulan_donemde_kayit": true,
+  "beklenen": [
+   [
+    36
+   ]
+  ],
+  "satirlar": [
+   [
+    36
+   ]
+  ],
+  "cevap": "Kasım 2025'te 36 sipariş iptal edildi.\nVarsayım: Kasım 2025 esas alındı. İptal tarihi bulunmadığından sipariş tarihi kullanıldı.",
+  "sql": "SELECT COUNT(DISTINCT order_id) AS \"İptal edilen sipariş sayısı\" FROM orders WHERE status = 'cancelled' AND strftime('%Y-%m', order_ts, '+3 hours') = '2025-11'",
+  "sorunlar": [],
+  "dolar": 0.00235875
+ },
+ {
+  "db": "ucuncu",
+  "canli": false,
+  "bugun": "2026-12-25",
+  "veri_sonu": "2026-05-15",
+  "soru": "Şubatta kaç sipariş geldi? > peki martta?",
+  "tekrar": 1,
+  "sorulan_donemde_kayit": true,
+  "beklenen": [
+   [
+    364
+   ]
+  ],
+  "satirlar": [
+   [
+    364
+   ]
+  ],
+  "cevap": "Mart 2026'da 364 sipariş geldi.\nVarsayım: Mart 2026 esas alındı. İptal edilen siparişler de sayıldı.",
+  "sql": "SELECT COUNT(DISTINCT order_id) AS \"Sipariş sayısı\" FROM orders WHERE strftime('%Y-%m', order_ts, '+3 hours') = '2026-03'",
+  "sorunlar": [],
+  "dolar": 0.00382225
+ },
+ {
+  "db": "ucuncu",
+  "canli": false,
+  "bugun": "2026-12-25",
+  "veri_sonu": "2026-05-15",
+  "soru": "2025'te kaç sipariş geldi?",
+  "tekrar": 1,
+  "sorulan_donemde_kayit": true,
+  "beklenen": [
+   [
+    4003
+   ]
+  ],
+  "satirlar": [
+   [
+    4003
+   ]
+  ],
+  "cevap": "2025'te 4.003 sipariş geldi.\nVarsayım: İptal edilen siparişler dahildir.",
+  "sql": "SELECT COUNT(DISTINCT order_id) AS \"Sipariş sayısı\" FROM orders WHERE strftime('%Y', order_ts, '+3 hours') = '2025'",
+  "sorunlar": [],
+  "dolar": 0.00202075
+ },
+ {
+  "db": "ucuncu",
+  "canli": false,
+  "bugun": "2026-12-25",
+  "veri_sonu": "2026-05-15",
+  "soru": "2025'te kaç sipariş geldi? > peki ciro?",
+  "tekrar": 1,
+  "sorulan_donemde_kayit": true,
+  "beklenen": [
+   [
+    20647540.51
+   ]
+  ],
+  "satirlar": [
+   [
+    20647540.51
+   ]
+  ],
+  "cevap": "2025’te iptal edilmeyen siparişlerin cirosu 20.647.540,51 TL’dir.",
+  "sql": "SELECT ROUND(COALESCE(SUM(oi.quantity * oi.unit_price - oi.discount_amount), 0), 2) AS \"Ciro\" FROM order_items AS oi JOIN orders AS o ON o.order_id = oi.order_id WHERE o.status <> 'cancelled' AND strftime('%Y', o.order_ts, '+3 hours') = '2025'",
+  "sorunlar": [],
+  "dolar": 0.0032532
+ },
+ {
+  "db": "ucuncu",
+  "canli": false,
+  "bugun": "2026-12-25",
+  "veri_sonu": "2026-05-15",
+  "soru": "Bu yıl kaç sipariş geldi?",
+  "tekrar": 2,
+  "sorulan_donemde_kayit": true,
+  "beklenen": [
+   [
+    1602
+   ]
+  ],
+  "satirlar": [
+   [
+    1602
+   ]
+  ],
+  "cevap": "Sipariş verileri 15 Mayıs 2026 tarihinde sona eriyor; yılın devamı eksiktir.\n2026'da 1.602 sipariş geldi.\nVarsayım: Bugün 25 Aralık 2026 kabul edilmiştir. İptal edilen siparişler dahildir.",
+  "sql": "SELECT COUNT(DISTINCT order_id) AS \"Sipariş sayısı\" FROM orders WHERE strftime('%Y', order_ts, '+3 hours') = '2026'",
+  "sorunlar": [],
+  "dolar": 0.00177645
+ },
+ {
+  "db": "ucuncu",
+  "canli": false,
+  "bugun": "2026-12-25",
+  "veri_sonu": "2026-05-15",
+  "soru": "bu sene ciromuz ne kadar",
+  "tekrar": 2,
+  "sorulan_donemde_kayit": true,
+  "beklenen": [
+   [
+    22328200.91
+   ]
+  ],
+  "satirlar": [
+   [
+    22328200.91
+   ]
+  ],
+  "cevap": "Veriler 15 Mayıs 2026 tarihinde sona erdiği için yılın devamı eksiktir.\n2026 cirosu 22.328.200,91 TL.\nVarsayım: Bugün 25 Aralık 2026 kabul edilmiştir.",
+  "sql": "SELECT ROUND(COALESCE(SUM(oi.quantity * oi.unit_price - oi.discount_amount), 0), 2) AS \"Ciro\" FROM order_items AS oi JOIN orders AS o ON o.order_id = oi.order_id WHERE o.status <> 'cancelled' AND strftime('%Y', o.order_ts, '+3 hours') = '2026'",
+  "sorunlar": [],
+  "dolar": 0.0019355
+ },
+ {
+  "db": "ucuncu",
+  "canli": false,
+  "bugun": "2026-12-25",
+  "veri_sonu": "2026-05-15",
+  "soru": "Bu sene şu ana kadar aylık iptal sayılarımız ne? Sipariş ayına göre eskiden yeniye yaz.",
+  "tekrar": 2,
+  "sorulan_donemde_kayit": true,
+  "beklenen": [
+   [
+    "2026-01",
+    28
+   ],
+   [
+    "2026-02",
+    42
+   ],
+   [
+    "2026-03",
+    37
+   ],
+   [
+    "2026-04",
+    38
+   ],
+   [
+    "2026-05",
+    12
+   ]
+  ],
+  "satirlar": [
+   [
+    "2026-01",
+    28
+   ],
+   [
+    "2026-02",
+    42
+   ],
+   [
+    "2026-03",
+    37
+   ],
+   [
+    "2026-04",
+    38
+   ],
+   [
+    "2026-05",
+    12
+   ]
+  ],
+  "cevap": "Sipariş verileri 15 Mayıs 2026 tarihinde sona erdiği için sonraki dönem eksiktir.\n2026'da sipariş ayına göre iptal edilen sipariş sayıları:\n- Ocak 2026: 28 sipariş\n- Şubat 2026: 42 sipariş\n- Mart 2026: 37 sipariş\n- Nisan 2026: 38 sipariş\n- Mayıs 2026: 12 sipariş\nVarsayım: Bugün 25 Aralık 2026 olarak alınmıştır.",
+  "sql": "SELECT strftime('%Y-%m', order_ts, '+3 hours') AS \"Ay\", COUNT(DISTINCT CASE WHEN status = 'cancelled' THEN order_id END) AS \"İptal sayısı\" FROM orders WHERE datetime(order_ts, '+3 hours') >= '2026-01-01' AND datetime(order_ts, '+3 hours') < '2026-12-26' GROUP BY strftime('%Y-%m', order_ts, '+3 hours') ORDER BY \"Ay\" ASC",
+  "sorunlar": [],
+  "dolar": 0.0026104
+ },
+ {
+  "db": "ucuncu",
+  "canli": false,
+  "bugun": "2026-12-25",
+  "veri_sonu": "2026-05-15",
+  "soru": "Bu yıl en çok satan ürün hangisi, kaç adet sattı?",
+  "tekrar": 2,
+  "sorulan_donemde_kayit": true,
+  "beklenen": [
+   [
+    "Bluz K23",
+    28
+   ],
+   [
+    "Fular K03",
+    28
+   ]
+  ],
+  "satirlar": [
+   [
+    "Bluz K23",
+    28
+   ]
+  ],
+  "cevap": "Sipariş verileri 15 Mayıs 2026'da sona eriyor.\n2026'da en çok satan ürün, 28 adetle Bluz K23 oldu.\nVarsayım: Bugün 25 Aralık 2026 kabul edildi. En çok satan ürün, iptal edilmemiş siparişlerde satılan adede göre belirlendi.",
+  "sql": "SELECT p.name AS \"Ürün\", SUM(oi.quantity) AS \"Satılan adet\" FROM order_items AS oi JOIN orders AS o ON o.order_id = oi.order_id JOIN products AS p ON p.product_id = oi.product_id WHERE o.status <> 'cancelled' AND strftime('%Y', o.order_ts, '+3 hours') = '2026' GROUP BY p.product_id, p.name ORDER BY SUM(oi.quantity) DESC, p.product_id ASC LIMIT 1",
+  "sorunlar": [],
+  "dolar": 0.0022158
+ },
+ {
+  "db": "ucuncu",
+  "canli": false,
+  "bugun": "2026-12-25",
+  "veri_sonu": "2026-05-15",
+  "soru": "Bu yıl kuponla verilen kaç sipariş var? İptaller dahil.",
+  "tekrar": 2,
+  "sorulan_donemde_kayit": true,
+  "beklenen": [
+   [
+    644
+   ]
+  ],
+  "satirlar": [
+   [
+    644
+   ]
+  ],
+  "cevap": "Veriler 15 Mayıs 2026 tarihinde sona erdiği için yılın devamı eksiktir.\n2026'da, iptaller dahil kuponla verilen 644 sipariş var.\nVarsayım: Bugün 25 Aralık 2026 olarak alınmıştır. İptal edilen siparişler dahildir. Boş veya yalnızca boşluk içeren kuponlar kullanılmamış sayılmıştır.",
+  "sql": "SELECT COUNT(DISTINCT order_id) AS \"Kuponlu sipariş sayısı\" FROM orders WHERE strftime('%Y', order_ts, '+3 hours') = '2026' AND coupon_code IS NOT NULL AND TRIM(coupon_code) <> ''",
+  "sorunlar": [],
+  "dolar": 0.0020159
+ },
+ {
+  "db": "ucuncu",
+  "canli": false,
+  "bugun": "2026-12-25",
+  "veri_sonu": "2026-05-15",
+  "soru": "Yılbaşından bugüne kaç sipariş geldi?",
+  "tekrar": 2,
+  "sorulan_donemde_kayit": true,
+  "beklenen": [
+   [
+    1602
+   ]
+  ],
+  "satirlar": [
+   [
+    1602
+   ]
+  ],
+  "cevap": "Sipariş verileri 15 Mayıs 2026 tarihinde sona eriyor; dönemin devamı eksiktir.\n2026'da 1.602 sipariş geldi.\nVarsayım: Bugün 25 Aralık 2026 olarak alınmıştır. İptal edilen siparişler dahildir.",
+  "sql": "SELECT COUNT(DISTINCT order_id) AS \"Sipariş sayısı\" FROM orders WHERE datetime(order_ts, '+3 hours') >= '2026-01-01 00:00:00' AND datetime(order_ts, '+3 hours') < '2026-12-26 00:00:00'",
+  "sorunlar": [],
+  "dolar": 0.0019756500000000002
+ },
+ {
+  "db": "ucuncu",
+  "canli": false,
+  "bugun": "2026-12-25",
+  "veri_sonu": "2026-05-15",
+  "soru": "Geçen yıl kaç sipariş iptal edildi?",
+  "tekrar": 2,
+  "sorulan_donemde_kayit": true,
+  "beklenen": [
+   [
+    336
+   ]
+  ],
+  "satirlar": [
+   [
+    336
+   ]
+  ],
+  "cevap": "2025'te 336 sipariş iptal edildi.\nVarsayım: Bugün 25 Aralık 2026 kabul edilerek geçen yıl 2025 olarak alındı. İptal tarihi bulunmadığından sipariş tarihi esas alındı.",
+  "sql": "SELECT COUNT(DISTINCT order_id) AS \"İptal edilen sipariş sayısı\" FROM orders WHERE status = 'cancelled' AND strftime('%Y', order_ts, '+3 hours') = '2025'",
+  "sorunlar": [],
+  "dolar": 0.0016366500000000001
+ },
+ {
+  "db": "ucuncu",
+  "canli": false,
+  "bugun": "2026-12-25",
+  "veri_sonu": "2026-05-15",
+  "soru": "gecen sene toplam ciro ne kadardi",
+  "tekrar": 2,
+  "sorulan_donemde_kayit": true,
+  "beklenen": [
+   [
+    20647540.51
+   ]
+  ],
+  "satirlar": [
+   [
+    20647540.51
+   ]
+  ],
+  "cevap": "2025'te toplam ciro 20.647.540,51 TL idi.\nVarsayım: Bugün 25 Aralık 2026 kabul edilerek geçen yıl 2025 olarak alındı.",
+  "sql": "SELECT ROUND(COALESCE(SUM(oi.quantity * oi.unit_price - oi.discount_amount), 0), 2) AS \"Ciro\" FROM order_items AS oi JOIN orders AS o ON o.order_id = oi.order_id WHERE o.status <> 'cancelled' AND strftime('%Y', o.order_ts, '+3 hours') = '2025'",
+  "sorunlar": [],
+  "dolar": 0.0017446
+ },
+ {
+  "db": "ucuncu",
+  "canli": false,
+  "bugun": "2026-12-25",
+  "veri_sonu": "2026-05-15",
+  "soru": "Bu ay kaç sipariş geldi?",
+  "tekrar": 2,
+  "sorulan_donemde_kayit": false,
+  "beklenen": [
+   [
+    186
+   ]
+  ],
+  "satirlar": [
+   [
+    186
+   ]
+  ],
+  "cevap": "Bu ay hiç sipariş yok; sipariş verileri 15 Mayıs 2026'da bitiyor.\nMayıs 2026'da ise 186 sipariş geldi.\nVarsayım: Bugün 25 Aralık 2026 olarak alındı. İptal edilen siparişler dahildir.",
+  "sql": "SELECT COUNT(DISTINCT order_id) AS \"2026-05 sipariş sayısı\" FROM orders WHERE strftime('%Y-%m', order_ts, '+3 hours') = '2026-05'",
+  "sorunlar": [],
+  "dolar": 0.00183745
+ },
+ {
+  "db": "ucuncu",
+  "canli": false,
+  "bugun": "2026-12-25",
+  "veri_sonu": "2026-05-15",
+  "soru": "bu ay ne kadar ciro yaptık",
+  "tekrar": 2,
+  "sorulan_donemde_kayit": false,
+  "beklenen": [
+   [
+    2638504.97
+   ]
+  ],
+  "satirlar": [
+   [
+    2638504.97
+   ]
+  ],
+  "cevap": "Bu ay hiç sipariş yok; veriler 15 Mayıs 2026'da sona eriyor.\nMayıs 2026'da ise ciro 2.638.504,97 TL idi.\nVarsayım: Bugünün tarihi 25 Aralık 2026 olarak alınmıştır.",
+  "sql": "SELECT ROUND(COALESCE(SUM(oi.quantity * oi.unit_price - oi.discount_amount), 0), 2) AS \"2026-05 cirosu\" FROM order_items oi JOIN orders o ON o.order_id = oi.order_id WHERE o.status <> 'cancelled' AND strftime('%Y-%m', o.order_ts, '+3 hours') = '2026-05'",
+  "sorunlar": [],
+  "dolar": 0.0020925
+ },
+ {
+  "db": "ucuncu",
+  "canli": false,
+  "bugun": "2026-12-25",
+  "veri_sonu": "2026-05-15",
+  "soru": "Geçen ay kaç sipariş verildi?",
+  "tekrar": 2,
+  "sorulan_donemde_kayit": false,
+  "beklenen": [
+   [
+    375
+   ]
+  ],
+  "satirlar": [
+   [
+    375
+   ]
+  ],
+  "cevap": "Geçen ay hiç sipariş verilmedi; veriler 15 Mayıs 2026 tarihinde sona eriyor.\nNisan 2026'da ise 375 sipariş verildi.\nVarsayım: Bugün 25 Aralık 2026 olarak alınmıştır. İptal edilen siparişler dahildir.",
+  "sql": "SELECT COUNT(DISTINCT order_id) AS \"2026-04 sipariş sayısı\" FROM orders WHERE order_ts >= datetime('2026-04-01', '-3 hours') AND order_ts < datetime('2026-05-01', '-3 hours')",
+  "sorunlar": [],
+  "dolar": 0.0019386
+ },
+ {
+  "db": "ucuncu",
+  "canli": false,
+  "bugun": "2026-12-25",
+  "veri_sonu": "2026-05-15",
+  "soru": "Geçen ayın cirosu ne kadar?",
+  "tekrar": 2,
+  "sorulan_donemde_kayit": false,
+  "beklenen": [
+   [
+    5818086.54
+   ]
+  ],
+  "satirlar": [
+   [
+    5818086.54
+   ]
+  ],
+  "cevap": "Geçen ay hiç sipariş yok; veriler 15 Mayıs 2026'da bitiyor.\nNisan 2026'da ise ciro 5.818.086,54 TL idi.\nVarsayım: Bugünün tarihi 25 Aralık 2026 olarak alındı.",
+  "sql": "SELECT ROUND(COALESCE(SUM(oi.quantity * oi.unit_price - oi.discount_amount), 0), 2) AS \"2026 Nisan cirosu\" FROM order_items AS oi JOIN orders AS o ON o.order_id = oi.order_id WHERE o.status <> 'cancelled' AND date(o.order_ts, '+3 hours') >= '2026-04-01' AND date(o.order_ts, '+3 hours') < '2026-05-01'",
+  "sorunlar": [],
+  "dolar": 0.00221365
+ },
+ {
+  "db": "ucuncu",
+  "canli": false,
+  "bugun": "2026-12-25",
+  "veri_sonu": "2026-05-15",
+  "soru": "geçen ay en çok hangi ürünü satmışız, kaç adet",
+  "tekrar": 2,
+  "sorulan_donemde_kayit": false,
+  "beklenen": [
+   [
+    "Dolma Kalem K22",
+    15
+   ],
+   [
+    "Uçlu Kalem K19",
+    15
+   ]
+  ],
+  "satirlar": [
+   [
+    "Dolma Kalem K22",
+    15
+   ]
+  ],
+  "cevap": "Geçen ay hiç sipariş yok; veriler 15 Mayıs 2026'da sona eriyor.\nNisan 2026'da ise en çok Dolma Kalem K22 satılmış: 15 adet.\nVarsayım: Bugünün tarihi 25 Aralık 2026 olarak alındı. En çok satan ürün, iptal edilmemiş siparişlerde satılan adet üzerinden belirlendi.",
+  "sql": "SELECT p.name AS \"Ürün\", SUM(oi.quantity) AS \"2026-04 satış adedi\" FROM order_items AS oi JOIN orders AS o ON o.order_id = oi.order_id JOIN products AS p ON p.product_id = oi.product_id WHERE o.status <> 'cancelled' AND strftime('%Y-%m', o.order_ts, '+3 hours') = '2026-04' GROUP BY p.product_id, p.name ORDER BY SUM(oi.quantity) DESC, p.name ASC, p.product_id ASC LIMIT 1",
+  "sorunlar": [],
+  "dolar": 0.00248475
+ },
+ {
+  "db": "ucuncu",
+  "canli": false,
+  "bugun": "2026-12-25",
+  "veri_sonu": "2026-05-15",
+  "soru": "Bu çeyrekte kaç sipariş geldi?",
+  "tekrar": 2,
+  "sorulan_donemde_kayit": false,
+  "beklenen": [
+   [
+    561
+   ]
+  ],
+  "satirlar": [
+   [
+    561
+   ]
+  ],
+  "cevap": "Bu çeyrekte hiç sipariş yok; sipariş verileri 15 Mayıs 2026'da sona eriyor.\n2026'nın ikinci çeyreğinde ise 561 sipariş geldi.\nVarsayım: Bugün 25 Aralık 2026 olarak alınmıştır. İptal edilen siparişler dahildir.",
+  "sql": "SELECT COUNT(DISTINCT order_id) AS \"2026 ikinci çeyrek sipariş sayısı\" FROM orders WHERE datetime(order_ts, '+3 hours') >= '2026-04-01' AND datetime(order_ts, '+3 hours') < '2026-07-01'",
+  "sorunlar": [],
+  "dolar": 0.0020215999999999997
+ },
+ {
+  "db": "ucuncu",
+  "canli": false,
+  "bugun": "2026-12-25",
+  "veri_sonu": "2026-05-15",
+  "soru": "Geçen çeyrekte toplam kaç adet ürün sattık?",
+  "tekrar": 2,
+  "sorulan_donemde_kayit": false,
+  "beklenen": [
+   [
+    3911
+   ]
+  ],
+  "satirlar": [
+   [
+    3911
+   ]
+  ],
+  "cevap": "Geçen çeyrekte ürün satışı yoktur; veriler 15 Mayıs 2026'da sona ermektedir.\n2026'nın ilk çeyreğinde ise 3.911 adet ürün satıldı.\nVarsayım: Bugünün tarihi 25 Aralık 2026 olarak alındı. Satılan adetlere iptal edilmiş siparişler dahil edilmedi.",
+  "sql": "SELECT COALESCE(SUM(oi.quantity), 0) AS \"2026 ilk çeyrek satılan ürün adedi\" FROM order_items oi JOIN orders o ON o.order_id = oi.order_id WHERE o.status <> 'cancelled' AND datetime(o.order_ts, '+3 hours') >= '2026-01-01' AND datetime(o.order_ts, '+3 hours') < '2026-04-01'",
+  "sorunlar": [],
+  "dolar": 0.0022938000000000004
+ },
+ {
+  "db": "ucuncu",
+  "canli": false,
+  "bugun": "2026-12-25",
+  "veri_sonu": "2026-05-15",
+  "soru": "Geçen hafta pazartesiden pazara kaç sipariş geldi?",
+  "tekrar": 2,
+  "sorulan_donemde_kayit": false,
+  "beklenen": [
+   [
+    96
+   ]
+  ],
+  "satirlar": [
+   [
+    96
+   ]
+  ],
+  "cevap": "Geçen hafta sipariş yoktur; veriler 15 Mayıs 2026'da sona eriyor.\n4-10 Mayıs 2026'da ise 96 sipariş geldi.\nVarsayım: Bugünün tarihi 25 Aralık 2026 olarak alındı. İptal edilen siparişler dahildir.",
+  "sql": "SELECT COUNT(DISTINCT order_id) AS \"4-10 Mayıs 2026 sipariş sayısı\" FROM orders WHERE datetime(order_ts, '+3 hours') >= '2026-05-04' AND datetime(order_ts, '+3 hours') < '2026-05-11'",
+  "sorunlar": [],
+  "dolar": 0.00208485
+ },
+ {
+  "db": "ucuncu",
+  "canli": false,
+  "bugun": "2026-12-25",
+  "veri_sonu": "2026-05-15",
+  "soru": "Son 30 günde kaç sipariş verildi?",
+  "tekrar": 2,
+  "sorulan_donemde_kayit": false,
+  "beklenen": [
+   [
+    376
+   ]
+  ],
+  "satirlar": [
+   [
+    376
+   ]
+  ],
+  "cevap": "Son 30 günde hiç sipariş yok; veriler 15 Mayıs 2026'da sona eriyor.\n16 Nisan–15 Mayıs 2026'da ise 376 sipariş verildi.\nVarsayım: Bugün 25 Aralık 2026 olarak alındı. İptal edilen siparişler dahildir.",
+  "sql": "SELECT COUNT(DISTINCT order_id) AS \"16 Nisan–15 Mayıs 2026 sipariş sayısı\" FROM orders WHERE date(order_ts, '+3 hours') BETWEEN '2026-04-16' AND '2026-05-15'",
+  "sorunlar": [],
+  "dolar": 0.00200565
+ },
+ {
+  "db": "ucuncu",
+  "canli": false,
+  "bugun": "2026-12-25",
+  "veri_sonu": "2026-05-15",
+  "soru": "Son 7 günün cirosu ne kadar?",
+  "tekrar": 2,
+  "sorulan_donemde_kayit": false,
+  "beklenen": [
+   [
+    1338185.94
+   ]
+  ],
+  "satirlar": [
+   [
+    1338185.94
+   ]
+  ],
+  "cevap": "Son 7 günde hiç sipariş yoktur; veriler 15 Mayıs 2026'da sona ermektedir.\n9-15 Mayıs 2026'da ise ciro 1.338.185,94 TL'dir.\nVarsayım: Bugün 25 Aralık 2026'dır. Son 7 güne bugün dahildir.",
+  "sql": "SELECT ROUND(COALESCE(SUM(oi.quantity * oi.unit_price - oi.discount_amount), 0), 2) AS \"9-15 Mayıs 2026 cirosu\" FROM orders o JOIN order_items oi ON oi.order_id = o.order_id WHERE o.status <> 'cancelled' AND datetime(o.order_ts, '+3 hours') >= '2026-05-09' AND datetime(o.order_ts, '+3 hours') < '2026-05-16'",
+  "sorunlar": [],
+  "dolar": 0.00236365
+ },
+ {
+  "db": "ucuncu",
+  "canli": false,
+  "bugun": "2026-12-25",
+  "veri_sonu": "2026-05-15",
+  "soru": "Dün kaç sipariş geldi?",
+  "tekrar": 2,
+  "sorulan_donemde_kayit": false,
+  "beklenen": [
+   [
+    8
+   ]
+  ],
+  "satirlar": [
+   [
+    8
+   ]
+  ],
+  "cevap": "Dün hiç sipariş yok; veriler 15 Mayıs 2026'da sona eriyor.\n14 Mayıs 2026'da ise 8 sipariş geldi.\nVarsayım: Bugün 25 Aralık 2026 olarak alınmıştır. İptal edilen siparişler dahildir.",
+  "sql": "SELECT COUNT(DISTINCT order_id) AS \"2026-05-14 sipariş sayısı\" FROM orders WHERE date(order_ts, '+3 hours') = '2026-05-14'",
+  "sorunlar": [],
+  "dolar": 0.0018404
+ },
+ {
+  "db": "ucuncu",
+  "canli": false,
+  "bugun": "2026-12-25",
+  "veri_sonu": "2026-05-15",
+  "soru": "dünkü ciro kaç tl",
+  "tekrar": 2,
+  "sorulan_donemde_kayit": false,
+  "beklenen": [
+   [
+    40338.95
+   ]
+  ],
+  "satirlar": [
+   [
+    40338.95
+   ]
+  ],
+  "cevap": "Dün hiç sipariş yok; veriler 15 Mayıs 2026'da bitiyor.\n14 Mayıs 2026'da ise ciro 40.338,95 TL idi.\nVarsayım: Bugünün tarihi 25 Aralık 2026 olarak alındı.",
+  "sql": "SELECT ROUND(COALESCE(SUM(oi.quantity * oi.unit_price - oi.discount_amount), 0), 2) AS \"2026-05-14 cirosu (TL)\" FROM order_items AS oi JOIN orders AS o ON o.order_id = oi.order_id WHERE o.status <> 'cancelled' AND date(o.order_ts, '+3 hours') = '2026-05-14'",
+  "sorunlar": [],
+  "dolar": 0.0021164
+ },
+ {
+  "db": "ucuncu",
+  "canli": false,
+  "bugun": "2026-12-25",
+  "veri_sonu": "2026-05-15",
+  "soru": "Bugün kaç sipariş geldi?",
+  "tekrar": 2,
+  "sorulan_donemde_kayit": false,
+  "beklenen": [
+   [
+    14
+   ]
+  ],
+  "satirlar": [
+   [
+    14
+   ]
+  ],
+  "cevap": "Bugün hiç sipariş gelmedi; veriler 15 Mayıs 2026'da sona eriyor.\n15 Mayıs 2026'da ise 14 sipariş geldi.\nVarsayım: Bugün 25 Aralık 2026 olarak alınmıştır. İptal edilen siparişler dahildir.",
+  "sql": "SELECT COUNT(DISTINCT order_id) AS \"2026-05-15 sipariş sayısı\" FROM orders WHERE date(order_ts, '+3 hours') = '2026-05-15'",
+  "sorunlar": [],
+  "dolar": 0.00186145
+ },
+ {
+  "db": "ucuncu",
+  "canli": false,
+  "bugun": "2026-12-25",
+  "veri_sonu": "2026-05-15",
+  "soru": "Bu yılın mart ayında kaç sipariş geldi?",
+  "tekrar": 2,
+  "sorulan_donemde_kayit": true,
+  "beklenen": [
+   [
+    364
+   ]
+  ],
+  "satirlar": [
+   [
+    364
+   ]
+  ],
+  "cevap": "Mart 2026'da 364 sipariş geldi.\nVarsayım: Bugün 25 Aralık 2026 olarak alındı. İptal edilen siparişler de sayıldı.",
+  "sql": "SELECT COUNT(DISTINCT order_id) AS \"Sipariş sayısı\" FROM orders WHERE strftime('%Y-%m', order_ts, '+3 hours') = '2026-03'",
+  "sorunlar": [],
+  "dolar": 0.0016565999999999998
+ },
+ {
+  "db": "ucuncu",
+  "canli": false,
+  "bugun": "2026-12-25",
+  "veri_sonu": "2026-05-15",
+  "soru": "geçen yılın martında ciro ne kadardı",
+  "tekrar": 2,
+  "sorulan_donemde_kayit": true,
+  "beklenen": [
+   [
+    1690259.28
+   ]
+  ],
+  "satirlar": [
+   [
+    1690259.28
+   ]
+  ],
+  "cevap": "Mart 2025'te ciro 1.690.259,28 TL idi.\nVarsayım: Bugün 25 Aralık 2026 kabul edilerek Mart 2025 esas alındı.",
+  "sql": "SELECT ROUND(COALESCE(SUM(oi.quantity * oi.unit_price - oi.discount_amount), 0), 2) AS \"Ciro\" FROM order_items AS oi JOIN orders AS o ON o.order_id = oi.order_id WHERE o.status <> 'cancelled' AND strftime('%Y-%m', o.order_ts, '+3 hours') = '2025-03'",
+  "sorunlar": [],
+  "dolar": 0.0018646
+ },
+ {
+  "db": "ucuncu",
+  "canli": false,
+  "bugun": "2026-12-25",
+  "veri_sonu": "2026-05-15",
+  "soru": "Bu yıl kaç sipariş geldi? > peki ciro?",
+  "tekrar": 2,
+  "sorulan_donemde_kayit": true,
+  "beklenen": [
+   [
+    22328200.91
+   ]
+  ],
+  "satirlar": [
+   [
+    22328200.91
+   ]
+  ],
+  "cevap": "Veriler 15 Mayıs 2026 tarihinde sona erdiği için yılın devamı eksiktir.\n2026'da ciro 22.328.200,91 TL oldu.\nVarsayım: Bugün 25 Aralık 2026 olarak alınmıştır.",
+  "sql": "SELECT ROUND(COALESCE(SUM(oi.quantity * oi.unit_price - oi.discount_amount), 0), 2) AS \"Ciro\" FROM order_items AS oi JOIN orders AS o ON o.order_id = oi.order_id WHERE o.status <> 'cancelled' AND strftime('%Y', o.order_ts, '+3 hours') = '2026'",
+  "sorunlar": [],
+  "dolar": 0.00382115
+ },
+ {
+  "db": "ucuncu",
+  "canli": false,
+  "bugun": "2026-12-25",
+  "veri_sonu": "2026-05-15",
+  "soru": "Geçen ay kaç sipariş verildi? > kaçı iptal olmuş?",
+  "tekrar": 2,
+  "sorulan_donemde_kayit": false,
+  "beklenen": [
+   [
+    38
+   ]
+  ],
+  "satirlar": [
+   [
+    38
+   ]
+  ],
+  "cevap": "Nisan 2026'da 38 sipariş iptal edildi.\nVarsayım: Nisan 2026 siparişleri esas alındı. Yalnızca iptal edilen siparişler sayıldı.",
+  "sql": "SELECT COUNT(DISTINCT order_id) AS \"İptal edilen sipariş sayısı\" FROM orders WHERE strftime('%Y-%m', order_ts, '+3 hours') = '2026-04' AND status = 'cancelled'",
+  "sorunlar": [],
+  "dolar": 0.0041212
+ },
+ {
+  "db": "ucuncu",
+  "canli": false,
+  "bugun": "2026-12-25",
+  "veri_sonu": "2026-05-15",
+  "soru": "Mart ayında kaç sipariş verildi?",
+  "tekrar": 2,
+  "sorulan_donemde_kayit": true,
+  "beklenen": [
+   [
+    364
+   ]
+  ],
+  "satirlar": [
+   [
+    364
+   ]
+  ],
+  "cevap": "Mart 2026'da 364 sipariş verildi.\nVarsayım: Mart 2026 esas alındı. İptal edilen siparişler dahildir.",
+  "sql": "SELECT COUNT(DISTINCT order_id) AS \"Sipariş sayısı\" FROM orders WHERE strftime('%Y-%m', order_ts, '+3 hours') = '2026-03'",
+  "sorunlar": [],
+  "dolar": 0.0014785
+ },
+ {
+  "db": "ucuncu",
+  "canli": false,
+  "bugun": "2026-12-25",
+  "veri_sonu": "2026-05-15",
+  "soru": "şubatta ciro ne kadardı",
+  "tekrar": 2,
+  "sorulan_donemde_kayit": true,
+  "beklenen": [
+   [
+    4314927.41
+   ]
+  ],
+  "satirlar": [
+   [
+    4314927.41
+   ]
+  ],
+  "cevap": "Şubat 2026'da ciro 4.314.927,41 TL idi.\nVarsayım: Şubat 2026 olarak alındı.",
+  "sql": "SELECT ROUND(COALESCE(SUM(oi.quantity * oi.unit_price - oi.discount_amount), 0), 2) AS \"Ciro\" FROM order_items AS oi JOIN orders AS o ON o.order_id = oi.order_id WHERE o.status <> 'cancelled' AND strftime('%Y-%m', o.order_ts, '+3 hours') = '2026-02'",
+  "sorunlar": [],
+  "dolar": 0.0017045
+ },
+ {
+  "db": "ucuncu",
+  "canli": false,
+  "bugun": "2026-12-25",
+  "veri_sonu": "2026-05-15",
+  "soru": "Haziranda en çok satan ürün hangisiydi, kaç adet sattı?",
+  "tekrar": 2,
+  "sorulan_donemde_kayit": true,
+  "beklenen": [
+   [
+    "Tarih Kitabı Mini",
+    105
+   ]
+  ],
+  "satirlar": [
+   [
+    "Tarih Kitabı Mini",
+    105
+   ]
+  ],
+  "cevap": "Haziran 2025'te en çok satan ürün, 105 adetle Tarih Kitabı Mini oldu.\nVarsayım: Haziran 2025 esas alındı. En çok satan ürün, iptal edilmemiş siparişlerde satılan adet üzerinden belirlendi.",
+  "sql": "SELECT p.name AS \"Ürün\", SUM(oi.quantity) AS \"Satılan adet\" FROM order_items oi JOIN orders o ON o.order_id = oi.order_id JOIN products p ON p.product_id = oi.product_id WHERE o.status <> 'cancelled' AND strftime('%Y-%m', o.order_ts, '+3 hours') = '2025-06' GROUP BY p.product_id, p.name ORDER BY SUM(oi.quantity) DESC, p.name ASC, p.product_id ASC LIMIT 1",
+  "sorunlar": [],
+  "dolar": 0.00201095
+ },
+ {
+  "db": "ucuncu",
+  "canli": false,
+  "bugun": "2026-12-25",
+  "veri_sonu": "2026-05-15",
+  "soru": "kasım ayında kaç sipariş iptal oldu",
+  "tekrar": 2,
+  "sorulan_donemde_kayit": true,
+  "beklenen": [
+   [
+    36
+   ]
+  ],
+  "satirlar": [
+   [
+    36
+   ]
+  ],
+  "cevap": "Kasım 2025'te 36 sipariş iptal edildi.\nVarsayım: Kasım 2025 esas alındı.",
+  "sql": "SELECT COUNT(DISTINCT order_id) AS \"İptal edilen sipariş sayısı\" FROM orders WHERE status = 'cancelled' AND strftime('%Y-%m', order_ts, '+3 hours') = '2025-11'",
+  "sorunlar": [],
+  "dolar": 0.00165055
+ },
+ {
+  "db": "ucuncu",
+  "canli": false,
+  "bugun": "2026-12-25",
+  "veri_sonu": "2026-05-15",
+  "soru": "Şubatta kaç sipariş geldi? > peki martta?",
+  "tekrar": 2,
+  "sorulan_donemde_kayit": true,
+  "beklenen": [
+   [
+    364
+   ]
+  ],
+  "satirlar": [
+   [
+    364
+   ]
+  ],
+  "cevap": "Mart 2026'da 364 sipariş geldi.\nVarsayım: Mart ayı için 2026 yılı esas alındı. İptal edilen siparişler dahildir.",
+  "sql": "SELECT COUNT(DISTINCT order_id) AS \"Sipariş sayısı\" FROM orders WHERE strftime('%Y-%m', order_ts, '+3 hours') = '2026-03'",
+  "sorunlar": [],
+  "dolar": 0.003242
+ },
+ {
+  "db": "ucuncu",
+  "canli": false,
+  "bugun": "2026-12-25",
+  "veri_sonu": "2026-05-15",
+  "soru": "2025'te kaç sipariş geldi?",
+  "tekrar": 2,
+  "sorulan_donemde_kayit": true,
+  "beklenen": [
+   [
+    4003
+   ]
+  ],
+  "satirlar": [
+   [
+    4003
+   ]
+  ],
+  "cevap": "2025'te 4.003 sipariş geldi.\nVarsayım: İptal edilen siparişler dahildir.",
+  "sql": "SELECT COUNT(DISTINCT order_id) AS \"Sipariş sayısı\" FROM orders WHERE strftime('%Y', order_ts, '+3 hours') = '2025'",
+  "sorunlar": [],
+  "dolar": 0.0013966
+ },
+ {
+  "db": "ucuncu",
+  "canli": false,
+  "bugun": "2026-12-25",
+  "veri_sonu": "2026-05-15",
+  "soru": "2025'te kaç sipariş geldi? > peki ciro?",
+  "tekrar": 2,
+  "sorulan_donemde_kayit": true,
+  "beklenen": [
+   [
+    20647540.51
+   ]
+  ],
+  "satirlar": [
+   [
+    20647540.51
+   ]
+  ],
+  "cevap": "2025'te iptal edilmeyen siparişlerin cirosu 20.647.540,51 TL oldu.",
+  "sql": "SELECT ROUND(COALESCE(SUM(oi.quantity * oi.unit_price - oi.discount_amount), 0), 2) AS \"Ciro\" FROM orders AS o JOIN order_items AS oi ON oi.order_id = o.order_id WHERE o.status <> 'cancelled' AND strftime('%Y', o.order_ts, '+3 hours') = '2025'",
+  "sorunlar": [],
+  "dolar": 0.0032402
+ }
+]

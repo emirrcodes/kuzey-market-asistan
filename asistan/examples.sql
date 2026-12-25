@@ -1,7 +1,7 @@
 -- Örnek soru-SQL havuzu. Her soruda en benzer birkaçı modele gösterilir (examples.py).
 -- Test sorularından bağımsız yazıldı. {year} (en çok siparişin olduğu yıl) ve {today} (son sipariş günü) çalışma anında veritabanından doldurulur.
 
--- Soru: Eylül ayında en yoğun gün hangisiydi, o gün kaç sipariş geldi?
+-- Soru: {year} eylülünde en yoğun gün hangisiydi, o gün kaç sipariş geldi?
 SELECT date(order_ts, '+3 hours') AS "Gün", COUNT(*) AS "Sipariş sayısı"
 FROM orders
 WHERE strftime('%Y-%m', order_ts, '+3 hours') = '{year}-09'
@@ -21,7 +21,7 @@ SELECT CASE WHEN strftime('%H', order_ts, '+3 hours') < '12' THEN 'Öğleden ön
 FROM orders
 GROUP BY 1 ORDER BY 2 DESC;
 
--- Soru: Çeyrek çeyrek sipariş sayıları nasıl?
+-- Soru: {year} yılında çeyrek çeyrek sipariş sayıları nasıl?
 SELECT strftime('%Y', order_ts, '+3 hours') || '-Q' || ((strftime('%m', order_ts, '+3 hours') + 2) / 3) AS "Çeyrek",
     COUNT(*) AS "Sipariş sayısı"
 FROM orders
@@ -38,7 +38,7 @@ SELECT date(MIN(order_ts), '+3 hours') AS "En eski bekleyen sipariş"
 FROM orders
 WHERE status = 'pending';
 
--- Soru: İptal oranımız aylara göre yüzde kaç?
+-- Soru: {year} yılında iptal oranımız aylara göre yüzde kaç?
 SELECT strftime('%Y-%m', order_ts, '+3 hours') AS "Ay",
     ROUND(100.0 * SUM(status = 'cancelled') / COUNT(*), 2) AS "İptal oranı (%)"
 FROM orders
@@ -50,7 +50,7 @@ SELECT ROUND(100.0 * SUM(shipping_fee = 0) / COUNT(*), 2) AS "Ücretsiz kargo pa
 FROM orders
 WHERE status <> 'cancelled';
 
--- Soru: Yılın en çok ciro yapılan 3 günü hangileri?
+-- Soru: {year} yılının en çok ciro yapılan 3 günü hangileri?
 SELECT date(o.order_ts, '+3 hours') AS "Gün", ROUND(SUM(oi.quantity * oi.unit_price - oi.discount_amount), 2) AS "Ciro"
 FROM orders o JOIN order_items oi ON oi.order_id = o.order_id
 WHERE o.status <> 'cancelled' AND strftime('%Y', o.order_ts, '+3 hours') = '{year}'
@@ -77,7 +77,7 @@ SELECT yil AS "Yıl", ROUND(ciro, 2) AS "Ciro",
     ROUND(100.0 * (ciro - LAG(ciro) OVER (ORDER BY yil)) / LAG(ciro) OVER (ORDER BY yil), 2) AS "Değişim (%)"
 FROM yillik ORDER BY yil;
 
--- Soru: Yıl başından itibaren birikimli ciro ay ay nasıl ilerledi?
+-- Soru: {year} başından itibaren birikimli ciro ay ay nasıl ilerledi?
 WITH aylik AS (
     SELECT strftime('%Y-%m', o.order_ts, '+3 hours') AS ay, SUM(oi.quantity * oi.unit_price - oi.discount_amount) AS ciro
     FROM orders o JOIN order_items oi ON oi.order_id = o.order_id
@@ -98,7 +98,7 @@ FROM (SELECT COUNT(DISTINCT oi.product_id) AS cesit
       FROM orders o JOIN order_items oi ON oi.order_id = o.order_id
       WHERE o.status <> 'cancelled' GROUP BY o.order_id);
 
--- Soru: Nisan ayının net cirosu ne kadar?
+-- Soru: {year} nisan ayının net cirosu ne kadar?
 SELECT ROUND(COALESCE(SUM(oi.quantity * oi.unit_price - oi.discount_amount - COALESCE(ret.iade, 0)), 0), 2) AS "Net ciro"
 FROM orders o JOIN order_items oi ON oi.order_id = o.order_id
 LEFT JOIN (SELECT order_item_id, SUM(refund_amount) AS iade FROM returns GROUP BY 1) ret ON ret.order_item_id = oi.order_item_id
@@ -117,7 +117,7 @@ SELECT COUNT(*) AS "İade sayısı"
 FROM returns ret JOIN order_items oi ON oi.order_item_id = ret.order_item_id JOIN orders o ON o.order_id = oi.order_id
 WHERE julianday(ret.return_date) - julianday(date(o.order_ts, '+3 hours')) > 30;
 
--- Soru: Ağustosta yapılan iadelerin yüzde kaçı yine ağustosta verilen siparişlerden?
+-- Soru: {year} ağustosunda yapılan iadelerin yüzde kaçı yine ağustosta verilen siparişlerden?
 SELECT ROUND(100.0 * SUM(strftime('%Y-%m', o.order_ts, '+3 hours') = '{year}-08') / COUNT(*), 2) AS "Oran (%)"
 FROM returns ret JOIN order_items oi ON oi.order_item_id = ret.order_item_id JOIN orders o ON o.order_id = oi.order_id
 WHERE strftime('%Y-%m', ret.return_date) = '{year}-08';
@@ -173,7 +173,7 @@ FROM (SELECT o.customer_id FROM orders o JOIN customers c ON c.customer_id = o.c
       WHERE c.is_deleted = 0 AND o.status <> 'cancelled'
       GROUP BY o.customer_id, date(o.order_ts, '+3 hours') HAVING COUNT(*) > 1);
 
--- Soru: Aylara göre yeni üye sayısı nedir?
+-- Soru: {year} yılında aylara göre yeni üye sayısı nedir?
 SELECT strftime('%Y-%m', signup_date) AS "Ay", COUNT(*) AS "Yeni üye"
 FROM customers
 WHERE is_deleted = 0 AND strftime('%Y', signup_date) = '{year}'
@@ -218,7 +218,7 @@ WHERE p.is_active = 1 AND NOT EXISTS (
         AND strftime('%Y', o.order_ts, '+3 hours') = strftime('%Y', '{today}'))
 ORDER BY 1;
 
--- Soru: İkinci çeyrekte cirosu ilk çeyreğe göre en çok artan 5 ürün hangisi?
+-- Soru: {year} ikinci çeyrekte cirosu ilk çeyreğe göre en çok artan 5 ürün hangisi?
 SELECT p.name AS "Ürün", ROUND(SUM(CASE WHEN o.ay BETWEEN '{year}-04' AND '{year}-06' THEN 1 ELSE -1 END
     * (oi.quantity * oi.unit_price - oi.discount_amount)), 2) AS "Ciro artışı"
 FROM (SELECT order_id, strftime('%Y-%m', order_ts, '+3 hours') AS ay FROM orders WHERE status <> 'cancelled') o
@@ -245,7 +245,7 @@ JOIN products p ON p.product_id = oi.product_id JOIN categories c ON c.category_
 WHERE o.status <> 'cancelled'
 GROUP BY c.category_id ORDER BY 3 DESC, 1;
 
--- Soru: Sipariş sayısı, ciro ve ortalama sepeti ay ay yan yana göster
+-- Soru: {year} için sipariş sayısı, ciro ve ortalama sepeti ay ay yan yana göster
 SELECT strftime('%Y-%m', o.order_ts, '+3 hours') AS "Ay", COUNT(DISTINCT o.order_id) AS "Sipariş sayısı",
     ROUND(SUM(oi.quantity * oi.unit_price - oi.discount_amount), 2) AS "Ciro",
     ROUND(SUM(oi.quantity * oi.unit_price - oi.discount_amount) / COUNT(DISTINCT o.order_id), 2) AS "Ortalama sepet"

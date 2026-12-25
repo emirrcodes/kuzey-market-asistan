@@ -63,15 +63,20 @@ QUESTIONS = [
     ("geçen yılın martında ciro ne kadardı", "geçen yılın martı", REVENUE),
     (["Bu yıl kaç sipariş geldi?", "peki ciro?"], "bu yıl", REVENUE),
     (["Geçen ay kaç sipariş verildi?", "kaçı iptal olmuş?"], "geçen ay", CANCELLED),
+    # Yılı söylenmeyen ay: verisi olan en son o ay
+    ("Mart ayında kaç sipariş verildi?", "yılsız 3", COUNT),
+    ("şubatta ciro ne kadardı", "yılsız 2", REVENUE),
+    ("Haziranda en çok satan ürün hangisiydi, kaç adet sattı?", "yılsız 6", BEST),
+    ("kasım ayında kaç sipariş iptal oldu", "yılsız 11", CANCELLED),
+    (["Şubatta kaç sipariş geldi?", "peki martta?"], "yılsız 3", COUNT),
     # Kontrol: göreli değil, "o dönemde kayıt yok" denmemeli
     ("2025'te kaç sipariş geldi?", 2025, COUNT),
-    ("Mart ayında kaç sipariş verildi?", "yılsız mart", COUNT),
     (["2025'te kaç sipariş geldi?", "peki ciro?"], 2025, REVENUE),
 ]
 NO_RECORD = re.compile(r"\byok|bulunm|\bhic\b|gelme(di|mis)|verilme(di|mis)|yapilma(di|mis)|satis olma|siparis olma|alinma(di|mis)")
 
 
-def periods(name, day: date, main_year: int) -> list[tuple[date, date]]:
+def periods(name, day: date) -> list[tuple[date, date]]:
     """Bu gün sorulsa kastedilen ilk ve son gün. Birden fazla makul okuma varsa hepsi kabul edilir."""
     def month(year, number):  # number 0 ya da eksi olabilir: önceki yıl
         year, number = year + (number - 1) // 12, (number - 1) % 12 + 1
@@ -94,33 +99,42 @@ def periods(name, day: date, main_year: int) -> list[tuple[date, date]]:
         "geçen hafta": [(monday - timedelta(7), monday - timedelta(1))],
         "son 30 gün": last(30), "son 7 gün": last(7), "dün": [(day - timedelta(1),) * 2], "bugün": [(day, day)],
         "bu yılın martı": [month(day.year, 3)], "geçen yılın martı": [month(day.year - 1, 3)],
-        "yılsız mart": [month(main_year, 3)],
     }[name]
 
 
-def expected(name, today: date, first: date, last: date, main_year: int):
+def expected(name, today: date, first: date, last: date):
     """(kabul edilen dönemler, sorulan dönemde kayıt var mı, veri dönem bitmeden kesiliyor mu)"""
-    asked = periods(name, today, main_year)
+    if str(name).startswith("yılsız"):
+        number = int(name.split()[1])
+        start = date(last.year - (date(last.year, number, 1) > last - timedelta(6)), number, 1)  # veride en az bir haftası olmalı
+        end = date(start.year + number // 12, number % 12 + 1, 1) - timedelta(1)
+        return [(start, end)], True, end > last
+    asked = periods(name, today)
     if asked[0][0] > last:  # sorulan dönem verinin tamamından sonra: alakalı bir dönem beklenir
-        years_back = [periods(name, date(year, today.month, today.day), main_year) for year in range(today.year - 1, first.year - 1, -1)]
+        years_back = [periods(name, date(year, today.month, today.day)) for year in range(today.year - 1, first.year - 1, -1)]
         same_period = next(found for found in years_back if found[0][0] <= last)  # örneğin Aralık 2026 yerine Aralık 2025
-        other = [period for period in periods(name, last, main_year) + same_period if period[1] >= first and period[0] <= last]
+        other = [period for period in periods(name, last) + same_period if period[1] >= first and period[0] <= last]
         return other, False, False
     return asked, True, asked[0][1] > last
 
 
-def judge(result, golds: list, has_record: bool, cut: bool, relative: bool, follow_up: bool, today: date, last: date) -> list[str]:
+def judge(result, golds: list, has_record: bool, cut: bool, relative: bool, follow_up: bool, today: date, last: date,
+          accepted=(), ties: bool = False) -> list[str]:
     problems, (body, _, assumption) = [], result.answer.partition("Varsayım:")
     if result.action != "query":
         return [f"beklenmeyen davranış: {result.action}"]
     matched = [rows for rows in golds if rows_match(rows, result.rows, False)
-               or len(rows) > 1 and len(result.rows) == 1 and any(rows_match([row], result.rows, False) for row in rows)]  # eşit satanlar
+               or ties and len(result.rows) == 1 and any(rows_match([row], result.rows, False) for row in rows)]  # eşit satanlar
     if not matched:
         problems.append("yanlış sonuç")
     elif not any(answer_states([row for row in rows if rows_match([row], result.rows, False)] or rows, result.answer) for rows in matched):
         problems.append("cevap metni sonuçla uyuşmuyor")
     text, zero = plain(body), all(not any(isinstance(v, (int, float)) and v for v in row) for rows in golds for row in rows)
     end = f"{last.day} {plain(MONTHS[last.month - 1])}"
+    named = [start for (start, end_day), rows in zip(accepted, golds) if rows in matched and str(start.year) in body
+             and (start != end_day or f"{start.day} {plain(MONTHS[start.month - 1])}" in text)]
+    if not has_record and accepted and not named:  # sonuç sıfır olsa da hangi dönemi verdiği yazmalı
+        problems.append("verdiği dönemi adıyla yazmadı")
     if not has_record and not follow_up and not NO_RECORD.search(text):  # sohbette bir kez söylenmesi yeter
         problems.append("sorulan dönemde kayıt olmadığını söylemedi")
     # Veri dönem bitmeden kesiliyorsa "yılın devamı veride yok" doğru bir sözdür, "hiç sipariş yok" değildir.
@@ -161,17 +175,16 @@ def main():
     def run(job):
         (name, path), (question, period, measure), number = job
         gold, llm, history = Gold(path), LLM(), []
-        first, last, main_year = gold.rows("""SELECT MIN(date(order_ts, '+3 hours')), MAX(date(order_ts, '+3 hours')),
-            (SELECT CAST(yil AS INTEGER) FROM tr_orders GROUP BY yil ORDER BY COUNT(*) DESC LIMIT 1) FROM orders""")[0]
+        first, last = gold.rows("SELECT MIN(date(order_ts, '+3 hours')), MAX(date(order_ts, '+3 hours')) FROM orders")[0]
         first, last = date.fromisoformat(first), date.fromisoformat(last)
         assistant, turns = Assistant(path, llm), [question] if isinstance(question, str) else question
         for turn in turns:
             result = assistant.ask(turn, history)
             history = remember(history, turn, result)
-        accepted, has_record, cut = expected(period, today, first, last, main_year)
+        accepted, has_record, cut = expected(period, today, first, last)
         golds = [gold.rows(measure.replace("{donem}", f"date(o.order_ts, '+3 hours') BETWEEN '{a}' AND '{b}'")) for a, b in accepted]
-        relative = not isinstance(period, int) and period != "yılsız mart"
-        problems = judge(result, golds, has_record, cut and relative, relative, len(turns) > 1, today, last)
+        relative = not isinstance(period, int) and not period.startswith("yılsız")
+        problems = judge(result, golds, has_record, cut and relative, relative, len(turns) > 1, today, last, accepted, measure == BEST)
         gold.conn.close()
         return {"db": name, "canli": args.canli, "bugun": str(today), "veri_sonu": str(last), "soru": " > ".join(turns), "tekrar": number,
                 "sorulan_donemde_kayit": has_record, "beklenen": golds[0], "satirlar": result.rows, "cevap": result.answer,

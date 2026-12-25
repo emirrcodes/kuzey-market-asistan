@@ -131,7 +131,9 @@ def run_select(
 
 def silent_mistake(sql: str) -> str | None:
     """SQLite'ın hatasız çalıştırdığı ama sonucu kesin yanlış olan yazımlar. Düzeltme için modele geri gönderilir."""
-    skeleton = re.sub(r"""("[^"]*")|'(?:[^']|'')*'""", lambda match: '""' if match[1] else "''", sql)
+    # Tırnak içi metinler ve yorumlar çıkarılır, geriye sorgunun iskeleti kalır.
+    skeleton = re.sub(r"""("[^"]*")|('(?:[^']|'')*')|--[^\n]*|/\*.*?\*/""",
+                      lambda match: '""' if match[1] else "''" if match[2] else " ", sql, flags=re.DOTALL)
     if re.search(r"\b(?:ORDER|GROUP)\s+BY\s+''(?!\s*\|)|''\s+(?:ASC|DESC)\b", skeleton, re.IGNORECASE):
         return "ORDER BY ya da GROUP BY içindeki tek tırnaklı ad sabit metindir, sıralama yapmaz. Çift tırnak kullan."
     if re.search(r"\bWHERE\s+(?:1\s*=\s*0|0|FALSE)\s*(?:;|\)|$)", skeleton, re.IGNORECASE):

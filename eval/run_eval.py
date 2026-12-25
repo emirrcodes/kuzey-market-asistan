@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Asistanı test sorularıyla ölçer.
 
-Kullanım: python eval/run_eval.py --db ../CaseStudy/ecommerce_dev.db eval/ikinci.db --runs 3 --out eval/results/luna.json
+Kullanım: python eval/run_eval.py --db ecommerce_dev.db eval/ikinci.db --runs 3 --out eval/results/luna.json
 
 Doğru cevaplar, sistemden bağımsız elle yazılmış `gold` sorgularıyla her veritabanında yeniden hesaplanır.
 """

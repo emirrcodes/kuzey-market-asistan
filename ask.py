@@ -134,6 +134,7 @@ def save_measurements(model: str, measurements: list[dict], out_path: str) -> No
 
 def prepare_output(path: str) -> None:
     """Yazılamayan bir yol, ilk soruya para harcanmadan anlaşılır. Önceki sonuç dosyası silinmez, saklanır."""
+    os.makedirs(os.path.dirname(os.path.abspath(path)), exist_ok=True)
     if os.path.isfile(path) and os.path.getsize(path) > 2:  # başlamadan kesilmiş koşunun boş listesi değilse
         os.replace(path, backup_path(path))
     save([], path)

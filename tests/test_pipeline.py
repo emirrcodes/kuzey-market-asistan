@@ -176,6 +176,12 @@ def test_previous_results_are_kept(tmp_path):
     assert (tmp_path / "results.json.onceki").read_text("utf-8") == "eski sonuç" and out.read_text("utf-8") == "[]"
 
 
+def test_missing_output_folder_is_created(tmp_path):
+    out = tmp_path / "yeni" / "klasör" / "results.json"
+    ask.prepare_output(str(out))
+    assert out.read_text("utf-8") == "[]"
+
+
 def test_empty_or_broken_orders_do_not_crash(tmp_path):
     path = tmp_path / "bos.db"
     build(path)

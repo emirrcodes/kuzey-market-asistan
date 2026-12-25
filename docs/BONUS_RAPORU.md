@@ -1,6 +1,6 @@
 # Bonus raporu
 
-Ölçüm tarihi: 24 Aralık 2026. Model: `gpt-6.1-terra`, akıl yürütme düzeyi `low`. Bütün ölçümler canlı Worker üzerinden yapıldı. Zorunlu bölümün raporu [DEGERLENDIRME.md](DEGERLENDIRME.md) dosyasındadır ve değişmedi.
+Ölçüm tarihi: 24 Aralık 2026. Model: `gpt-6.1-terra`, akıl yürütme düzeyi `low`. Bütün ölçümler canlı Worker üzerinden yapıldı. Zorunlu bölümün raporu [DEGERLENDIRME.md](DEGERLENDIRME.md) dosyasındadır, oradaki ölçümler değişmedi.
 
 ## Sonuç
 

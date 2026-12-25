@@ -280,7 +280,9 @@ Kod iki bağımsız yapay zekâ incelemesinden geçti. En önemlileri:
 1. **Soruları başkasına yazdırmak.** En büyük belirsizlik bu. Satış ve operasyon ekiplerinden gelen gerçek sorular, modelin aklına gelmeyen ifadeleri içerir.
 2. **Sessiz hatayı yakalamak.** Çalışan ama yanlış SQL'in çoğu bugün fark edilmiyor. Ciro ve ortalama sorularında iki ayrı üretimin sonucunu kıyaslamak denenebilir. Bedeli maliyetin yaklaşık iki katına çıkmasıdır.
 3. **Kapalı sorulardaki hataları düzeltip yeni bir kapalı setle ölçmek.** Sıfırlı satırların korunması ve yarım kalan dönemin belirtilmesi ilk sırada.
-4. **Sohbet arayüzü.** Konuşma hafızası kodda hazır ve ölçüldü, komut satırına henüz bağlanmadı.
+4. **Çok adımlı analiz için tool calling.** Bugün bir soruya tek sorgu yazılıyor ve akışı kod yönetiyor. "Ciro neden düştü?" gibi sorularda modelin ara sonuca bakıp yeni sorgu yazması gerekebilir. O zaman model, sorguyu bir araç olarak çağırır. Güvenlik katmanı aynı kalır, sorgu sayısı yine kodda sınırlanır. Bedeli daha değişken süre ve maliyettir, bu yüzden önce ölçülmelidir. Bu yöntem denenmedi.
+
+İlk ölçümde bu listede olan sohbet arayüzü sonradan yapıldı, [bonus raporunda](BONUS_RAPORU.md#sohbet-ekranı) anlatılıyor.
 
 ## Yeniden çalıştırmak
 

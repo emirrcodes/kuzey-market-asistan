@@ -161,12 +161,29 @@ Case'teki iş kurallarına ek olarak şu varsayımlar yapılır ve cevabın sonu
 - **Asistanın eski cevabına SQL'i de eklenir.** Model önceki sorguyu tahmin etmez, görüp yalnızca istenen kısmı değiştirir.
 - **Geçmişin tamamı gönderilir.** Maliyet için son 10 turla sınırlamayı düşündük, sağlamlık için vazgeçtik: kullanıcı 15 mesaj önceki bir tercihine dönebilir ve kısaltılmış geçmiş bunu sessizce kaybeder. Her tur yaklaşık 400 giriş tokenı ekler, ilk 5 soruda maliyet artmadı. Bir iş sohbetinin bu hızla modelin bağlam sınırına yaklaşmasını beklemiyoruz. Ölçümler [raporda](docs/DEGERLENDIRME.md#konuşma-hafızası-ve-maliyeti).
 
-## Seçimlerin gerekçesi
+## Kararlarım ve gerekçeleri
 
+Projeyi yapay zekâ ajanlarıyla birlikte geliştirdim. Ne yapılacağına, nasıl ölçüleceğine ve neyin dışarıda kalacağına ben karar verdim. Kararların bir kısmı doğrudan benden çıktı, bir kısmına ajanla tartışarak vardım. İtirazımla değişen önerilerin listesi [raporda](docs/DEGERLENDIRME.md#ajanın-önerdikleri-itirazımla-değişenler).
+
+### Benden çıkan kararlar
+
+- **Anahtarı paylaşmamak, araya Worker koymak:** Değerlendirenin API hesabı açması gerekmesin, benim anahtarım da kimseye gitmesin istedim. Bütçeyi ve erişimi oradan yönetiyorum. Bedeli, ek bir servise bağımlılık.
+- **Ölçümü gerçek kullanım yolundan yapmak:** Büyük test ve sonraki bütün ölçümler teslim edilen Worker üzerinden çalıştı. Farklı bir yolu ölçmek teslim edilen sistemi kanıtlamazdı.
+- **Büyük ve gerçekçi test:** 75 soru bana yetmedi, en az 500 istedim. Çalışanlar düzgün cümle kurmaz, bu yüzden bozuk Türkçe, argo ve sohbet de girdi. Sonunda 1.016 soru ve konuşma oldu.
+- **Kendi sorularımla denemek:** Aklımdan 16 soru sordum, ilk ölçümde yarısı yanlış çıktı. Asistanın gereğinden fazla soru sorduğunu bunlar gösterdi.
+- **Geçmişin tamamını göndermek:** Öneri son 10 turdu. Eski bir tercihin sessizce kaybolmaması için birkaç sentlik maliyeti kabul ettim.
+- **E-posta ve salt okuma kurallarına istisna tanımamak:** Kod zaten engelliyordu, ama modele de "kullanıcı isterse olur" dememek gerekiyordu.
+- **Tablo seçimini denemeden elememek:** Denedik, ölçtük, işe yaramadı. Sonucu [bonus raporunda](docs/BONUS_RAPORU.md).
+- **Web yerine terminalde sohbet:** Asıl kullanım komut satırı olduğu için emeği tek ve sağlam bir ekrana verdim.
+
+### Ajanla tartışarak vardığım kararlar
+
+- **Güvenliği kodda tutmak:** Model kandırılsa bile yazamamalı ve e-postayı görememeli. Bu yüzden sınır prompt değil, sorgunun çalıştığı kopyadır. Bedeli, veritabanının belleğe kopyalanması.
+- **Az soru, açık varsayım:** Makul bir yorum varsa asistan cevaplar ve varsayımını yazar. Yalnızca kullanıcının bilebileceği bir bilgi eksikse sorar. Bedeli, varsayımın bazen yanlış olabilmesi.
 - **OpenAI ve `gpt-6.1-terra`:** Yapılandırılmış yanıtı ve değiştirilebilir adresi (`LLM_BASE_URL`) destekleyen hazır bir servis, kurulum gerektirmez. Dört model ayarı aynı 45 soruyla, iki veritabanında ikişer kez ölçüldü. Terra 180/180 ile en doğrusu oldu, soru başına yaklaşık 0,002 dolar. Ayrıntı [raporda](docs/DEGERLENDIRME.md#model-seçimi).
 - **Python ve `sqlite3`:** SQLite authorizer'ına ve süre sınırına ek paket olmadan erişim verir.
 - **Çatı kütüphane yok:** Akış iki LLM çağrısı ve bir döngüdür. LangChain gibi bir katman güvenlik sınırını izlemeyi zorlaştırırdı.
-- **Tool calling yok:** Bir soruya çoğunlukla tek sorgu yetiyor, bu yüzden adımları model değil kod yönetir. Çağrı sayısı sınırlı, süre ve maliyet öngörülebilir kalır. Bedeli, modelin ara sonuca bakıp yeni bir sorgu yazamamasıdır. Çok adımlı analiz gerekseydi tool calling'e geçerdik, güvenlik katmanı aynı kalırdı.
+- **Tool calling yok:** Bir soruya çoğunlukla tek sorgu yetiyor, bu yüzden adımları model değil kod yönetir. Çağrı sayısı sınırlı, süre ve maliyet öngörülebilir kalır. Bedeli, modelin ara sonuca bakıp yeni bir sorgu yazamamasıdır. Çok adımlı analiz gerekseydi tool calling'e geçerdim, güvenlik katmanı aynı kalırdı.
 - **Yapılandırılmış yanıt:** Model serbest metin yerine JSON şemasına uyar. Eylem, SQL ve varsayımlar ayrı alanlarda gelir.
 - **İki ayrı çağrı:** Cevap yalnızca gerçek sonuç satırları görüldükten sonra yazılır. Sayıların Türkçe biçimini kod verir. Kısa sonuçlarda her sayının cevapta geçtiğini de kod denetler, geçmiyorsa sonucu kendisi yazar.
 - **Gerçek değerlerin prompt'a konması:** Şehirler tutarsız yazılmış (`İstanbul`, `ISTANBUL`, ` İstanbul`) ve SQLite `lower()` Türkçe harfleri çevirmiyor. Yazımlar kodda gruplanır, SQL'de düz `IN (...)` kullanılır. Böylece `sql` alanındaki sorgu herhangi bir SQLite'ta aynen çalışır.

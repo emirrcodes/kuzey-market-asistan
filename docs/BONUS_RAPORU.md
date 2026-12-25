@@ -50,7 +50,7 @@ Tahminimiz: iş kuralları ve sık yapılan hatalar sistem prompt'unda zaten yaz
 
 ## İlgili tablo seçimi: denedik, almadık
 
-Proje sahibinin kararı, bunun denenmeden elenmemesi, verimsiz çıkarsa rapora yazılmasıydı.
+Bunu denemeden elemek istemedim. Verimsiz çıkarsa rapora yazmaya karar verdim.
 
 Soruya göre yalnızca gerekli tabloların şeması gönderildi. Seçim sorudaki sözcüklere, benzer örneklerin kullandığı tablolara ve satış tablolarına bakıyordu. Gereken tabloları, önceki ölçümlerdeki 504 sorunun 499'unda buldu (%99). Yine de almadık:
 
@@ -80,9 +80,9 @@ Yüzlerce tablolu bir veritabanında durum tersine döner: şemanın tamamı pro
 
 ![Sohbet ekranı](sohbet.svg)
 
-Proje sahibi web arayüzü değil, sağlam bir komut satırı istedi. İlk sürüm satır satır yazan sade bir ekrandı. Proje sahibi "sohbet içinde olduğumu hissetmiyorum" deyince Textual ile tam ekran bir uygulamaya çevrildi. Hafıza zorunlu bölümde ölçülen hafızanın aynısıdır: konuşmanın tamamı her soruda modele gider.
+Web arayüzü değil, sağlam bir komut satırı istedim. İlk sürüm satır satır yazan sade bir ekrandı ve bir sohbetin içindeymişim gibi hissettirmiyordu. Bu yüzden Textual ile tam ekran bir uygulamaya çevirdik. Hafıza zorunlu bölümde ölçülen hafızanın aynısıdır: konuşmanın tamamı her soruda modele gider.
 
-- **Ekranda yalnızca gereken var:** soru, cevap, varsayım, süre ve maliyet. SQL ve bütün satırlar istenince açılır. Bu da proje sahibinin isteğiydi.
+- **Ekranda yalnızca gereken var:** soru, cevap, varsayım, süre ve maliyet. SQL ve bütün satırlar istenince açılır. Ekranda gereksiz bilgi olmasın istedim.
 - **Sohbetler kalıcı.** Solda listelenir, seçilince kaldığı yerden sürer, silinince dosyası gerçekten silinir. Her soru dosyaya ek satır olarak yazılır. Aynı sohbet iki pencerede açıkken birbirinin sorusunu silmez (40 eşzamanlı yazarla denendi, 400 kaydın 400'ü yerinde).
 - **Esc yalnızca o soruyu durdurur.** Cevap ayrı bir iş parçacığında beklenir, ekran donmaz. İptal edilen sorunun geç gelen cevabı ne ekrana ne dosyaya yazılır, maliyeti de sonraki soruya eklenmez. Çalışan SQL de durur.
 - **Sayılar kesilmez.** Sığmayan tablo kendi içinde sağa kayar.

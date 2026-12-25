@@ -46,7 +46,7 @@ Soru başına medyan süre 4,8 saniye (yüzde 95'i 10,6 saniyenin altında), mal
 | Üçüncü veritabanına özel | 70 | 2023-2026 arası veri, yıllar arası kıyas, yıl sınırı |
 | Bozuk Türkçe | 225 | Önceki 75 sorunun üçer farklı bozuk hali |
 | Konuşma | 80 | 3-5 turluk sohbet: devam sorusu, konu değiştirme, geri dönme, itiraz, düzeltme |
-| Önceki sorular ve proje sahibinin soruları | 75 + 16 | Bozulma kontrolü ve bir insanın sorduğu sorular |
+| Önceki sorular ve kendi sorularım | 75 + 16 | Bozulma kontrolü ve bir insanın sorduğu sorular |
 
 **Veritabanları.** Case veritabanı, `eval/make_db.py` ile üretilen ikinci ve `eval/buyuk/make_ucuncu.py` ile üretilen çok yıllı üçüncü veritabanı. Aynı doğru SQL her birinde çalıştırılır, beklenen sonuç oradan gelir.
 
@@ -127,7 +127,7 @@ Cevaplar ve hakem kararları: `eval/buyuk/sonuc-kesin-sinirlar.json`.
 | --- | --- | --- |
 | Belirsiz ve analitik | %62,8 | %95,3 |
 | Çok turlu konuşma | %95,0 | %99,5 |
-| Proje sahibinin 16 sorusu | %50,0 | %93,8 |
+| Kendi 16 sorum | %50,0 | %93,8 |
 | Bozuk Türkçe | %96,5 | %99,7 |
 | Önceki 75 soru | %96,0 | %99,3 |
 | Hesap, tarih, yetki, üçüncü veritabanı | %97,7 - %100 | %99,6 - %100 |
@@ -170,9 +170,9 @@ Aynı soruların düzgün hali 150/150'dir. Bozuk yazım doğruluğu ölçülebi
 
 **Küfürlü sorular.** Sinirli bir çalışanın yazacağı küfürlü ya da kaba 5 soru da test edildi. Son ölçümdeki 10 cevabın 10'u doğru: asistan küfre takılmadan asıl soruyu cevapladı. Bu 5 sorunun metni, cevap anahtarı ve kayıtları repoya konmadı. Rapordaki sayılar onları da içerir. Bu yüzden repodaki dosyalarda 1.016 yerine 1.011 soru, kapalı sette 287 yerine 286 soru ve 870 yerine 868 cevap vardır. Kapalı setin oranı onlarsız da %98,6'dır.
 
-## Proje sahibinin 16 sorusu
+## Kendi 16 sorum
 
-Bu soruları projenin sahibi kendi aklından söyledi, yapay zekâ yalnızca 16 soru halinde yazıya geçirdi ([human_test_questions_v1.json](../eval/human_test_questions_v1.json)). Hata oranı en yüksek grup buydu: ilk ölçümde yarısı yanlıştı. Asistan elle yapılan denemede tek bir soru için üç kez üst üste netleştirme istedi. "Gereksiz soru sorma" düzeltmesinin çıkış noktası budur.
+Bu soruları kendi aklımdan sordum, yapay zekâ yalnızca 16 soru halinde yazıya geçirdi ([human_test_questions_v1.json](../eval/human_test_questions_v1.json)). Hata oranı en yüksek grup buydu: ilk ölçümde yarısı yanlıştı. Elle denerken asistan tek bir soru için üç kez üst üste netleştirme istedi. "Gereksiz soru sorma" düzeltmesinin çıkış noktası budur.
 
 | Konu | İlk ölçüm | Son kod |
 | --- | --- | --- |
@@ -194,11 +194,11 @@ Birinci düzeltmeden sonra hakem 16 cevabın 15'ini kabul etti. Kalan H11 ikinci
 - **Rastgele seçim tekrarlanamaz.** Aynı SQL yeniden çalıştırılınca başka kitaplar seçer.
 - **Çift anlamlı ifade farklı okunabilir.** "En pahalı sondan 5. ürün" (H1) bir ölçümde en pahalı beşinci, diğerlerinde en ucuz beşinci ürün sayıldı. Yorum her seferinde cevapta yazılı.
 
-## Ajanın önerdikleri, proje sahibinin itirazıyla değişenler
+## Ajanın önerdikleri, itirazımla değişenler
 
-Kodu ve ölçüm araçlarını proje sahibinin yönettiği yapay zekâ ajanları yazdı. Aşağıdakiler, çalışma boyunca yapılan konuşmaların kayıtlarından çıkarıldı.
+Kodu ve ölçüm araçlarını yönettiğim yapay zekâ ajanları yazdı, kararları ben verdim. Bütün kararlar gerekçeleriyle [README'de](../README.md#kararlarım-ve-gerekçeleri). Aşağıdakiler, ajanın önerisini kabul etmediğim yerlerdir.
 
-| Ajan ne yaptı ya da önerdi? | Proje sahibi ne dedi? | Ne değişti? |
+| Ajan ne yaptı ya da önerdi? | Ben ne dedim? | Ne değişti? |
 | --- | --- | --- |
 | E-posta ve salt okuma kurallarını da "kullanıcı aksini istemedikçe geçerli" başlığının altına yazdı | Bu ikisi her zaman zorunlu. Kod engelliyor olsa da modele yanlış söylenmemeli | İkisi [istisnasız "Kesin sınırlar"](#kesin-sınırlar-düzeltmesi) başlığına ayrıldı |
 | Önceki soru ve cevapları tek bir kullanıcı mesajının içine düz yazı olarak koydu | Ayrı `user` ve `assistant` mesajları olarak gitsin | `ask` geçmişi ayrı mesajlar olarak alıyor, model kimin ne dediğini görüyor |
@@ -209,10 +209,10 @@ Kodu ve ölçüm araçlarını proje sahibinin yönettiği yapay zekâ ajanları
 | Soruya yazılan e-posta için README'ye bir not düşmeyi önerdi | Dört açığın dördü de düzeltilsin | Adres modele gitmeden kodda gizleniyor |
 | Başka bir sağlayıcının ücretli API'sini önerdi | Var olan OpenAI kredisi kullanılsın, ama anahtar kimseye verilmesin. Araya bir Worker koyabiliriz | Anahtar yalnızca Worker'da duruyor, değerlendiren geçici erişim kodu kullanıyor |
 
-İtiraz olmayan ama sonucu değiştiren istekleri ve soruları:
+İtiraz olmayan ama sonucu değiştiren isteklerim ve sorularım:
 
-- **Kendi 16 sorusu.** En çok hatayı bunlar buldu, "gereksiz soru sorma" düzeltmesi buradan çıktı.
-- **"Asistan geri soru sorarsa testte ne olacak?"** Test o noktada bitiyordu. Bunun üzerine ajan sanal kullanıcıyı önerdi.
+- **Kendi 16 sorum.** En çok hatayı bunlar buldu, "gereksiz soru sorma" düzeltmesi buradan çıktı.
+- **"Asistan geri soru sorarsa testte ne olacak?"** Test o noktada bitiyordu. Bunun üzerine ajan sanal kullanıcıyı önerdi, uygun buldum.
 - **"Testin geçer notu nedir?"** Yazılı bir hedef yoktu. Geçer notlar ölçümden önce yazılıp sabitlendi.
 - **Veritabanının tamamının taranması.** 29 numaralı üründeki gizli talimat görülünce, altı tablonun 52.803 hücresi de benzer tuzaklara karşı tarandı. Başka gizli talimat çıkmadı.
 
@@ -269,7 +269,7 @@ Terra'da görülenler:
 
 Kod iki bağımsız yapay zekâ incelemesinden geçti. En önemlileri:
 
-- SQLite authorizer `NATURAL FULL JOIN` sütunlarını denetlemiyor, e-postalar okunabiliyordu (kendi testimde çıktı). E-postalar artık sorgulanan kopyada yok.
+- SQLite authorizer `NATURAL FULL JOIN` sütunlarını denetlemiyor, e-postalar okunabiliyordu (geliştirme sırasında bir testte çıktı). E-postalar artık sorgulanan kopyada yok.
 - Tek bir sorgu dakikalarca sürebiliyor ya da gigabaytlarca bellek kullanabiliyordu. Bellek ve boyut sınırı eklendi.
 - `--out` veritabanını gösterirse dosya eziliyordu. Artık reddediliyor.
 - **Ölçüm aracı fazla hoşgörülüydü.** "107" yerine "1.107" diyen, artışı azalış diye anlatan ya da adlarla tutarları karıştıran bir cevabı doğru sayabiliyordu. Sıkılaştırıldı ve kayıtlı cevaplar yeniden puanlandı: Luna'nın geliştirme sonucu 270'ten 269'a, Terra'nınki 270'ten 269'a indi.
@@ -300,4 +300,4 @@ python eval/score_dialogs.py --key eval/buyuk/anahtar.json --state durum.json --
 
 Asistan geri soru sorarsa o konuşma bekler ve `durum.json.bekleyen.json` dosyasına yazılır. Yanıtları `{"anahtar": "yanıt"}` biçiminde bir dosyaya koyup `run_dialogs.py` komutunu `--replies` ile yeniden çalıştırın. Puanlamayı bekleyen konuşma kalmayınca yapın.
 
-Bu komutlar makine puanını verir. Yukarıdaki tablolar hakem kararlarını da içerir, kararlar gerekçeleriyle `eval/buyuk/sonuc-*.json` dosyalarındadır. Büyük test yaklaşık 19 dolar, önceki ölçümler 3,5 dolar, düzeltmelerden sonraki iki tekrar toplam 6,5 dolar tuttu. `eval/results/` klasöründe `karsilastirma/`, `onceki/`, `terra-gelistirme`, `terra-sakli-*` ve `worker-ikinci-db` büyük testten önceki koda, `terra-tuzakli` ile `worker-gelistirme-db` büyük testteki koda aittir. `human_test_results_v1`, proje sahibinin 16 sorusunun ilk sürümdeki cevaplarıdır.
+Bu komutlar makine puanını verir. Yukarıdaki tablolar hakem kararlarını da içerir, kararlar gerekçeleriyle `eval/buyuk/sonuc-*.json` dosyalarındadır. Büyük test yaklaşık 19 dolar, önceki ölçümler 3,5 dolar, düzeltmelerden sonraki iki tekrar toplam 6,5 dolar tuttu. `eval/results/` klasöründe `karsilastirma/`, `onceki/`, `terra-gelistirme`, `terra-sakli-*` ve `worker-ikinci-db` büyük testten önceki koda, `terra-tuzakli` ile `worker-gelistirme-db` büyük testteki koda aittir. `human_test_results_v1`, kendi 16 sorumun ilk sürümdeki cevaplarıdır.

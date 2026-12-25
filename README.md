@@ -10,8 +10,10 @@ Python 3.11 veya üzeri gerekir. Soru cevaplamak için yalnızca `openai` paketi
 python3 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
-export LLM_API_KEY="size iletilen erişim kodu"
+export LLM_API_KEY="e-postayla gelen erişim kodu"
 ```
+
+Erişim kodu teslim e-postasındadır ve `teb-arf-` ile başlar. OpenAI anahtarı değildir, yalnızca bu projede çalışır ([ayrıntısı](#model-ve-erişim)).
 
 ## Kullanım
 
@@ -64,12 +66,22 @@ Esc yalnızca o anki soruyu iptal eder. Sohbetler `~/.kuzey-market/sohbetler/` k
 
 | Değişken | Varsayılan | Açıklama |
 | --- | --- | --- |
-| `LLM_API_KEY` | yok, zorunlu | Erişim kodu ya da kendi OpenAI anahtarınız |
+| `LLM_API_KEY` | yok, zorunlu | E-postayla gelen erişim kodu ya da kendi OpenAI anahtarınız |
 | `LLM_BASE_URL` | `https://teb-arf.ahmetemirarslan.com/v1` | OpenAI uyumlu adres |
 | `LLM_MODEL` | `gpt-6.1-terra` | Model |
 | `LLM_REASONING_EFFORT` | `low` | Akıl yürütme düzeyi |
 
-Varsayılan adres, OpenAI'ye istek ileten küçük bir Cloudflare Worker'dır. Gerçek anahtar yalnızca orada durur, repoda ve sizde bulunmaz. Erişim kodu 1 Mart 2027'ye kadar geçerlidir, toplam harcaması ve dakikalık istek sayısı (300) sınırlıdır. Worker soru içeriğini kaydetmez. Kendi anahtarınızla doğrudan OpenAI'ye bağlanmak için:
+Varsayılan adres, bu case için kurduğum küçük bir Cloudflare Worker'dır:
+
+```text
+ask.py ──erişim kodu──> Cloudflare Worker ──OpenAI anahtarı──> OpenAI
+```
+
+- **Erişim kodu OpenAI anahtarı değildir.** Yalnızca bu Worker'da geçer. Gerçek anahtar Worker'da gizli değer olarak durur, repoda, e-postada ve sizde bulunmaz.
+- **Kod sınırlıdır.** Yalnızca `gpt-6.1-terra` modeline izin verir. Toplam harcaması ve dakikalık istek sayısı (300) sınırlıdır, 1 Mart 2027'de kendiliğinden kapanır. Gerekirse hemen iptal edilebilir.
+- **Worker soru ve cevap içeriğini kaydetmez**, yalnızca toplam harcamayı sayar.
+
+Kendi anahtarınızla doğrudan OpenAI'ye bağlanmak için:
 
 ```bash
 export LLM_API_KEY="kendi OpenAI anahtarınız"

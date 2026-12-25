@@ -58,6 +58,11 @@ def test_relative_dates_in_examples_use_the_databases_last_day(db_path):
     assert "date('2026-01-01', '-30 days')" in llm.calls[0][-1]["content"]
 
 
+def test_this_year_in_examples_is_not_the_busiest_year():
+    this_year = [example for example in POOL.examples if "bu yıl" in example.question.lower().replace("i̇", "i")]
+    assert len(this_year) == 2 and all("{year}" not in example.sql and "{today}" in example.sql for example in this_year)
+
+
 def test_examples_are_not_stored_in_the_history(db_path):
     llm = FakeLLM(*[query("SELECT 1"), {"answer": "1"}] * 2)
     assistant = Assistant(db_path, llm, use_examples=True)

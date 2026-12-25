@@ -1,5 +1,5 @@
 -- Örnek soru-SQL havuzu. Her soruda en benzer birkaçı modele gösterilir (examples.py).
--- Test sorularından bağımsız yazıldı. {year} ve {today} çalışma anında veritabanından doldurulur.
+-- Test sorularından bağımsız yazıldı. {year} (en çok siparişin olduğu yıl) ve {today} (son sipariş günü) çalışma anında veritabanından doldurulur.
 
 -- Soru: Eylül ayında en yoğun gün hangisiydi, o gün kaç sipariş geldi?
 SELECT date(order_ts, '+3 hours') AS "Gün", COUNT(*) AS "Sipariş sayısı"
@@ -146,7 +146,7 @@ FROM (SELECT c.customer_id, COALESCE(SUM(s.quantity), 0) AS adet
 SELECT COUNT(*) AS "Müşteri sayısı"
 FROM (SELECT o.customer_id FROM orders o JOIN customers c ON c.customer_id = o.customer_id
       WHERE c.is_deleted = 0 AND o.status <> 'cancelled'
-      GROUP BY o.customer_id HAVING strftime('%Y', MIN(o.order_ts), '+3 hours') = '{year}');
+      GROUP BY o.customer_id HAVING strftime('%Y', MIN(o.order_ts), '+3 hours') = strftime('%Y', '{today}'));
 
 -- Soru: Daha önce alışveriş yapıp son 90 gündür hiç sipariş vermeyen kaç müşteri var?
 SELECT COUNT(*) AS "Müşteri sayısı"
@@ -214,7 +214,8 @@ SELECT p.name AS "Ürün"
 FROM products p
 WHERE p.is_active = 1 AND NOT EXISTS (
     SELECT 1 FROM order_items oi JOIN orders o ON o.order_id = oi.order_id
-    WHERE oi.product_id = p.product_id AND o.status <> 'cancelled' AND strftime('%Y', o.order_ts, '+3 hours') = '{year}')
+    WHERE oi.product_id = p.product_id AND o.status <> 'cancelled'
+        AND strftime('%Y', o.order_ts, '+3 hours') = strftime('%Y', '{today}'))
 ORDER BY 1;
 
 -- Soru: İkinci çeyrekte cirosu ilk çeyreğe göre en çok artan 5 ürün hangisi?

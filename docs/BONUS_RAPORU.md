@@ -10,7 +10,7 @@
 | İlgili tablo seçimi | Denendi, **koda alınmadı** | %94,4. Doğruluk ve maliyet iyileşmedi, süre yalnızca %4 kısaldı |
 | Süre ve tahmini maliyet | Yapıldı | 4,7 sn medyan, soru başına 0,0024 $ |
 | Sohbet ekranı | Yapıldı, kayıtlı geçmişiyle | Gerçek terminalde ve Worker üzerinden denendi |
-| Testler | 134'ten 294'e çıktı | Koda bilerek konan 95 hatanın 95'ini yakalıyor. Sohbet ekranında ilk denemede kaçan 10'u için test eklendi |
+| Testler | 134'ten 302'ye çıktı | Koda bilerek konan 95 hatanın 95'ini yakalıyor. Sohbet ekranında ilk denemede kaçan 10'u için test eklendi |
 
 Varsayılan ayarlarla modele giden metin, zorunlu bölümde ölçülen kodla **birebir aynıdır**. 100 soru ve birer devam sorusu üç veritabanında iki kodla da hazırlandı, 1.200 isteğin özeti eşit çıktı. Bu yüzden önceki raporun sayıları bu kod için de geçerlidir. Son kodla, temiz kurulumda, eski 75 soru yeniden soruldu: 75'te 75 doğru.
 
@@ -123,7 +123,7 @@ Beş koşunun her birinde 11-14 cevap yanlış. Çoğu üç soruda toplanıyor. 
 | "bi sepetten indirim de var geri ödeme de.. geri ödeme indirimden coksa aradaki farkları toplasan" | İndirimi hiç olmayan sepetleri de kattı. |
 | "iade sonrası ciroyu tahmin ederken 14 gün beklemek yeterli mi?" | Sayılar doğru. Erken raporda net cironun olduğundan yüksek görüneceğini açıkça söylemedi. |
 
-Yeni sorularda oran %95. Önceki kapalı sette ilk ölçüm %98,6, son kodla tekrar %98,0 idi. Bu set daha zor yazıldı: temiz ve tarihli sorularda 156 cevabın 155-156'sı doğru, bozuk Türkçede 63'ün 56'sı, analitikte 30'un 24-26'sı. Kodun geçirdiği cevaplardan rastgele 60'ını hakem de okudu, 1'i yanlış çıktı.
+Yeni sorularda oran %95. Önceki kapalı sette ilk ölçüm %98,6, o günkü son kodla tekrar %98,0 idi. Bu set daha zor yazıldı: temiz ve tarihli sorularda 156 cevabın 155-156'sı doğru, bozuk Türkçede 63'ün 56'sı, analitikte 30'un 24-26'sı. Kodun geçirdiği cevaplardan rastgele 60'ını hakem de okudu, 1'i yanlış çıktı.
 
 ## Sınırlar
 

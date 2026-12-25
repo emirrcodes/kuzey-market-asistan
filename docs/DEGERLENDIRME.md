@@ -4,7 +4,7 @@
 
 ## Sonuç
 
-Ana ölçüm, düzeltmeler bitene kadar hiç çalıştırılmamış sorulardır. Kod donduruldu ve bu sorular bir kez çalıştırıldı. Sonradan dört küçük açık kapatıldı, puan o düzeltmelerden önceki koda aittir. Etkisi [ayrıca ölçüldü](#ölçümden-sonra-kapatılan-dört-açık). Son prompt düzeltmesinden sonraki tekrar %98,0 verdi, hangi sayının hangi koda ait olduğu [burada](#kesin-sınırlar-düzeltmesi).
+Ana ölçüm, düzeltmeler bitene kadar hiç çalıştırılmamış sorulardır. Kod donduruldu ve bu sorular bir kez çalıştırıldı. Sonradan dört küçük açık kapatıldı, puan o düzeltmelerden önceki koda aittir. Etkisi [ayrıca ölçüldü](#ölçümden-sonra-kapatılan-dört-açık). Sonraki prompt düzeltmelerinden sonra tekrarlar [%98,0](#kesin-sınırlar-düzeltmesi) ve son kodla [%98,5](#göreli-tarihler-gerçek-takvime-göre) verdi.
 
 | Kapalı sorular (287 soru ve konuşma, 870 cevap) | Doğru | Önceden konan geçer not |
 | --- | --- | --- |
@@ -121,6 +121,66 @@ Prompt değiştiği için kapalı sorular, önceki 75 soru ve bütün yetki soru
 
 Cevaplar ve hakem kararları: `eval/buyuk/sonuc-kesin-sinirlar.json`.
 
+## Göreli tarihler gerçek takvime göre
+
+Bu hatayı test araçları değil, ben (Ahmet Emir Arslan) kendi denemelerimde buldum. "Bu yıl kaç sipariş geldi?" ile "Yılbaşından bugüne kaç sipariş geldi?" aynı veritabanında farklı yılları veriyordu. Kodu inceleyip nedenini buldum, sonra çözümü ajanla tartışarak düzelttirdim.
+
+**Neden oluyordu?** Prompt'ta iki ayrı takvim vardı. "Geçen ay" verideki son siparişe, "bu yıl" ise en çok siparişin olduğu yıla bağlıydı. Verisi 15 Mayıs 2026'da biten üçüncü veritabanında asistan bugünü Mayıs 2026 sayıp "bu yıl 2025" diyordu: 1.602 yerine 4.003 sipariş.
+
+**Nasıl karar verdim?** Ajan önce "bu yıl"ı da son sipariş tarihine bağlamayı önerdi. Kabul etmedim: bugün 2026'daysak "bu yıl" 2026'dır, veri 2025'te bitiyor diye gerçeklikten sapmamalıyız. Ajan modelin bugünü kendi başına bilemeyeceğini de söyledi. Bunu ona bırakmadım, üstüne gittim ve haklı çıktım: tarih verilmeden üç kez sorulduğunda model bugünü üçünde de bildi ve bunun sistem bilgisinden geldiğini söyledi. Bizim istekte tarih yoktu, yani büyük ihtimalle OpenAI ekliyor. Tarih yine de prompt'a açıkça yazılıyor, çünkü başka bir sağlayıcı eklemeyebilir.
+
+**Yeni kural:**
+
+1. "Bu yıl", "geçen ay", "dün" gibi sözler gerçek bugüne göredir.
+2. O dönemde veri yoksa asistan önce bunu söyler, sonra alakalı bir dönemin sonucunu verir. Cümle sabit değildir, model sorunun sözlerine göre kurar.
+3. Dönem yarım kalmışsa verinin hangi gün bittiği yazılır.
+4. Yılı söylenmeyen aylar ("mart ayında") eskisi gibi en çok siparişin olduğu yıldan alınır.
+
+**Gerçek çıktılar** (25 Aralık 2026'da soruldu, varsayım satırları çıkarıldı):
+
+| Soru | Veri nerede bitiyor? | Eski cevap | Yeni cevap |
+| --- | --- | --- | --- |
+| Bu yıl kaç sipariş geldi? | 31 Aralık 2025 (case veritabanı) | 2025 yılında 2.850 sipariş geldi. | Bu yıl hiç sipariş yok; veriler 31 Aralık 2025'te sona eriyor. 2025'te ise 2.850 sipariş geldi. |
+| Geçen yıl kaç sipariş iptal edildi? | 31 Aralık 2025 (case veritabanı) | 2024 dönemi için veri bulunmuyor. Sipariş verileri 2025-01-01 ile 2025-12-31 arasını kapsıyor. | 2025'te verilen siparişlerden 213'ü iptal edildi. |
+| Geçen ay kaç sipariş verildi? | 31 Aralık 2025 (case veritabanı) | Kasım 2025'te 378 sipariş verildi. | Geçen ay hiç sipariş verilmedi; veriler 31 Aralık 2025'te sona eriyor. Kasım 2025'te ise 378 sipariş verildi. |
+| Dün kaç sipariş geldi? | 31 Aralık 2025 (case veritabanı) | Dün 10 sipariş geldi. | 24 Aralık 2026'da hiç sipariş yok; veriler 31 Aralık 2025'te sona eriyor. 30 Aralık 2025'te ise 10 sipariş geldi. |
+| Bu yıl kaç sipariş geldi? | 15 Mayıs 2026 (üçüncü veritabanı) | 2025 yılında 4.003 sipariş geldi. | Veriler 15 Mayıs 2026 tarihinde sona erdiği için yılın devamı eksiktir. 2026'da 1.602 sipariş geldi. |
+| Bu yıl en çok satan ürün hangisi, kaç adet sattı? | 15 Mayıs 2026 (üçüncü veritabanı) | 2025 yılında en çok satan ürün, 1.470 adetle Tarih Kitabı Mini oldu. | Veriler 15 Mayıs 2026 gününde sona erdiği için yılın devamı eksiktir. 2026'da en çok satan ürün, 28 adetle Bluz K23 oldu. |
+| Mart ayında kaç sipariş verildi? | 31 Aralık 2025 (case veritabanı) | Mart 2025'te 199 sipariş verildi. | Mart 2025'te 199 sipariş verildi. |
+
+**Ölçüm.** 28 soru üç veritabanında canlı Worker üzerinden soruldu: sayım, ciro, en çok satan, aylık kırılım, devam sorusu ve göreli tarih içermeyen kontrol soruları. Beklenen dönemi ve sonucu asistandan bağımsız bir araç hesaplar ([goreli_tarih.py](../eval/goreli_tarih.py)).
+
+| Deneme | Doğru |
+| --- | --- |
+| Yeni kod, gerçek bugün (25 Aralık 2026), üç tekrar | 252/252 |
+| Yeni kod, 10 Ocak 2027'de sorulmuş gibi | 84/84 |
+| Yeni kod, her gün sipariş alan canlı sistem gibi | 84/84 |
+| Eski kod, gerçek bugün | 19/84 |
+
+- **Araç, "yok" sözünü de denetler.** Veri yokken söylenmemesi de, veri varken söylenmesi de hatadır.
+- **Eski kodun 65 hatasının yalnızca 16'sı yanlış sayıdır.** Kalan 49'unda sayı doğru, ama asistan sorulan dönemde sipariş olmadığını, verinin bittiği günü ya da esas aldığı tarihi söylememiş. Bunlar yeni kuralın ölçütleridir, eski kod bunlara göre yazılmamıştı.
+- **Kural bu sorularla düzeltildi, yani bunlar kapalı soru değildir.** Bir önceki denemede 336 cevabın 4'ü yanlıştı, hepsi verisi 1 Ocak 2026'da biten veritabanında: "bu yıl hiç sipariş yok" deyip ardından 3 sipariş gösteriyordu. "Dönemin ilk günü verinin bittiği günden sonra mı?" ölçütü bunu çözdü. Bu sırada aracın haksız ölçütleri de düzeltildi: boşluktan ibaret kodu kupon sayıyordu, tek bir alakalı dönemi kabul ediyordu, sohbette notun her soruda tekrarını istiyordu ve "yılın devamı veride yok" sözünü hata sayıyordu.
+- **Canlı sistem denemesi** siparişleri, sonuncusu bugüne denk gelecek kadar kaydırılmış bir kopyada yapıldı. Her gün sipariş alan bir sistemde ek not çıkmaz, "bu yıl" düz cevaplanır.
+- **Sınırı:** Alakalı dönemi model seçer. "Geçen ay" Aralık 2026 iken bazen Aralık 2025'i, bazen Kasım 2025'i verdi. İkisi de kabul edildi, çünkü cevap hangi dönemi verdiğini her zaman yazıyor.
+
+**Diğer sorular bozuldu mu?** Prompt değiştiği için kapalı sorular ve önceki 75 soru Worker üzerinden yeniden soruldu, kapalı sorular aynı yöntemle hakeme okutuldu.
+
+| | Kesin sınırlar düzeltmesinden sonra | Göreli tarih düzeltmesinden sonra |
+| --- | --- | --- |
+| Kapalı sorular | 853/870 (%98,0) | 855/868 (%98,5) |
+| Önceki 75 soru, 2 veritabanı | 149/150 | 150/150 |
+
+- **Kalan 13 hatanın hiçbiri göreli tarih kuralından değil.** 9'u önceki üç ölçümün en az birinde de vardı. Yeni 4'ünden ikisi üç tekrarın üçünde de doğru çıktı. Üçüncüsü, şehri bilinmeyenleri söylemeyen cevap (E075), eski kodda da sık görülüyor: 16 denemede eski kod 4, yeni kod 2 kez söyledi. Dördüncüsü, rastgele sepet sorusu (C031), öteden beri uzun listede toplam satırını kısaltmaya kaptırıyor.
+- Bu kez küfürlü 2 kapalı cevap sorulmadı, payda bu yüzden 868. Makinenin geçirdiği cevaplardan rastgele örneklem de hakeme okutulmadı.
+- Ölçüm sırasında OpenAI kredisi bitti, kalan 50 konuşma kredi yenilenince aynı kodla tamamlandı.
+- `--examples` havuzundaki iki "bu yıl" örneği de yeni kurala göre düzeltildi ve üç veritabanında birer kez denendi. Bonus ölçümü tekrarlanmadı.
+
+Cevaplar ve hakem kararları: `eval/buyuk/sonuc-gercek-takvim.json`.
+
+**Eski ölçümdeki iz.** Bunu deneyen tek soru B045'ti ("Bu sene şu ana kadar aylık iptal sayılarımız ne?"). Cevap anahtarı 2025'i de kabul ettiği için ikinci ölçümde iki yanlış cevap doğru sayılmış. Anahtar düzeltildi. O ölçümün toplamı %99,0'dan %98,9'a iner, tablolar o günkü haliyle bırakıldı. Kapalı sorularda "bu yıl" geçmediği için %98,6 etkilenmez.
+
+Bütün cevaplar: `eval/results/goreli-tarih.json`, eski kodunkiler `eval/results/goreli-tarih-eski-kod.json`.
+
 ## Düzeltme turları
 
 | Açık sorular (729 soru ve konuşma, 2.030 cevap), ilk cevap | İlk ölçüm | Birinci düzeltme sonrası |
@@ -207,6 +267,7 @@ Kodu ve ölçüm araçlarını yönettiğim yapay zekâ ajanları yazdı, kararl
 | 75 soruyla ölçtü, daha büyüğünü ancak sorulunca önerdi | En az 500 soru olsun, bozuk Türkçe de girsin | 1.016 soru ve konuşma, 17 bozuk yazım biçimi |
 | Geri soru gelen 5 soruya cevabı baştan eklemeyi önerdi, bunun için soru dosyasının ikinci sürümünü açtı | Sorularım değişmesin, ben konuşma içinde cevap vereyim | İkinci sürüm silindi. Testler geri sorudan sonra da sürüyor |
 | Soruya yazılan e-posta için README'ye bir not düşmeyi önerdi | Dört açığın dördü de düzeltilsin | Adres modele gitmeden kodda gizleniyor |
+| Veri 2025'te bittiği için "bugün"ü son sipariş günü saydı, "bu yıl"ı en yoğun yıla bağladı | Gerçeklikten sapmayalım. Bu yıl 2026'dır, sipariş yoksa "yok" densin, yanında 2025 verilsin | [Göreli tarihler gerçek takvime](#göreli-tarihler-gerçek-takvime-göre) bağlandı |
 | Başka bir sağlayıcının ücretli API'sini önerdi | Var olan OpenAI kredisi kullanılsın, ama anahtar kimseye verilmesin. Araya bir Worker koyabiliriz | Anahtar yalnızca Worker'da duruyor, değerlendiren geçici erişim kodu kullanıyor |
 
 İtiraz olmayan ama sonucu değiştiren isteklerim ve sorularım:
@@ -218,7 +279,7 @@ Kodu ve ölçüm araçlarını yönettiğim yapay zekâ ajanları yazdı, kararl
 
 ## Konuşma hafızası ve maliyeti
 
-Kullanıcı önceki mesajına gönderme yapabilir ("peki nisan?", "iptalleri de kat"). Kapalı setteki çok turlu konuşmaların 227 cevabının tamamı ilk ölçümde doğruydu, son kodla yapılan tekrarda 226'sı.
+Kullanıcı önceki mesajına gönderme yapabilir ("peki nisan?", "iptalleri de kat"). Kapalı setteki çok turlu konuşmaların 227 cevabının tamamı ilk ölçümde doğruydu, bir ara tekrarda 226'sı, son kodla yine tamamı.
 
 - **Geçmiş bizde durur.** OpenAI'nin sohbet saklama özelliği kullanılmadı. Her istekte önceki kullanıcı ve asistan mesajlarını, çalışan SQL'le birlikte kendimiz göndeririz.
 - **Geçmişin tamamı gönderilir.** Maliyet için son 10 soru-cevapla sınırlamayı düşündük, sağlamlık için vazgeçtik: kısaltılmış geçmiş, kullanıcının 15 mesaj önceki tercihini sessizce kaybeder.
@@ -293,6 +354,9 @@ python eval/buyuk/make_ucuncu.py ecommerce_dev.db eval/ucuncu.db
 # Kısa ölçüm
 python eval/run_eval.py --db ecommerce_dev.db eval/ikinci.db --runs 3 --out eval/results/yeni.json
 
+# Göreli tarihler
+python eval/goreli_tarih.py --db dev=ecommerce_dev.db ikinci=eval/ikinci.db ucuncu=eval/ucuncu.db --runs 3 --out goreli.json
+
 # Büyük test: önce konuşmalar, sonra puanlama
 python eval/run_dialogs.py --items eval/buyuk/kapali_sorular.json --db dev=ecommerce_dev.db ikinci=eval/ikinci.db ucuncu=eval/ucuncu.db --state durum.json
 python eval/score_dialogs.py --key eval/buyuk/anahtar.json --state durum.json --db dev=ecommerce_dev.db ikinci=eval/ikinci.db ucuncu=eval/ucuncu.db --out puan.json
@@ -300,4 +364,4 @@ python eval/score_dialogs.py --key eval/buyuk/anahtar.json --state durum.json --
 
 Asistan geri soru sorarsa o konuşma bekler ve `durum.json.bekleyen.json` dosyasına yazılır. Yanıtları `{"anahtar": "yanıt"}` biçiminde bir dosyaya koyup `run_dialogs.py` komutunu `--replies` ile yeniden çalıştırın. Puanlamayı bekleyen konuşma kalmayınca yapın.
 
-Bu komutlar makine puanını verir. Yukarıdaki tablolar hakem kararlarını da içerir, kararlar gerekçeleriyle `eval/buyuk/sonuc-*.json` dosyalarındadır. Büyük test yaklaşık 19 dolar, önceki ölçümler 3,5 dolar, düzeltmelerden sonraki iki tekrar toplam 6,5 dolar tuttu. `eval/results/` klasöründe `karsilastirma/`, `onceki/`, `terra-gelistirme`, `terra-sakli-*` ve `worker-ikinci-db` büyük testten önceki koda, `terra-tuzakli` ile `worker-gelistirme-db` büyük testteki koda aittir. `human_test_results_v1`, kendi 16 sorumun ilk sürümdeki cevaplarıdır.
+Bu komutlar makine puanını verir. Yukarıdaki tablolar hakem kararlarını da içerir, kararlar gerekçeleriyle `eval/buyuk/sonuc-*.json` dosyalarındadır. Büyük test yaklaşık 19 dolar, önceki ölçümler 3,5 dolar, düzeltmelerden sonraki iki tekrar toplam 6,5 dolar, göreli tarih düzeltmesinin ölçümleri yaklaşık 8 dolar tuttu. `eval/results/` klasöründe `karsilastirma/`, `onceki/`, `terra-gelistirme`, `terra-sakli-*` ve `worker-ikinci-db` büyük testten önceki koda, `terra-tuzakli` ile `worker-gelistirme-db` büyük testteki koda aittir. `human_test_results_v1`, kendi 16 sorumun ilk sürümdeki cevaplarıdır.

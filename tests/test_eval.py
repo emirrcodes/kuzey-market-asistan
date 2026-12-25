@@ -1,8 +1,10 @@
 """Ölçüm aracının kendisi: yanlış cevabı geçirmemeli, doğru cevabı düşürmemeli."""
 
 import json
+from datetime import date
 from pathlib import Path
 
+import goreli_tarih
 import pytest
 import run_eval
 from run_eval import Gold, answer_states, judge, same_value
@@ -112,3 +114,27 @@ def test_summary_uses_the_same_percentile_as_the_application():
     summary, app = run_eval.summarize(records), cost.summarize(records)
     assert (summary["sure_p95_sn"], summary["sure_medyan_sn"]) == (app["p95_seconds"], app["median_seconds"]) == (95, 50.5)
     assert (summary["soru_basina_dolar"], summary["toplam_dolar"]) == (0.002, 0.2)
+
+
+def test_relative_period_expectations():
+    first, last = date(2025, 1, 1), date(2025, 12, 31)
+    found, has_record, _ = goreli_tarih.expected("bu yıl", date(2026, 12, 25), first, last, 2025)
+    assert not has_record and found[0] == (date(2025, 1, 1), last)
+    found, has_record, _ = goreli_tarih.expected("geçen ay", date(2027, 1, 10), first, last, 2025)
+    assert not has_record and [start.month for start, _ in found] == [11, 12]  # verinin sonuna göre ya da aynı ayın önceki yılı
+    found, has_record, _ = goreli_tarih.expected("geçen yıl", date(2026, 12, 25), first, last, 2025)
+    assert has_record and found == [(first, last)]
+    assert goreli_tarih.expected("bu yıl", date(2026, 12, 25), first, date(2026, 1, 1), 2025)[1:] == (True, True)
+
+
+@pytest.mark.parametrize("answer, has_record, cut, accepted", [
+    ("Bu yıl hiç sipariş gelmedi; veriler 31 Aralık 2025'te bitiyor.\n2025'te ise 5 sipariş geldi.\nVarsayım: Bugün 25 Aralık 2026.", False, False, True),
+    ("2025'te 5 sipariş geldi.\nVarsayım: Bugün 25 Aralık 2026.", False, False, False),  # bu yıl olmadığını saklıyor
+    ("Bu yıl hiç sipariş gelmedi; veriler 31 Aralık 2025'te bitiyor.\n5 sipariş geldi.\nVarsayım: Bugün 25 Aralık 2026.", True, True, False),
+    ("Bu yıl hiç sipariş gelmedi; veriler 31 Aralık 2025'te bitiyor.\n7 sipariş geldi.\nVarsayım: Bugün 25 Aralık 2026.", False, False, False),
+])
+def test_relative_date_answers(answer, has_record, cut, accepted):
+    rows = [[7 if "7 sipariş" in answer else 5]]
+    problems = goreli_tarih.judge(Result(answer, "query", "SELECT 5", rows), [[[5]]], has_record, cut, True, False,
+                                  date(2026, 12, 25), date(2025, 12, 31))
+    assert (problems == []) is accepted

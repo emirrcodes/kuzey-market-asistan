@@ -4,6 +4,7 @@ import json
 import sqlite3
 import subprocess
 import sys
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 import pytest
@@ -11,6 +12,7 @@ import pytest
 import ask
 from make_db import build
 
+from asistan import prompts
 from asistan.catalog import group_spellings, read_catalog
 from asistan.llm import LLMError
 from asistan.pipeline import MAX_ATTEMPTS, Assistant, Result, format_number, remember
@@ -228,6 +230,22 @@ def test_history_is_sent_as_separate_messages(db_path):
     assert llm.calls[0][2:4] == history
     assert llm.calls[0][4]["role"] == "user" and llm.calls[0][4]["content"].endswith("Soru: Sipariş sayısına göre")
     assert json.loads(llm.calls[1][1]["content"])["onceki_konusma"] == history
+
+
+def test_relative_dates_follow_the_real_calendar(db_path, monkeypatch):
+    monkeypatch.setattr(prompts, "today", lambda: "2027-01-10")
+    llm = FakeLLM(query("SELECT 1"), {"answer": "1"})
+    Assistant(db_path, llm).ask("Bu yıl kaç sipariş geldi?")
+    rules = [line for line in llm.calls[0][0]["content"].splitlines() if line.startswith("- ")]
+    assert "2027-01-10" in next(line for line in rules if '"Bu yıl"' in line)
+    assert "2026-01-01" in next(line for line in rules if "ilk günü verinin bittiği" in line)  # verinin son günü
+    assert [line for line in rules if " 2025 yılına" in line] == [line for line in rules if "Yılı hiç belirtilmemiş" in line]
+
+
+def test_today_is_the_real_day_in_turkey():
+    turkey = timezone(timedelta(hours=3))
+    before, given, after = datetime.now(turkey), prompts.today(), datetime.now(turkey)
+    assert given in {f"{before:%Y-%m-%d}", f"{after:%Y-%m-%d}"}
 
 
 def test_missing_part_is_stated_before_the_answer(db_path):

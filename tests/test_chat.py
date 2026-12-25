@@ -540,16 +540,29 @@ LIST = [query("SELECT 'Ev | [red]Yaşam' || char(10) AS \"[b]Ad\", 1234.5 AS \"C
 def test_sql_and_table_open_and_close(db_path):
     async def steps(screen):
         await screen.send("Liste?")
-        assert "SELECT" not in screen.text and "$" not in screen.text  # teknik ayrıntı istenmeden görünmez
+        assert "SELECT" not in screen.text  # teknik ayrıntı istenmeden görünmez
         for command in ("/TABLO", "/tablo"):
             await screen.send(command)
             shown = command == "/TABLO"
             assert ("Ev | [red]Yaşam" in screen.text) == ("[b]Ad" in screen.text) == ("1.234,50" in screen.text.replace("Liste: 1.234,50", "")) == shown
         await screen.press("ctrl+s")
-        assert "SELECT 'Ev | [red]Yaşam' ||" in screen.text and "0,0000 $" in screen.text
+        assert "SELECT 'Ev | [red]Yaşam' ||" in screen.text
         await screen.press("ctrl+s")
         assert "SELECT" not in screen.text
     talk(db_path, FakeLLM(*LIST), steps)
+
+
+def test_time_and_cost_are_shown_under_every_answer(db_path):
+    refusal = {"action": "refuse", "sql": None, "assumptions": [], "message": "Yalnızca okuyabilirim."}
+
+    async def steps(screen):
+        await screen.send("Sil!")  # sorgu yok, düğme de yok
+        assert screen.text.count(" sn · 0,0000 $") == 1 and "▸" not in screen.text
+        await screen.send("Liste?")
+        await screen.press("ctrl+s")
+        assert screen.text.count(" sn · 0,0000 $") == 2
+        assert screen.text.index("▾ SQL") < screen.text.rindex(" sn · ") < screen.text.index("SELECT")
+    talk(db_path, FakeLLM(refusal, *LIST), steps)
 
 
 def test_opened_table_is_scrolled_into_view(db_path):

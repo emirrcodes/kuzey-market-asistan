@@ -217,7 +217,7 @@ class PartButton(Button):
 
 
 class Answer(Vertical):
-    """Bir cevap: metin ve varsayım. SQL, süre, maliyet ve bütün satırlar yalnızca istenince açılır."""
+    """Bir cevap: metin, varsayım, süre ve maliyet. SQL ve bütün satırlar yalnızca istenince açılır."""
 
     def __init__(self, turn: dict):
         super().__init__()
@@ -234,6 +234,7 @@ class Answer(Vertical):
                 yield PartButton("▸ SQL", compact=True, classes="sql")
                 if len(self.turn["rows"]) > 1:  # tek satırı cevap zaten söyler
                     yield PartButton("▸ Tablo", compact=True, classes="table")
+        yield Static(Content(describe(self.turn)), classes="measurement")
 
     async def on_button_pressed(self, event: Button.Pressed) -> None:
         event.stop()
@@ -246,10 +247,10 @@ class Answer(Vertical):
         panel, top = self.panel(name), conversation.scroll_y
 
         def panel_visible(regions: dict[Widget, Region], view: int) -> float:
-            """Gerektiği kadar kaydırır. Panel ekrandan uzunsa başı ve hemen üstündeki düğmeler görünür."""
+            """Gerektiği kadar kaydırır. Panel ekrandan uzunsa başı ve üstündeki düğmeler görünür."""
             answer = regions[self]
             inside = {place.widget: place.region for place in self.arrange(answer.shrink(self.styles.gutter).size).placements}
-            return min(max(top, answer.bottom - view), answer.y + inside[panel].y - 2)
+            return min(max(top, answer.bottom - view), answer.y + inside[self.query_one(".actions")].y)
 
         with self.app.batch_update():
             if opened:
@@ -261,8 +262,7 @@ class Answer(Vertical):
 
     def panel(self, name: str):
         if name == "sql":
-            sql = highlight(break_lines(clean(self.turn["sql"])), language="sql")
-            return Static(Content.assemble(sql, "\n\n", (describe(self.turn), "$muted")), classes="sql-panel")
+            return Static(highlight(break_lines(clean(self.turn["sql"])), language="sql"), classes="sql-panel")
         return ResultTable(self.turn["columns"], as_text(self.turn["rows"]), classes="table-panel")
 
 

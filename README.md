@@ -34,7 +34,7 @@ python ask.py --db ecommerce_dev.db --chat
 
 ![Sohbet ekranı](docs/sohbet.svg)
 
-Tam ekran açılır, kapanınca terminal eski haline döner. SQL ve tablo cevabın altındaki düğmelerle açılır, sorunun süresi ve maliyeti SQL'in altında yazar. Solda kayıtlı sohbetler durur. Klavye ve fareyle kullanılır.
+Tam ekran açılır, kapanınca terminal eski haline döner. Her cevabın altında süresi ve maliyeti yazar. SQL ve tablo düğmelerle açılır. Solda kayıtlı sohbetler durur. Klavye ve fareyle kullanılır.
 
 | Komut | Kısayol | Ne yapar? |
 | --- | --- | --- |
@@ -52,7 +52,7 @@ Esc yalnızca o anki soruyu iptal eder. Sohbetler `~/.kuzey-market/sohbetler/` k
 
 ### Süre ve maliyet
 
-`--question` cevabın, sohbet ise SQL'in altında süreyi ve tahmini maliyeti gösterir. Toplu çalıştırmada bunlar `results.json` dosyasına karışmaz, yanındaki `results.olcum.json` dosyasına yazılır: soru başına saniye, token ve dolar, ayrıca medyan, yüzde 95'lik süre ve toplam. Maliyet OpenAI liste fiyatıyla hesaplanan bir tahmindir.
+`--question` ve sohbet, her cevabın altında süreyi ve tahmini maliyeti gösterir. Toplu çalıştırmada bunlar `results.json` dosyasına karışmaz, yanındaki `results.olcum.json` dosyasına yazılır: soru başına saniye, token ve dolar, ayrıca medyan, yüzde 95'lik süre ve toplam. Maliyet OpenAI liste fiyatıyla hesaplanan bir tahmindir.
 
 ### Benzer örnek seçimi
 

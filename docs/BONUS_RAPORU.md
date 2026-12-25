@@ -10,7 +10,7 @@
 | İlgili tablo seçimi | Denendi, **koda alınmadı** | %94,4. Doğruluk ve maliyet iyileşmedi, süre yalnızca %4 kısaldı |
 | Süre ve tahmini maliyet | Yapıldı | 4,7 sn medyan, soru başına 0,0024 $ |
 | Sohbet ekranı | Yapıldı, kayıtlı geçmişiyle | Gerçek terminalde ve Worker üzerinden denendi |
-| Testler | 134'ten 289'a çıktı | Koda bilerek konan 95 hatanın 95'ini yakalıyor. Sohbet ekranında ilk denemede kaçan 10'u için test eklendi |
+| Testler | 134'ten 290'a çıktı | Koda bilerek konan 95 hatanın 95'ini yakalıyor. Sohbet ekranında ilk denemede kaçan 10'u için test eklendi |
 
 Varsayılan ayarlarla modele giden metin, zorunlu bölümde ölçülen kodla **birebir aynıdır**. 100 soru ve birer devam sorusu üç veritabanında iki kodla da hazırlandı, 1.200 isteğin özeti eşit çıktı. Bu yüzden önceki raporun sayıları bu kod için de geçerlidir. Son kodla, temiz kurulumda, eski 75 soru yeniden soruldu: 75'te 75 doğru.
 
@@ -63,7 +63,7 @@ Yüzlerce tablolu bir veritabanında durum tersine döner: şemanın tamamı pro
 
 ## Süre ve maliyet
 
-`--question` cevabın altında, sohbet ekranı SQL açılınca süreyi ve tahmini maliyeti yazar. Toplu çalıştırmada `results.json` biçimi değişmez, ölçümler yanındaki `results.olcum.json` dosyasına gider: soru başına saniye, giriş, önbellek ve çıkış tokenı, dolar, sonunda özet.
+`--question` ve sohbet ekranı, her cevabın altında süreyi ve tahmini maliyeti yazar. Toplu çalıştırmada `results.json` biçimi değişmez, ölçümler yanındaki `results.olcum.json` dosyasına gider: soru başına saniye, giriş, önbellek ve çıkış tokenı, dolar, sonunda özet.
 
 | Son kod, 75 soru, tek tek | |
 | --- | --- |
@@ -82,7 +82,7 @@ Yüzlerce tablolu bir veritabanında durum tersine döner: şemanın tamamı pro
 
 Proje sahibi web arayüzü değil, sağlam bir komut satırı istedi. İlk sürüm satır satır yazan sade bir ekrandı. Proje sahibi "sohbet içinde olduğumu hissetmiyorum" deyince Textual ile tam ekran bir uygulamaya çevrildi. Hafıza zorunlu bölümde ölçülen hafızanın aynısıdır: konuşmanın tamamı her soruda modele gider.
 
-- **Ekranda yalnızca gereken var:** soru, cevap ve varsayım. SQL, bütün satırlar, süre ve maliyet istenince açılır. Bu da proje sahibinin isteğiydi.
+- **Ekranda yalnızca gereken var:** soru, cevap, varsayım, süre ve maliyet. SQL ve bütün satırlar istenince açılır. Bu da proje sahibinin isteğiydi.
 - **Sohbetler kalıcı.** Solda listelenir, seçilince kaldığı yerden sürer, silinince dosyası gerçekten silinir. Her soru dosyaya ek satır olarak yazılır. Aynı sohbet iki pencerede açıkken birbirinin sorusunu silmez (40 eşzamanlı yazarla denendi, 400 kaydın 400'ü yerinde).
 - **Esc yalnızca o soruyu durdurur.** Cevap ayrı bir iş parçacığında beklenir, ekran donmaz. İptal edilen sorunun geç gelen cevabı ne ekrana ne dosyaya yazılır, maliyeti de sonraki soruya eklenmez. Çalışan SQL de durur.
 - **Sayılar kesilmez.** Sığmayan tablo kendi içinde sağa kayar.

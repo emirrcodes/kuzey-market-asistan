@@ -38,7 +38,7 @@ Thinking { padding: 0 3; margin-bottom: 1; }
 .error { padding: 0 2; margin-bottom: 1; border-left: outer $error; color: $error; }
 
 Answer { height: auto; padding: 0 3; margin-bottom: 1; }
-.assumption { color: $muted; margin-top: 1; }
+.assumption, .measurement { color: $muted; margin-top: 1; }
 .actions { height: 1; margin-top: 1; }
 
 Button.-textual-compact {

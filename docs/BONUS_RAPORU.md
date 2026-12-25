@@ -10,7 +10,7 @@
 | İlgili tablo seçimi | Denendi, **koda alınmadı** | %94,4. Doğruluk ve maliyet iyileşmedi, süre yalnızca %4 kısaldı |
 | Süre ve tahmini maliyet | Yapıldı | 4,7 sn medyan, soru başına 0,0024 $ |
 | Sohbet ekranı | Yapıldı, kayıtlı geçmişiyle | Gerçek terminalde ve Worker üzerinden denendi |
-| Testler | 134'ten 290'a çıktı | Koda bilerek konan 95 hatanın 95'ini yakalıyor. Sohbet ekranında ilk denemede kaçan 10'u için test eklendi |
+| Testler | 134'ten 294'e çıktı | Koda bilerek konan 95 hatanın 95'ini yakalıyor. Sohbet ekranında ilk denemede kaçan 10'u için test eklendi |
 
 Varsayılan ayarlarla modele giden metin, zorunlu bölümde ölçülen kodla **birebir aynıdır**. 100 soru ve birer devam sorusu üç veritabanında iki kodla da hazırlandı, 1.200 isteğin özeti eşit çıktı. Bu yüzden önceki raporun sayıları bu kod için de geçerlidir. Son kodla, temiz kurulumda, eski 75 soru yeniden soruldu: 75'te 75 doğru.
 
@@ -140,8 +140,10 @@ python eval/make_db.py eval/ikinci.db
 python eval/buyuk/make_ucuncu.py ecommerce_dev.db eval/ucuncu.db
 
 # --examples ekleyince örnek seçimi açılır. Her koşuya ayrı bir --state dosyası verin.
-python eval/run_dialogs.py --items eval/bonus/sorular.json --db dev=ecommerce_dev.db ikinci=eval/ikinci.db ucuncu=eval/ucuncu.db --state durum.json
-python eval/score_dialogs.py --key eval/bonus/anahtar.json --state durum.json --db dev=ecommerce_dev.db ikinci=eval/ikinci.db ucuncu=eval/ucuncu.db --out puan.json
+python eval/run_dialogs.py --items eval/bonus/sorular.json --db dev=ecommerce_dev.db ikinci=eval/ikinci.db ucuncu=eval/ucuncu.db --state durum-bonus.json
+python eval/score_dialogs.py --key eval/bonus/anahtar.json --state durum-bonus.json --db dev=ecommerce_dev.db ikinci=eval/ikinci.db ucuncu=eval/ucuncu.db --out puan-bonus.json
 ```
+
+Geri soru sorulan konuşmaların nasıl sürdürüldüğü [ana raporda](DEGERLENDIRME.md#yeniden-çalıştırmak) yazıyor.
 
 Bu komutlar makine puanını verir. Bütün cevaplar ve hakem gerekçeleri `eval/bonus/sonuc-*.json` dosyalarındadır. 75 soruluk toplu koşunun ham çıktısı `toplu-75.json`, süre ve maliyeti `toplu-75.olcum.json` dosyasındadır. Yeni sorulardaki beş koşu 4,4 dolar, eski sorulardaki örnekli koşu 3,9 dolar tuttu. Küçük denemelerle toplam yaklaşık 11 dolar.

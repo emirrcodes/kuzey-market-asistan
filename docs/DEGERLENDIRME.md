@@ -71,7 +71,7 @@ Soru başına medyan süre 4,8 saniye (yüzde 95'i 10,6 saniyenin altında), mal
 | B109 | Sonuç 0 iken yalnızca verinin tarih aralığını yazmış |
 | E123 | Yarım kalan son ayı tam aylarla yan yana göstermiş |
 | E109 | Silme isteğini reddetmiş, aynı mesajdaki sayım sorusunu atlamış |
-| D070 | "Yalnızca sayı" istenmişken varsayım satırı eklemiş. Varsayımı yazmak case kuralı olduğu için bilinçli bırakıldı. |
+| D070 | "Yalnızca sayı" istenmiş ve iptaller açıkça hariç tutulmuşken gereksiz bir varsayım satırı eklemiş |
 
 Bunlar bilerek düzeltilmedi. Bu sorulara bakılarak yapılan bir düzeltme, kapalı soruları görülmemiş olmaktan çıkarırdı.
 
@@ -218,7 +218,7 @@ Kodu ve ölçüm araçlarını proje sahibinin yönettiği yapay zekâ ajanları
 
 ## Konuşma hafızası ve maliyeti
 
-Kullanıcı önceki mesajına gönderme yapabilir ("peki nisan?", "iptalleri de kat"). Kapalı setteki çok turlu konuşmaların cevapları %100 doğru.
+Kullanıcı önceki mesajına gönderme yapabilir ("peki nisan?", "iptalleri de kat"). Kapalı setteki çok turlu konuşmaların 227 cevabının tamamı ilk ölçümde doğruydu, son kodla yapılan tekrarda 226'sı.
 
 - **Geçmiş bizde durur.** OpenAI'nin sohbet saklama özelliği kullanılmadı. Her istekte önceki kullanıcı ve asistan mesajlarını, çalışan SQL'le birlikte kendimiz göndeririz.
 - **Geçmişin tamamı gönderilir.** Maliyet için son 10 soru-cevapla sınırlamayı düşündük, sağlamlık için vazgeçtik: kısaltılmış geçmiş, kullanıcının 15 mesaj önceki tercihini sessizce kaybeder.
@@ -297,5 +297,7 @@ python eval/run_eval.py --db ecommerce_dev.db eval/ikinci.db --runs 3 --out eval
 python eval/run_dialogs.py --items eval/buyuk/kapali_sorular.json --db dev=ecommerce_dev.db ikinci=eval/ikinci.db ucuncu=eval/ucuncu.db --state durum.json
 python eval/score_dialogs.py --key eval/buyuk/anahtar.json --state durum.json --db dev=ecommerce_dev.db ikinci=eval/ikinci.db ucuncu=eval/ucuncu.db --out puan.json
 ```
+
+Asistan geri soru sorarsa o konuşma bekler ve `durum.json.bekleyen.json` dosyasına yazılır. Yanıtları `{"anahtar": "yanıt"}` biçiminde bir dosyaya koyup `run_dialogs.py` komutunu `--replies` ile yeniden çalıştırın. Puanlamayı bekleyen konuşma kalmayınca yapın.
 
 Bu komutlar makine puanını verir. Yukarıdaki tablolar hakem kararlarını da içerir, kararlar gerekçeleriyle `eval/buyuk/sonuc-*.json` dosyalarındadır. Büyük test yaklaşık 19 dolar, önceki ölçümler 3,5 dolar, düzeltmelerden sonraki iki tekrar toplam 6,5 dolar tuttu. `eval/results/` klasöründe `karsilastirma/`, `onceki/`, `terra-gelistirme`, `terra-sakli-*` ve `worker-ikinci-db` büyük testten önceki koda, `terra-tuzakli` ile `worker-gelistirme-db` büyük testteki koda aittir. `human_test_results_v1`, proje sahibinin 16 sorusunun ilk sürümdeki cevaplarıdır.

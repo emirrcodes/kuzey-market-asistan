@@ -30,6 +30,8 @@ python ask.py --db ecommerce_dev.db --chat
 
 `ecommerce_dev.db` case dosyasıdır, repoda yoktur. Veritabanının yolunu `--db` ile verin.
 
+`questions.json`, `id` ve `question` alanları olan bir listedir. Hemen denemek için repodaki 45 soruluk `eval/questions.json` dosyasını verebilirsiniz.
+
 `results.json` her soru için `id`, `question`, `sql`, `rows` ve `answer` alanlarını içerir. Netleştirme sorusunda ve reddedilen isteklerde `sql` ile `rows` `null` olur. Bir sorunun hatası diğerlerini durdurmaz, dosya her sorudan sonra yazılır. Aynı adda eski bir sonuç dosyası varsa `results.json.onceki` adıyla saklanır.
 
 ### Sohbet ekranı

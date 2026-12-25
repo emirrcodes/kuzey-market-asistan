@@ -174,6 +174,7 @@ Bonuslar (benzer örnek seçimi, tablo seçimi denemesi, süre ve maliyet, sohbe
 
 - 1-5 numaralı iş kuralları modele talimat olarak verilir, kodla zorlanmaz. Doğru uygulandığını ölçüm gösterir. E-posta ve salt okuma kuralları kodla zorlanır.
 - Üretilen SQL çalışıyor ama soruyu yanlış anlıyorsa sistem bunu fark etmez. Yalnızca SQL hataları düzeltilir.
+- Aynı ad soyadlı müşterilerde davranış tutarsızdır. Asistan bazen hangisi olduğunu sorar, bazen sormadan hepsini birlikte cevaplar. Elle yapılan bir denemede iki kişinin son siparişini tek siparişmiş gibi yazdı. Soruya şehir ya da müşteri numarası eklemek bunu azaltır. Kalıcı çözüm, birden fazla kişi eşleşince kodun bunu fark edip sormasıdır.
 - Kayıtlı sohbetler şifrelenmez, yalnızca dosya izniyle korunur.
 - Veritabanı belleğe kopyalanır. Bu boyutta sorun değildir, çok büyük dosyalarda uygun olmaz.
 - Şema, ürün ve şehir adları ile sorgu sonuçları (müşteri adları dahil) OpenAI'ye gider. E-postalar gitmez, soruya yazılan adres de gitmez.
